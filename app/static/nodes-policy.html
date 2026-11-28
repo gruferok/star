@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ограничения узлов</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 29,9 29,23 16,30 3,23 3,9' fill='%230a0a0e' stroke='%2338bdf8' stroke-width='2'/%3E%3C/svg%3E">
+<!-- Шрифты свои, как у карты: с этой машины нет хода к сетевым шрифтам. -->
+<link rel="stylesheet" href="/static/vendor/fonts.css">
+<style>
+  /* Те же токены, что и на карте (index.html) и у KILLER: это одна программа. */
+  :root {
+    --void:#030304; --deep:#0a0a0e; --surface:#101014; --layer:#16161c;
+    --border:#1e1e28; --pink:#ff3d7f; --pink2:#c0145a;
+    --pink-glow:rgba(255,61,127,.2); --pink-dim:rgba(255,61,127,.06);
+    --white:#f5f0f0; --gray:#7a7a8a; --gray2:#3a3a4a;
+    --green-live:#22c55e; --yellow:#eab308; --red:#f43f5e; --blue:#38bdf8;
+    --mono:'IBM Plex Mono', ui-monospace, monospace;
+    --disp:'Bebas Neue', Impact, sans-serif;
+    --ease:cubic-bezier(.16,1,.3,1);
+  }
+  * { box-sizing:border-box; }
+  html, body { min-height:100%; }
+  body { margin:0; background:var(--void); color:var(--white);
+         font-family:'Libre Baskerville', Georgia, serif; font-size:13px; }
+
+  input, button, select {
+    font-family:var(--mono); font-size:11px; color:var(--white);
+    background:rgba(255,255,255,.03); border:1px solid var(--border);
+    border-radius:4px; padding:6px 9px; transition:all .25s var(--ease);
+  }
+  input:focus, select:focus { outline:none; border-color:rgba(255,61,127,.5); }
+  select option { background:var(--deep); }
+  button { cursor:pointer; letter-spacing:.16em; text-transform:uppercase; color:var(--gray); }
+  button:hover:not(:disabled) { color:var(--white); border-color:var(--pink);
+                                box-shadow:0 0 16px var(--pink-glow); }
+  button:disabled { opacity:.32; cursor:default; }
+  button.danger { color:var(--red); border-color:rgba(244,63,94,.3); }
+  button.danger:hover:not(:disabled) { border-color:var(--red);
+                                       box-shadow:0 0 14px rgba(244,63,94,.25); }
+  button.go { color:var(--pink); border-color:rgba(255,61,127,.35); }
+
+  /* ---------- верхняя полоса: как у карты ---------- */
+  #status { position:sticky; top:0; z-index:5; display:flex; align-items:center;
+            gap:14px; min-height:34px; padding:4px 14px; flex-wrap:wrap;
+            background:var(--deep); border-bottom:1px solid var(--border);
+            font-family:var(--mono); font-size:9.5px; letter-spacing:.22em;
+            text-transform:uppercase; color:var(--gray2); }
+  #status .brand { color:var(--blue); letter-spacing:.34em; }
+  #status .sp { flex:1; }
+  #status a { color:var(--gray); text-decoration:none; letter-spacing:.2em; }
+  #status a:hover { color:var(--white); }
+  #status select { padding:3px 8px; font-size:10px; letter-spacing:.06em; text-transform:none; }
+  #line { display:flex; gap:12px; flex-wrap:wrap; min-width:0; }
+  #line b { font-weight:400; color:var(--white); letter-spacing:.1em; }
+
+  main { max-width:1100px; margin:0 auto; padding:16px 16px 48px; }
+  .note { font-family:var(--mono); font-size:11px; line-height:1.6; color:var(--gray);
+          border:1px solid rgba(56,189,248,.3); background:rgba(56,189,248,.05);
+          border-radius:4px; padding:10px 13px; margin-bottom:16px; }
+  .note b { color:var(--blue); font-weight:400; }
+  .note.bad { border-color:rgba(244,63,94,.35); background:rgba(244,63,94,.05); }
+  .note.bad b { color:var(--red); }
+
+  .panel { border:1px solid var(--border); background:var(--deep); border-radius:4px; min-width:0; }
+  .panel > header { display:flex; align-items:center; gap:10px; padding:12px 14px;
+                    border-bottom:1px solid var(--border); flex-wrap:wrap; }
+  .panel h2 { margin:0; font-family:var(--disp); font-weight:400; font-size:26px;
+              letter-spacing:.05em; line-height:1; }
+  .panel header .sp { flex:1; }
+  .st { font-family:var(--mono); font-size:9.5px; letter-spacing:.2em; text-transform:uppercase;
+        color:var(--gray2); display:flex; align-items:center; gap:6px; }
+  .st i { width:7px; height:7px; border-radius:50%; background:var(--gray2); }
+  .st.free { color:var(--green-live); } .st.free i { background:var(--green-live); }
+  .st.yielding { color:var(--yellow); } .st.yielding i { background:var(--yellow); }
+  .st.busy, .st.unavailable { color:var(--red); } .st.busy i, .st.unavailable i { background:var(--red); }
+  .msg { font-family:var(--mono); font-size:10.5px; color:var(--gray); letter-spacing:.04em;
+         padding:8px 14px 0; min-height:22px; overflow-wrap:anywhere; }
+  .msg.ok { color:var(--green-live); } .msg.bad { color:var(--red); } .msg.dirty { color:var(--yellow); }
+  .summary { font-family:var(--mono); font-size:10.5px; color:var(--gray); padding:4px 14px 8px; }
+  .summary b { color:var(--yellow); font-weight:400; }
+
+  /* ---------- строка правила ---------- */
+  .rule { display:grid; grid-template-columns:150px 1fr minmax(170px, auto); gap:6px 14px;
+          padding:12px 14px; border-top:1px solid var(--border); align-items:start; }
+  .rule .txt b { font-family:var(--mono); font-weight:400; font-size:11.5px; letter-spacing:.08em;
+                 color:var(--white); }
+  .rule.off .txt b { color:var(--gray); }
+  .rule .txt p { margin:4px 0 0; color:var(--gray); font-size:12px; line-height:1.55; }
+  .rule .txt small { display:block; margin-top:4px; font-family:var(--mono); font-size:9.5px;
+                     letter-spacing:.06em; color:var(--gray2); }
+  .rule .val { display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+  .rule .val input { width:100px; text-align:right; }
+  .rule .val .unit { font-family:var(--mono); font-size:10px; color:var(--gray); min-width:26px; }
+  .rule .val .none { font-family:var(--mono); font-size:10px; color:var(--gray2); }
+  .rule .val button { padding:4px 8px; font-size:9.5px; letter-spacing:.1em; }
+  .rule.dirty .val input { border-color:var(--yellow); }
+  @media (max-width:640px) {
+    .rule { grid-template-columns:1fr; }
+    .rule .val { justify-content:flex-start; }
+  }
+
+  /* Выключатель — пилюля с бегунком, как у KILLER. Горит жёлтым, когда
+     правило действует: это «ограничение включено», а не «всё хорошо». */
+  .sw { position:relative; display:inline-flex; align-items:center; gap:8px; cursor:pointer;
+        font-family:var(--mono); font-size:9.5px; letter-spacing:.16em;
+        text-transform:uppercase; color:var(--gray); border:1px solid var(--border);
+        border-radius:999px; padding:4px 10px 4px 6px; user-select:none; white-space:nowrap; }
+  .sw input { position:absolute; width:1px; height:1px; opacity:0; }
+  .sw .track { width:22px; height:12px; border-radius:6px; background:var(--gray2);
+               position:relative; transition:background .2s var(--ease); flex:none; }
+  .sw .track i { position:absolute; top:2px; left:2px; width:8px; height:8px;
+                 border-radius:50%; background:var(--gray); transition:all .2s var(--ease); }
+  .sw.on { color:var(--white); border-color:var(--yellow); }
+  .sw.on .track { background:rgba(234,179,8,.45); }
+  .sw.on .track i { left:12px; background:var(--yellow); }
+  .sw:focus-within { border-color:var(--pink); }
+  .sw.dis { opacity:.4; cursor:default; }
+
+  .shell { border-top:1px solid var(--border); padding:12px 14px; font-family:var(--mono);
+           font-size:10.5px; color:var(--gray); line-height:1.6; }
+  .shell b { color:var(--white); font-weight:400; }
+</style>
+</head>
+<body>
+<div id="status">
+  <span class="brand">◎ ОГРАНИЧЕНИЯ УЗЛОВ</span>
+  <select id="node" title="узел парка"></select>
+  <span id="line">загрузка…</span>
+  <span class="sp"></span>
+  <span title="время правки интерфейса">⌁ __BUILD__</span>
+  <a id="back" href="/" title="вернуться на карту">← на карту</a>
+</div>
+<main>
+  <div class="note">
+    <b>Что это.</b> Ограничения, которыми узел бережёт хозяина устройства: паузы, запасы, потолки.
+    Каждое можно выключить и включить обратно. Правка уходит узлу сообщением <b>policy.set</b>:
+    узел проверяет значения, пишет свой <b>uzel.toml</b> и применяет сразу, без перезапуска.
+    Идущие задачи не обрываются: снятая пауза их продолжает, ужесточение действует по обычным
+    правилам (возвращённый запас памяти может снять самую большую задачу). Прежнее значение
+    страница помнит в этом браузере и возвращает его переключателем; не помнит — берёт умолчание узла.
+  </div>
+  <div id="warn" class="note bad" hidden></div>
+  <section class="panel">
+    <header>
+      <h2 id="nm">—</h2>
+      <span class="st" id="st"><i></i><span></span></span>
+      <span class="sp"></span>
+      <button type="button" id="off-all" class="danger" title="выключить все ограничения этого узла одним запросом">снять все</button>
+      <button type="button" id="defaults" title="вернуть умолчания, которые узел считает для своего железа">вернуть умолчания узла</button>
+      <button type="button" id="reload" title="перечитать узел">обновить</button>
+    </header>
+    <div class="msg" id="msg"></div>
+    <div class="summary" id="summary"></div>
+    <div id="rules"></div>
+    <div class="shell" id="shell"></div>
+  </section>
+</main>
+<script type="module">
+const TOKEN = new URLSearchParams(location.search).get('token') || '';
+const WANT = new URLSearchParams(location.search).get('node') || '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+$('back').href = '/?token=' + encodeURIComponent(TOKEN);
+
+async function api(path, opts = {}) {
+  const r = await fetch(path + (path.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN),
+    { headers: { 'Content-Type': 'application/json' }, ...opts });
+  let body = null;
+  try { body = await r.json(); } catch { body = null; }
+  if (!r.ok) {
+    const d = body && body.detail;
+    throw new Error(typeof d === 'string' ? d : (d ? JSON.stringify(d) : `HTTP ${r.status}`));
+  }
+  return body;
+}
+
+let nodes = [], cur = '', view = null, busy = false;
+
+/*
+ * Прежние значения — в этом браузере, по узлу. Помнится последнее
+ * значение, при котором правило действовало: его и возвращает
+ * переключатель. Нет — умолчание узла из его hello (policy_defaults).
+ * Хранилище может быть недоступно (приватное окно) — тогда только умолчания.
+ */
+const memKey = nid => 'nodes-policy:' + nid;
+function memGet(nid) {
+  try { return JSON.parse(localStorage.getItem(memKey(nid)) || '{}') || {}; } catch { return {}; }
+}
+function memPut(nid, patch) {
+  try { localStorage.setItem(memKey(nid), JSON.stringify({ ...memGet(nid), ...patch })); } catch { /* нет хранилища */ }
+}
+
+// То же правило «действует», что у панели (nodepolicy.is_active): выключено —
+// это значение off; у потолков off — максимум, у запасов и пауз — ноль.
+function isActive(r, v) {
+  if (v === null || v === undefined) return null;
+  if (typeof r.off === 'boolean') return Boolean(v) !== r.off;
+  if (r.off === null || r.off === undefined) return true;
+  return Number(r.off) === 0 ? Number(v) !== 0 : Number(v) < Number(r.off);
+}
+const fmt = (r, v) => v === null || v === undefined ? '—'
+  : typeof v === 'boolean' ? (v ? 'да' : 'нет') : `${v}${r.unit ? ' ' + r.unit : ''}`;
+
+function say(text, cls = '') { const m = $('msg'); m.textContent = text; m.className = 'msg ' + cls; }
+
+async function loadNodes() {
+  const d = await api('/api/nodes');
+  nodes = d.nodes || [];
+  const sel = $('node');
+  sel.innerHTML = nodes.map(n => `<option value="${esc(n.id)}">${esc(n.name)} · ${esc(n.online ? n.avail : 'не на связи')}</option>`).join('');
+  if (!cur) {
+    const want = nodes.find(n => n.id === WANT || n.name === WANT);
+    cur = (want || nodes.find(n => n.online) || nodes[0] || {}).id || '';
+  }
+  sel.value = cur;
+}
+
+async function loadView() {
+  if (!cur) { say('узлов в панели нет', 'bad'); return; }
+  view = await api(`/api/nodes/${encodeURIComponent(cur)}/policy`);
+  // Действующие числа — в память: это «прежнее» на случай выключения.
+  const keep = {};
+  for (const r of view.rules)
+    if (r.kind !== 'bool' && r.active && r.value !== null && r.value !== undefined) keep[r.key] = r.value;
+  memPut(cur, keep);
+  render();
+}
+
+function render() {
+  const v = view, n = v.node;
+  $('nm').textContent = n.name || '—';
+  const st = $('st');
+  st.className = 'st ' + (n.online ? n.avail : '');
+  st.querySelector('span').textContent = n.online ? (n.avail + (n.reason ? ' · ' + n.reason : '')) : 'не на связи';
+  $('line').innerHTML = [
+    `<span>${esc(n.platform || '?')}/${esc(n.arch || '?')}</span>`,
+    `<span>узел <b>${esc(n.version || '?')}</b></span>`,
+    n.mem_total_mb ? `<span>память <b>${Math.round(n.mem_total_mb / 1024)} ГБ</b></span>` : '',
+    n.threads ? `<span>потоков <b>${n.threads}</b></span>` : '',
+    n.room_mb !== null && n.room_mb !== undefined ? `<span>под задачу <b>${n.room_mb} МБ</b></span>` : '',
+  ].join('');
+  const warn = $('warn');
+  warn.hidden = v.editable;
+  warn.innerHTML = v.editable ? '' : `<b>Править нельзя.</b> ${esc(v.why)}`;
+  $('off-all').disabled = !v.editable || busy;
+  $('defaults').disabled = !v.editable || busy || !v.defaults;
+  $('defaults').title = v.defaults ? 'вернуть умолчания, которые узел считает для своего железа'
+    : 'узел не прислал умолчаний (не на связи или старая версия)';
+  $('summary').innerHTML = v.off && v.off.length
+    ? `выключено: <b>${v.off.map(esc).join(' · ')}</b>` : 'все ограничения действуют';
+  const mem = memGet(cur);
+  $('rules').innerHTML = v.rules.map(r => {
+    const on = r.active === true;
+    const prev = mem[r.key];
+    const hint = [
+      `выключено = ${fmt(r, r.off)}`,
+      r.default !== null && r.default !== undefined ? `умолчание узла ${fmt(r, r.default)}` : '',
+      r.kind !== 'bool' && prev !== undefined && !on ? `вернётся ${fmt(r, prev)}` : '',
+      r.kind !== 'bool' ? `границы ${r.min}…${r.max}` : '',
+    ].filter(Boolean).join(' · ');
+    const val = r.kind === 'bool' ? `<span class="none">${esc(r.key)} = ${esc(String(r.value ?? '—'))}</span>`
+      : `<input type="number" data-in="${esc(r.key)}" value="${esc(r.value ?? '')}" min="${r.min}" max="${r.max}"
+           step="${r.kind === 'int' ? 1 : 'any'}" ${v.editable && !busy ? '' : 'disabled'}>
+         <span class="unit">${esc(r.unit || '')}</span>
+         <button type="button" class="go" data-apply="${esc(r.key)}" disabled>применить</button>`;
+    return `<div class="rule ${on ? 'on' : 'off'}" data-key="${esc(r.key)}">
+      <label class="sw ${on ? 'on' : ''} ${v.editable && !busy ? '' : 'dis'}"><input type="checkbox" data-sw="${esc(r.key)}"
+        ${on ? 'checked' : ''} ${v.editable && !busy ? '' : 'disabled'}><span class="track"><i></i></span>
+        <span class="lbl">${on ? 'действует' : 'выключено'}</span></label>
+      <div class="txt"><b>${esc(r.title)}</b><p>${esc(r.protects)}</p><small>${esc(hint)}</small></div>
+      <div class="val">${val}</div></div>`;
+  }).join('') || '<div class="rule"><div class="txt"><p>для этой платформы правил нет</p></div></div>';
+  $('shell').innerHTML = `Роль shell: <b>${v.shell ? 'включена' : 'выключена'}</b> — с панели не переключается:
+    это доверие хозяина устройства (команда «тем, что есть» с правами узла), правится только в
+    <b>uzel.toml → [roles] shell</b> на самом устройстве и действует после перезапуска узла.`;
+}
+
+async function send(patch, what) {
+  if (busy) return;
+  busy = true; render();
+  say(`${what}: отправлено узлу, жду ответа…`, 'dirty');
+  try {
+    const d = await api(`/api/nodes/${encodeURIComponent(cur)}/policy`,
+      { method: 'PATCH', body: JSON.stringify({ policy: patch }) });
+    view = d.view;
+    say(`${what}: ${d.changed.length ? 'применено — ' + d.changed.join(', ') : 'изменений нет'}`, 'ok');
+  } catch (e) {
+    say(`${what}: ${e.message}`, 'bad');
+    try { view = await api(`/api/nodes/${encodeURIComponent(cur)}/policy`); } catch { /* останется прежний */ }
+  } finally {
+    busy = false; render();
+  }
+}
+
+function ruleOf(key) { return view.rules.find(r => r.key === key); }
+
+// Значение, которым правило включается обратно: прежнее из памяти, иначе
+// умолчание узла, если оно само «действует». Булевым — противоположность off.
+function onValue(r) {
+  if (r.kind === 'bool') return !r.off;
+  const prev = memGet(cur)[r.key];
+  if (prev !== undefined && isActive(r, prev)) return prev;
+  if (r.default !== null && r.default !== undefined && isActive(r, r.default)) return r.default;
+  return null;
+}
+
+$('rules').addEventListener('change', e => {
+  const key = e.target.dataset.sw;
+  if (!key) return;
+  const r = ruleOf(key);
+  if (r.active) {
+    if (r.kind !== 'bool' && r.value !== null) memPut(cur, { [key]: r.value });
+    send({ [key]: r.off }, `«${r.title}» выключить`);
+  } else {
+    const v = onValue(r);
+    if (v === null) {
+      e.target.checked = false;
+      say(`«${r.title}»: прежнего значения нет и умолчания узла тоже — впишите число в поле и нажмите «применить»`, 'bad');
+      document.querySelector(`[data-in="${key}"]`)?.focus();
+      return;
+    }
+    send({ [key]: v }, `«${r.title}» включить (${fmt(r, v)})`);
+  }
+});
+
+$('rules').addEventListener('input', e => {
+  const key = e.target.dataset.in;
+  if (!key) return;
+  const r = ruleOf(key);
+  const dirty = e.target.value !== '' && Number(e.target.value) !== Number(r.value);
+  e.target.closest('.rule').classList.toggle('dirty', dirty);
+  document.querySelector(`[data-apply="${key}"]`).disabled = !dirty || busy;
+});
+
+function applyInput(key) {
+  const inp = document.querySelector(`[data-in="${key}"]`);
+  const r = ruleOf(key);
+  if (!inp || inp.value === '') return;
+  const v = Number(inp.value);
+  if (!Number.isFinite(v)) { say(`«${r.title}»: не число`, 'bad'); return; }
+  send({ [key]: v }, `«${r.title}» = ${fmt(r, v)}`);
+}
+$('rules').addEventListener('click', e => { const k = e.target.dataset.apply; if (k) applyInput(k); });
+$('rules').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.dataset.in) applyInput(e.target.dataset.in);
+});
+
+$('off-all').onclick = () => {
+  const live = view.rules.filter(r => r.active);
+  if (!live.length) { say('всё уже выключено', ''); return; }
+  if (!confirm(`Снять все ограничения узла «${view.node.name}»? ${live.map(r => r.title).join(', ')}.\n`
+    + 'Задачи будут работать под хозяином и без запаса памяти. Вернуть — переключателями или «вернуть умолчания узла».')) return;
+  const keep = {}, patch = {};
+  for (const r of live) {
+    if (r.kind !== 'bool' && r.value !== null) keep[r.key] = r.value;
+    patch[r.key] = r.off;
+  }
+  memPut(cur, keep);
+  send(patch, 'снять все');
+};
+
+$('defaults').onclick = () => {
+  if (!view.defaults) return;
+  if (!confirm(`Вернуть узлу «${view.node.name}» умолчания его железа? Всё, что правили, перепишется.`)) return;
+  // Умолчания целиком: узел сам знает их ключи; неизвестных в них нет.
+  send({ ...view.defaults }, 'вернуть умолчания узла');
+};
+
+$('reload').onclick = () => refresh(true);
+$('node').onchange = e => {
+  cur = e.target.value;
+  const u = new URL(location.href); u.searchParams.set('node', cur); history.replaceState(null, '', u);
+  say(''); refresh(true);
+};
+
+async function refresh(force = false) {
+  // Не мешать правке: набранное в поле и запрос в пути автообновление не трогает.
+  if (!force && (busy || document.querySelector('.rule.dirty') || document.activeElement?.dataset?.in)) return;
+  try {
+    await loadNodes();
+    await loadView();
+  } catch (e) {
+    say(e.message, 'bad');
+  }
+}
+
+refresh(true);
+setInterval(refresh, 10000);
+</script>
+</body>
+</html>

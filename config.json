@@ -1,0 +1,45 @@
+{
+  "roots": [
+    "C:\\WORKS"
+  ],
+  "claude_args": [
+    "--dangerously-skip-permissions"
+  ],
+  "launchers": {
+    "claude": {
+      "command": "claude",
+      "args": [
+        "--dangerously-skip-permissions"
+      ],
+      "env": {}
+    },
+    "openclaude": {
+      "command": "openclaude",
+      "args": [
+        "--dangerously-skip-permissions"
+      ],
+      "env": {}
+    }
+  },
+  "orchestrator": "C:\\WORKS\\razrab\\orchestrator",
+  "ultraapi": {
+    "url": "http://127.0.0.1:7005",
+    "cwd": "C:\\ULTRAAPI",
+    "command": [
+      "python",
+      "API.py"
+    ],
+    "autostart": true,
+    "log": "C:\\ULTRAAPI\\router.stdout.log"
+  },
+  "consult": {
+    "root": "C:\\WORKS\\consult",
+    "port": 8932,
+    "autostart": true,
+    "parallel": 4,
+    "command": [
+      "claude"
+    ],
+    "log": "C:\\WORKS\\razrab\\consult.stdout.log"
+  }
+}
