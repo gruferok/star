@@ -1,0 +1,395 @@
+"""
+Сквозная проверка: настоящий Go-узел (uzel/dist/uzel-windows-amd64.exe)
+против настоящего Python-реестра панели на временной базе и свободном порту.
+
+Go-тесты канала ходят к подставной панели на Go, проверки панели — к
+подставному узлу на Python; расхождение имён ключей между ними ни та, ни
+другая сторона не видит. Здесь обе стороны настоящие.
+
+Живую панель (8931/8935) не трогает. bench.run не шлёт: полный замер идёт
+минуты. Запуск: python tools/check_nodes_e2e.py
+
+Задача 17 (и довесок по ревью Go, I-3): тем же живым узлом — shell-задача
+через JobFlow и планировщик; набор с настоящей передачей по каналу
+(bundle.need → куски → bundle.cached) и задача на нём; снимок рабочего
+каталога, видимый задаче; задача с сетью none (набор с curl.exe как entry —
+правило брандмауэра ставится на программу входа, и .cmd-заглушка тут не
+годится: её запускает cmd.exe); обрыв связи посреди задачи со стороны
+панели и досылка лога через job.sync без потерь и повторов. Сеть none
+требует администратора (netsh) и включённого брандмауэра активного
+профиля — иначе SKIP с причиной, как у Go-тестов.
+"""
+from __future__ import annotations
+import asyncio, ctypes, hashlib, json, os, re, socket, subprocess, sys, tempfile, time, zipfile
+from pathlib import Path
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "app"))
+sys.path.insert(0, str(ROOT / "tools"))
+EXE = ROOT / "uzel" / "dist" / ("uzel-windows-amd64.exe" if os.name == "nt" else "uzel-linux-amd64")
+AVAILS = {"free", "yielding", "busy", "unavailable"}
+POLICY_KEYS = {"idle_after_s", "cpu_cap_percent", "mem_cap_mb", "max_jobs"}
+
+ok = fail = 0
+def check(name, cond, detail=""):
+    global ok, fail
+    if cond: ok += 1; print(f"  ok   {name} {detail}")
+    else: fail += 1; print(f"  ПРОВАЛ {name} {detail}")
+    return bool(cond)
+
+async def until(cond, timeout=20.0, step=0.1):
+    edge = time.time() + timeout
+    while time.time() < edge:
+        if cond():
+            return True
+        await asyncio.sleep(step)
+    return False
+
+def free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+def uzel(env: dict, *args: str, **kw) -> subprocess.CompletedProcess:
+    return subprocess.run([str(EXE), *args], env=env, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", timeout=60, **kw)
+
+def default_gateway() -> str:
+    """Шлюз этого ПК — адрес в локальной сети, до которого точно есть маршрут."""
+    try:
+        r = subprocess.run(["powershell", "-NoProfile", "-Command",
+                            "(Get-NetRoute -DestinationPrefix 0.0.0.0/0 | Sort-Object RouteMetric | Select-Object -First 1).NextHop"],
+                           capture_output=True, text=True, timeout=30)
+        return r.stdout.strip().splitlines()[0].strip() if r.stdout.strip() else ""
+    except (OSError, subprocess.SubprocessError, IndexError):
+        return ""
+
+def firewall_on() -> bool | None:
+    """
+    Включён ли брандмауэр Windows для активных профилей. Правило «блокировать
+    исходящие для программы» (uzel, сеть none) — правило брандмауэра, и на
+    профиле с выключенным брандмауэром оно не действует: сеть у задачи есть,
+    хотя правило стоит. None — состояние не прочиталось (локаль, права).
+    """
+    try:
+        out = subprocess.run(["netsh", "advfirewall", "show", "currentprofile"], capture_output=True,
+                             text=True, encoding="cp866", errors="replace", timeout=30).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    states = re.findall(r"^\s*(?:State|Состояние)\s+(\S+)", out, re.M | re.I)
+    if not states:
+        return None
+    return all(s.upper() in ("ON", "ВКЛ", "ВКЛЮЧЕНО") for s in states)
+
+async def main(tmp: Path) -> None:
+    import store as store_mod
+    # Умолчание захвачено при объявлении Store.__init__, поэтому подменяем
+    # именно его: живая база панели проверке под руку попасть не должна.
+    store_mod.Store.__init__.__defaults__ = (str(tmp / "state.db"),)
+    import nodes, nodelisten
+
+    if not check("двоичник узла собран", EXE.exists(), str(EXE)):
+        return
+    # Проверка гоняет то, что лежит в dist: устаревший двоичник проверял бы
+    # прошлый код и молча «подтверждал» правку, которой в нём нет.
+    newest_go = max((p.stat().st_mtime for p in (ROOT / "uzel").rglob("*.go")), default=0)
+    if EXE.stat().st_mtime < newest_go:
+        print(f"  ВНИМАНИЕ: {EXE.name} старше исходников uzel/ — соберите: "
+              f"python tools/uzel_build.py windows/amd64")
+    st = store_mod.Store()
+    port = free_port()
+    said: list[str] = []
+    reg = nodes.Registry(st, root=tmp / "nodes", urls=[f"ws://127.0.0.1:{port}/ws/node"],
+                         relay={}, log=lambda s: (said.append(s), print("   ", s)))
+    srv = nodelisten.Listener(reg, host="127.0.0.1", port=port)
+    task = asyncio.create_task(srv.serve())
+    check("слушатель поднялся", await until(lambda: srv.started, 5))
+
+    n = st.node_create("e2e")
+    enroll_file = tmp / "enroll.json"
+    enroll_file.write_text(reg.enroll_text(n), encoding="utf-8")
+    node_dir = tmp / "uzel-dir"
+    env = dict(os.environ, UZEL_DIR=str(node_dir))
+
+    r = uzel(env, "enroll", f"@{enroll_file}")
+    check("uzel enroll @файл", r.returncode == 0 and (node_dir / "identity.json").exists(),
+          (r.stdout + r.stderr).strip()[:120])
+    r = uzel(env, "status")
+    check("uzel status видит связку", r.returncode == 0 and "e2e" in r.stdout and f"127.0.0.1:{port}" in r.stdout,
+          r.stdout.strip()[:120])
+
+    # stderr — в файл, не в трубу: трубу никто не читает, и болтливый узел
+    # упёрся бы в её буфер и встал. Хвост печатается при провале.
+    err_path = tmp / "uzel-run.stderr"
+    err_file = open(err_path, "w", encoding="utf-8", errors="replace")
+    proc = subprocess.Popen([str(EXE), "run"], env=env, stdout=subprocess.DEVNULL, stderr=err_file)
+    fails_before = fail
+    try:
+        check("узел стал online", await until(lambda: (st.node(n["id"]) or {}).get("status") == "online"),
+              f"status={(st.node(n['id']) or {}).get('status')}")
+        row = st.node(n["id"]) or {}
+        inv, caps, pol = row.get("inventory") or {}, row.get("caps") or {}, row.get("policy") or {}
+        check("инвентарь настоящий: cpu_model и threads", bool(inv.get("cpu_model")) and (inv.get("threads") or 0) > 0,
+              f"{inv.get('cpu_model')!r}, threads={inv.get('threads')}")
+        check("роли: process", caps.get("roles") == ["process"], str(caps.get("roles")))
+        check("политика в snake_case как на странице", POLICY_KEYS <= set(pol),
+              f"нет {sorted(POLICY_KEYS - set(pol))}" if not POLICY_KEYS <= set(pol) else f"{len(pol)} ключей")
+        check("политика — числа, не нули", isinstance(pol.get("max_jobs"), int) and pol.get("max_jobs", 0) > 0
+              and pol.get("mem_cap_mb", 0) > 0, str({k: pol.get(k) for k in sorted(POLICY_KEYS)}))
+        check("реестр увидел узел живым", n["id"] in reg.links and any("на связи" in s for s in said))
+
+        check("state пришёл сразу после hello",
+              await until(lambda: n["id"] in st.node_states(), 10))
+        s = st.node_states().get(n["id"], {})
+        check("state: avail из четырёх, память > 0",
+              s.get("avail") in AVAILS and (s.get("load") or {}).get("mem_free_mb", 0) > 0,
+              f"{s.get('avail')} {s.get('reason')!r} mem_free_mb={(s.get('load') or {}).get('mem_free_mb')}")
+
+        # policy.get → policy: подменяем сохранённую политику меткой и ждём,
+        # пока ответ узла её перепишет.
+        st.node_update(n["id"], policy={"marker": True})
+        check("policy.get отправлен", await reg.send(n["id"], {"t": "policy.get"}))
+        check("ответ policy перезаписал строку",
+              await until(lambda: POLICY_KEYS <= set((st.node(n["id"]) or {}).get("policy") or {}), 10),
+              str(sorted((st.node(n["id"]) or {}).get("policy") or {}))[:100])
+
+        # Задача 17: настоящая shell-задача через JobFlow и планировщик (тем
+        # же узлом, пока он жив), затем задача, которую узел обязан отвергнуть
+        # сам — panel её через API не пропустила бы (normalize), поэтому
+        # спецификация правится в базе напрямую: узел — последняя инстанция.
+        import nodejobs, scheduler as scheduler_mod, jobspec
+        flow = nodejobs.JobFlow(st, reg, tmp / "panel-nodes", lambda: {"fs_roots": [str(tmp)], "secrets": {}}, log=lambda s: print("   ", s))
+        reg.jobs = flow
+        sch = scheduler_mod.Scheduler(st, reg, flow, None, lambda: {}, log=lambda s: print("   ", s))
+        flow.on_terminal = sch.on_terminal
+        # hello уже прошёл до подключения flow — состояние узла free нужно
+        # планировщику. Нагрузку берём ту, что узел прислал сам: планировщик
+        # вычитает из mem_free_mb резерв политики (на этом ПК — четверть
+        # ОЗУ, ≈16 ГБ), и выдуманные 8000 МБ дали бы «памяти под потолком 0».
+        real_load = (st.node_states().get(n["id"]) or {}).get("load") or {"cpu_pct": 1, "mem_free_mb": 8000, "disk_free_mb": 50000}
+        st.node_state_set(n["id"], "free", "", real_load)
+        spec = jobspec.normalize({"name": "эхо", "pack": "shell", "run": {"cmd": "echo e2e-%UZEL_JOB% & exit /b 0"}}, {})
+        job = st.job_create(spec, {})
+        await sch.tick()
+        check("настоящий узел принял shell-задачу", await until(lambda: (st.job(job["id"]) or {}).get("status") in ("preparing", "running", "done"), 15),
+              f"{(st.job(job['id']) or {}).get('status')} {(st.job(job['id']) or {}).get('error') or ''}")
+        check("задача дошла до done с кодом 0", await until(lambda: st.job(job["id"])["status"] == "done", 60) and st.job(job["id"])["rc"] == 0,
+              f"{st.job(job['id'])['status']} {st.job(job['id']).get('error')}")
+        check("лог задачи содержит вывод с переменной узла", "e2e-" + job["id"] in flow.log_text(job["id"]), flow.log_text(job["id"])[:80])
+        check("узлу сказано забыть завершённую задачу", await until(lambda: any(e["kind"] == "done" for e in st.job_events(job["id"]))))
+        bad = st.job_create(jobspec.normalize({"name": "плохая", "pack": "shell", "run": {"cmd": "echo x"}}, {}), {})
+        st.job_update(bad["id"], spec={**bad["spec"], "network": {"mode": "none", "allow": []}})
+        await sch.tick()
+        check("узел — последняя инстанция: shell с сетью none отвергнут с причиной",
+              await until(lambda: any(e["kind"] == "refused" for e in st.job_events(bad["id"])), 15)
+              and "shell" in st.job(bad["id"])["error"], st.job(bad["id"]).get("error"))
+        # Отвергнутая задача вернулась в очередь; дальше она только мешала бы
+        # (каждый tick перепробовал бы её и переписывал причину) — снимаем.
+        await flow.cancel(bad["id"])
+
+        # --- довесок по ревью Go (I-3): набор, снимок, сеть none, обрыв ----
+        flow_said: list[str] = []
+        flow.log = lambda s: (flow_said.append(s), print("   ", s))
+
+        def add_bundle(files: dict[str, bytes], tag: str) -> str:
+            """Крошечный набор как в manager_test.go: bundle.json с entry плюс файлы; строка в bundles."""
+            arc = tmp / f"bundle-{tag}.zip"
+            with zipfile.ZipFile(arc, "w", zipfile.ZIP_DEFLATED) as z:
+                for name, data in files.items():
+                    z.writestr(name, data)
+            sha = hashlib.sha256(arc.read_bytes()).hexdigest()
+            st.bundle_add(sha, {"target": "win-amd64", "sha256": sha, "archive": "bundle.zip", "decl_key": f"e2e:{tag}"},
+                          str(arc), arc.stat().st_size)
+            return sha
+
+        async def start_job(raw: dict) -> str:
+            """Поставить через планировщик. Состояние free — принудительно перед каждым tick: узел настоящий
+            и мог отчитаться yielding (хозяин за клавиатурой), а проверка не про вежливость."""
+            jid = st.job_create(jobspec.normalize(raw, {}), {})["id"]
+            edge = time.time() + 10
+            while st.job(jid)["status"] == "queued" and time.time() < edge:
+                st.node_state_set(n["id"], "free", "", real_load)
+                await sch.tick()
+                if st.job(jid)["status"] == "queued":
+                    await asyncio.sleep(0.5)
+            return jid
+
+        async def run_job(raw: dict, timeout: float = 60.0) -> dict:
+            jid = await start_job(raw)
+            await until(lambda: st.job(jid)["status"] in st.TERMINAL_JOB, timeout)
+            return st.job(jid)
+
+        # (а) набор с настоящей передачей: узел просит (bundle.need), панель шлёт
+        #     кусками, узел проверяет хэш и отвечает bundle.cached, задача идёт
+        #     на python.cmd из набора.
+        h_stub = add_bundle({"bundle.json": b'{"entry":"python.cmd"}', "python.cmd": b"@echo bundle-python %*\r\n"}, "stub")
+        jb = await run_job({"name": "набор", "pack": {"hash": h_stub}, "run": {"cmd": ["python", "-c", "x"]}, "workspace": {"mode": "none"}})
+        check("(а) набор уехал по каналу по запросу узла и узел его закэшировал",
+              any("набор" in s and "→" in s for s in flow_said) and h_stub in reg.links[n["id"]].bundles,
+              f"{jb['status']} {jb.get('error') or ''}")
+        check("(а) задача на наборе дошла до done, лог — от python набора",
+              jb["status"] == "done" and jb["rc"] == 0 and "bundle-python -c x" in flow.log_text(jb["id"]),
+              f"{jb['status']} {jb.get('error') or ''} лог {flow.log_text(jb['id'])[:60]!r}")
+
+        # (б) снимок: каталог панели уезжает tar.gz по каналу, задача читает файл из него.
+        snapdir = tmp / "snap"; snapdir.mkdir()
+        (snapdir / "a.txt").write_text("from-snapshot", encoding="utf-8")
+        js = await run_job({"name": "снимок", "pack": "shell", "run": {"cmd": "type a.txt"},
+                            "workspace": {"mode": "snapshot", "roots": [{"path": str(snapdir)}]}})
+        check("(б) снимок доехал и виден задаче: она напечатала файл из него",
+              js["status"] == "done" and "from-snapshot" in flow.log_text(js["id"]),
+              f"{js['status']} {js.get('error') or ''} лог {flow.log_text(js['id'])[:60]!r}")
+        check("(б) временный снимок панели убран, snapshot-failed не было",
+              not list((tmp / "panel-nodes" / "jobs" / js["id"]).glob("snapshot*.tar.gz"))
+              and not any(e["kind"] == "snapshot-failed" for e in st.job_events(js["id"])))
+
+        # (в) сеть none: набор, у которого entry — настоящий curl.exe (600 КБ,
+        #     несколько кусков): правило брандмауэра узел ставит на программу
+        #     входа, и соединение должно делать именно она. Сначала та же проба
+        #     с сетью full — что наружу вообще достучаться можно.
+        curl_exe = Path(r"C:\Windows\System32\curl.exe")
+        net_jobs: list[str] = []  # задачи сценария (в): их правила uzel-job-<id> убираются в finally, даже если сценарий упал
+        if not ctypes.windll.shell32.IsUserAnAdmin():
+            print("  SKIP  (в) сеть none: правило брандмауэра ставит только администратор — запустить проверку от администратора")
+        elif not curl_exe.exists():
+            print(f"  SKIP  (в) сеть none: нет {curl_exe} (входа набора для пробы сети) — сценарий пропущен")
+        else:
+            try:
+                h_curl = add_bundle({"bundle.json": b'{"entry":"curl.exe"}', "curl.exe": curl_exe.read_bytes()}, "curl")
+                gw = default_gateway() or "192.168.0.1"
+                probe = ["python", "-sS", "-m", "6", "-w", "%{http_code}\n", "-o", "NUL", f"http://{gw}/", "-o", "NUL", "http://1.1.1.1/"]
+                codes = lambda jid: re.findall(r"^(\d{3})\s*$", flow.log_text(jid), re.M)  # noqa: E731
+                ctl_id = await start_job({"name": "сеть full", "pack": {"hash": h_curl}, "run": {"cmd": probe},
+                                          "workspace": {"mode": "none"}, "network": {"mode": "full"}})
+                net_jobs.append(ctl_id)
+                await until(lambda: st.job(ctl_id)["status"] in st.TERMINAL_JOB, 60)
+                ctl = st.job(ctl_id)
+                reach = [c for c in codes(ctl["id"]) if c != "000"]
+                check("(в) набор curl уехал кусками; с сетью full проба достучалась до шлюза или 1.1.1.1",
+                      h_curl in reg.links[n["id"]].bundles and bool(reach),
+                      f"{ctl['status']} коды {codes(ctl['id'])} {ctl.get('error') or ''}")
+                if not reach:
+                    print("  SKIP  (в) сеть none: наружу не достучаться и с сетью full (нет сети?) — блокировку не проверить")
+                else:
+                    non_id = await start_job({"name": "сеть none", "pack": {"hash": h_curl}, "run": {"cmd": probe},
+                                              "workspace": {"mode": "none"}, "network": {"mode": "none"}})
+                    net_jobs.append(non_id)
+                    await until(lambda: st.job(non_id)["status"] in st.TERMINAL_JOB, 60)
+                    non = st.job(non_id)
+                    got = codes(non["id"])
+                    fw = firewall_on()
+                    if fw:
+                        check("(в) сеть none: наружу не ушло ни одно соединение (все коды 000, curl не достучался)",
+                              non["status"] in ("done", "failed") and bool(got) and all(c == "000" for c in got),
+                              f"{non['status']} коды {got} {non.get('error') or ''}")
+                    else:
+                        why = ("брандмауэр Windows выключен для активного профиля — правило block стоит, но не действует; "
+                               "включить: netsh advfirewall set privateprofile state on" if fw is False
+                               else "состояние брандмауэра не прочиталось")
+                        print(f"  SKIP  (в) сеть none: {why} (задача {non['status']}, коды {got})")
+                    rule = subprocess.run(["netsh", "advfirewall", "firewall", "show", "rule", f"name=uzel-job-{non['id']}"],
+                                          capture_output=True)
+                    check("(в) правило брандмауэра задачи снято после её конца", rule.returncode != 0)
+            finally:
+                # Правило узла — на живом брандмауэре этого ПК: если проверка
+                # упала посреди сценария, узел мог не дожить до своей уборки.
+                for jid_ in net_jobs:
+                    subprocess.run(["netsh", "advfirewall", "firewall", "delete", "rule", f"name=uzel-job-{jid_}"],
+                                   capture_output=True)
+
+        # (г) обрыв связи посреди задачи со стороны панели: узел переподключается
+        #     через секунду, панель шлёт job.sync с позицией лога, узел досылает
+        #     пропущенное — без потерь и без повторов — и задача доходит до done.
+        jd = await start_job({"name": "обрыв", "pack": "shell",
+                              "run": {"cmd": "for /l %i in (1,1,8) do @(echo line-%i& ping -n 2 127.0.0.1 >nul)"}})
+        check("(г) долгая задача пошла, первые строки пришли живьём",
+              await until(lambda: "line-2" in flow.log_text(jd), 20), flow.log_text(jd)[:40].replace("\r\n", "|"))
+        old_link = reg.links[n["id"]]
+        await nodes._close_quiet(old_link.ws, 1012)  # обрыв без ERR: узел обязан вернуться, а не забыть связку
+        check("(г) узел переподключился, панель послала job.sync",
+              await until(lambda: reg.links.get(n["id"]) is not None and reg.links[n["id"]] is not old_link
+                          and any(e["kind"] == "synced" for e in st.job_events(jd)), 20),
+              str([e["kind"] for e in st.job_events(jd)]))
+        check("(г) задача дошла до done через сверку", await until(lambda: st.job(jd)["status"] == "done", 40) and st.job(jd)["rc"] == 0,
+              f"{st.job(jd)['status']} {st.job(jd).get('error') or ''}")
+        nums = re.findall(r"line-(\d+)", flow.log_text(jd))
+        check("(г) лог после обрыва без потерь и без повторов: line-1…line-8 по разу",
+              nums == [str(i) for i in range(1, 9)], str(nums))
+
+        # (д) потеря узла дольше LOST_AFTER с невытесняемой задачей (финальное
+        #     ревью, I-1): панель отмечает lost; узел, вернувшись, перечисляет
+        #     задачу в hello (уже done), панель возвращает ей running и шлёт
+        #     job.sync, узел досылает лог и итог — done, лог без потерь. Пороги
+        #     — секунды: у планировщика поле lost_after, у метлы реестра —
+        #     константа модуля; настоящие две минуты проверке ни к чему.
+        sch.lost_after = 3.0
+        lost_after_reg = nodes.LOST_AFTER
+        nodes.LOST_AFTER = 3.0
+        try:
+            je = await start_job({"name": "невытесняемая", "pack": "shell", "politeness": {"preemptible": False},
+                                  "run": {"cmd": "for /l %i in (1,1,6) do @(echo keep-%i& ping -n 2 127.0.0.1 >nul)"}})
+            check("(д) невытесняемая задача пошла", await until(lambda: "keep-1" in flow.log_text(je), 20))
+            # Узел отрезан дольше порога: связь закрыта, а пока узел «выключен»,
+            # слушатель закрывает его новые подключения (4401, без ERR) — узел
+            # ждёт и стучится снова с нарастающей паузой, задачу не бросает.
+            st.node_update(n["id"], status="disabled")
+            await nodes._close_quiet(reg.links[n["id"]].ws, 1012)
+            edge = time.time() + 20
+            while time.time() < edge and st.job(je)["status"] != "lost":
+                await sch.tick()  # tick зовёт reg.snapshot → метла переводит узел в offline, потом lost
+                await asyncio.sleep(0.5)
+            check("(д) панель отметила задачу lost, письмо владельцу с lost",
+                  st.job(je)["status"] == "lost" and st.job(je)["outcome"] == "lost", st.job(je)["status"])
+            st.node_update(n["id"], status="offline")  # пускаем обратно
+            check("(д) узел вернулся: задача восстановлена (recovered) и дошла до done через сверку",
+                  await until(lambda: st.job(je)["status"] == "done", 60)
+                  and any(e["kind"] == "recovered" for e in st.job_events(je)) and st.job(je)["rc"] == 0,
+                  f"{st.job(je)['status']} {st.job(je).get('error') or ''} {[e['kind'] for e in st.job_events(je)]}")
+            nums = re.findall(r"keep-(\d+)", flow.log_text(je))
+            check("(д) лог восстановленной задачи целиком и без повторов: keep-1…keep-6",
+                  nums == [str(i) for i in range(1, 7)], str(nums))
+        finally:
+            sch.lost_after = scheduler_mod.LOST_AFTER
+            nodes.LOST_AFTER = lost_after_reg
+            st.node_update(n["id"], status="offline") if (st.node(n["id"]) or {}).get("status") == "disabled" else None
+
+        # Второй экземпляр рядом с живым — отказ, а не вытеснение через панель.
+        r2 = uzel(env, "run")
+        check("второй uzel run отказывается: уже запущен", r2.returncode == 1 and "уже запущен" in (r2.stderr + r2.stdout),
+              (r2.stderr + r2.stdout).strip()[:120])
+        check("первый экземпляр жив и на связи", proc.poll() is None and n["id"] in reg.links)
+
+        # Панель удалила узел: на следующее его сообщение реестр отвечает
+        # ERR «forgotten». Узел обязан забыть связку и выйти, а не стучаться
+        # дальше каждые 30 с.
+        st.node_delete(n["id"])
+        await reg.send(n["id"], {"t": "policy.get"})  # провоцируем ответ узла
+        exited = await until(lambda: proc.poll() is not None, 10)
+        check("после forgotten узел вышел с кодом 1", exited and proc.returncode == 1, f"код {proc.returncode}")
+        check("связка удалена", not (node_dir / "identity.json").exists())
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+        err_file.close()
+        if fail > fails_before:
+            tail = err_path.read_text(encoding="utf-8", errors="replace").strip().splitlines()[-10:]
+            print("  stderr узла (хвост):", *tail, sep="\n    ") if tail else print("  stderr узла пуст")
+    check("узел отключился, реестр его убрал", await until(lambda: n["id"] not in reg.links, 10))
+    log = (node_dir / "uzel.log").read_text(encoding="utf-8", errors="replace") if (node_dir / "uzel.log").exists() else ""
+    check("uzel.log: панель приняла узел", "панель приняла узел" in log)
+    check("uzel.log: узел записал, что забыт", "панель забыла узел" in log, log.strip().splitlines()[-1][:100] if log else "лог пуст")
+
+    await srv.stop()
+    task.cancel()
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        asyncio.run(main(Path(tmp)))
+    print(f"\n{ok}/{ok + fail}")
+    sys.exit(1 if fail else 0)

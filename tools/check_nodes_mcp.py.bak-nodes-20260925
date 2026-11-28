@@ -1,0 +1,93 @@
+"""MCP узлов: список инструментов, nodes_run собирает спецификацию и владельца, ответы читаемы."""
+from __future__ import annotations
+import asyncio, io, json, sys, tarfile, tempfile
+from pathlib import Path
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "app")); sys.path.insert(0, str(ROOT / "mcp"))
+ok = fail = 0
+def check(name, cond, detail=""):
+    global ok, fail
+    if cond: ok += 1; print(f"  ok   {name} {detail}")
+    else: fail += 1; print(f"  ПРОВАЛ {name} {detail}")
+    return bool(cond)
+
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+    import store as store_mod
+    store_mod.Store.__init__.__defaults__ = (str(Path(tmp) / "state.db"),)
+    import server, nodes_mcp
+    server.NODES_ROOT = Path(tmp) / "nodes"; server.jobs_flow.root = Path(tmp) / "nodes"
+    body = lambda r: json.loads(r.body.decode("utf-8"))  # noqa: E731
+    calls = []
+    def fake_call(path, payload=None, method="GET", raw=False, timeout=15):
+        # Как настоящий call_app, но без сети: HTTPException сервера — та же
+        # RuntimeError с кодом и текстом, что получил бы агент.
+        from fastapi import HTTPException
+        try:
+            return _route(path, payload, method)
+        except HTTPException as exc:
+            raise RuntimeError(f"панель ответила {exc.status_code}: {exc.detail}") from None
+    def _route(path, payload, method):
+        calls.append((method, path, payload))
+        p, _, q = path.partition("?")
+        qs = dict(x.split("=", 1) for x in q.split("&") if "=" in x)
+        if p == "/api/nodes": return body(asyncio.run(server.nodes_list()))
+        if p == "/api/jobs" and method == "POST": return body(asyncio.run(server.jobs_create(server.JobCreate(**payload))))
+        if p.startswith("/api/jobs/") and p.endswith("/log"): return body(asyncio.run(server.jobs_log(p.split("/")[3], int(qs.get("tail", 200)))))
+        if p.startswith("/api/jobs/") and p.endswith("/artifacts"):
+            # jobs_artifacts теперь отдаёт FileResponse (файл на диске, не
+            # BytesIO — fix round 2, находка 10): читаем то же, что прочтёт
+            # ASGI-сервер, вручную по .path, раз мы зовём маршрут напрямую.
+            resp = asyncio.run(server.jobs_artifacts(p.split("/")[3]))
+            return Path(resp.path).read_bytes()
+        if p.startswith("/api/jobs/") and method == "DELETE": return body(asyncio.run(server.jobs_delete(p.split("/")[3])))
+        if p.startswith("/api/jobs/"): return body(asyncio.run(server.jobs_get(p.split("/")[3])))
+        if p == "/api/bundles" and method == "POST": return {"state": "building"}
+        raise RuntimeError("нет заглушки для " + path)
+    nodes_mcp.call_app = fake_call
+    names = [t["name"] for t in nodes_mcp.TOOLS]
+    check("восемь инструментов из спеки", names == ["nodes_list", "nodes_run", "nodes_job", "nodes_log", "nodes_cancel", "nodes_artifacts", "nodes_pack", "nodes_bench"])
+    check("описание nodes_run несёт правила выбора режима", all(w in nodes_mcp.BY_NAME["nodes_run"]["description"] for w in ("snapshot", "preemptible", "allow", "full")))
+    check("без узлов список говорит об этом", "нет" in nodes_mcp.t_list({}))
+    out = nodes_mcp.t_run({"pack": "shell", "cmd": "echo hi", "reply_to": "abcd1234", "project": tmp})
+    jid = out.split(" · ")[0]
+    j = server.store.job(jid)
+    check("nodes_run: задача в очереди, владелец — reply_to и проект", j and j["status"] == "queued" and j["owner"] == {"session": "abcd1234", "project": str(Path(tmp).resolve())}
+          and "по шине" in out, out[:120])
+    out = nodes_mcp.t_run({"pack": "data", "cmd": ["python", "-m", "pytest"], "node": "rimma", "preemptible": False, "project": tmp})
+    j2 = server.store.job(out.split(" · ")[0])
+    check("nodes_run: pack раскрыт, узел в placement, preemptible, снимок проекта", j2["spec"]["pack"]["kind"] == "python"
+          and j2["spec"]["placement"]["node"] == "rimma" and j2["spec"]["politeness"]["preemptible"] is False
+          and j2["spec"]["workspace"]["roots"][0]["path"] == str(Path(tmp).resolve()))
+    check("nodes_job читаем", "события: created" in nodes_mcp.t_job({"id": jid}))
+    check("nodes_log пуст — так и говорит", nodes_mcp.t_log({"id": jid}) == "(лог пуст)")
+    check("nodes_cancel снимает из очереди", nodes_mcp.t_cancel({"id": jid}) == "снята" and server.store.job(jid)["status"] == "cancelled")
+    outd = Path(tmp) / "nodes" / "jobs" / jid / "out"; outd.mkdir(parents=True); (outd / "r.txt").write_text("x")
+    dst = Path(tmp) / "dl"
+    check("nodes_artifacts распаковывает в каталог", "1 файлов" in nodes_mcp.t_artifacts({"id": jid, "to_dir": str(dst)}) and (dst / "r.txt").read_text() == "x")
+    # Архив с участниками вне to_dir (fix round 2, находка 12): ../out.txt и
+    # ../out2/x делят с to_dir="…/out" строковый префикс без разделителя, и
+    # прежний str.startswith пускал их наружу. Подменяем ответ панели злым
+    # архивом — маршрут сам такого не соберёт.
+    evil_buf = io.BytesIO()
+    with tarfile.open(fileobj=evil_buf, mode="w:gz") as tar:
+        for name, data in {"ok.txt": b"ok", "../out.txt": b"HACKED", "../out2/x": b"bad"}.items():
+            ti = tarfile.TarInfo(name); ti.size = len(data); tar.addfile(ti, io.BytesIO(data))
+    nodes_mcp.call_app = lambda *a, **k: evil_buf.getvalue()
+    evil_to = Path(tmp) / "dl2" / "out"
+    res = nodes_mcp.t_artifacts({"id": jid, "to_dir": str(evil_to)})
+    nodes_mcp.call_app = fake_call
+    check("nodes_artifacts: участники вне to_dir не распаковываются (../out.txt, ../out2/x)",
+          "1 файлов" in res and (evil_to / "ok.txt").read_text() == "ok"
+          and not (Path(tmp) / "dl2" / "out.txt").exists() and not (Path(tmp) / "dl2" / "out2").exists(), res)
+    check("nodes_pack зовёт /api/bundles", "building" in nodes_mcp.t_pack({"pack": "data"}) and calls[-1][0] == "POST")
+    try:
+        nodes_mcp.t_run({"pack": "нет", "cmd": "x", "project": tmp}); bad = ""
+    except RuntimeError as exc:
+        bad = str(exc)
+    check("ошибка панели доходит текстом с причиной", "400" in bad and "пресета" in bad, bad[:100])
+print(f"\n{ok}/{ok + fail}")
+sys.exit(1 if fail else 0)

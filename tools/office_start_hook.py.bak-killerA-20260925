@@ -1,0 +1,84 @@
+# -*- coding: utf-8 -*-
+"""
+Хук SessionStart: напомнить сессии про офис её проекта.
+
+Зачем. Задачи и хранилища знаний проектов стояли пустыми (замерено
+2026-09-23: задачи в пяти проектах, все записаны 3 сентября оркестратором;
+знания — только у razrab). Причина не в моделях: им никто не говорил, что
+офис есть, а правила лежали в `office_describe`, который читают только по
+требованию. Здесь — несколько строк в начале каждой сессии: что открыто, что
+лежит в хранилище и куда писать. Коротко нарочно: это надбавка к контексту
+каждой сессии.
+
+Вывод хука SessionStart Claude Code добавляет в контекст сессии. Молчим вне
+парка (каталог не под корнями панели и без своего офиса) — чужим проектам
+напоминание ни к чему.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+НЕ_БОЛЬШЕ = 5
+
+
+def _корни() -> list[Path]:
+    try:
+        cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+        return [Path(r).resolve() for r in cfg.get("roots") or []]
+    except (OSError, ValueError):
+        return []
+
+
+def _прочитать(p: Path):
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def текст(cwd: str) -> str:
+    if not cwd:
+        return ""               # без каталога угадывать нельзя: вышел бы свой cwd
+    try:
+        проект = Path(cwd).resolve()
+    except OSError:
+        return ""
+    офис = проект / ".claude" / "office"
+    в_парке = офис.is_dir() or any(k == проект.parent or k in проект.parents for k in _корни())
+    if not в_парке:
+        return ""
+    задачи = _прочитать(офис / "tasks.json")
+    открытые = [t.get("title", "") for t in (задачи if isinstance(задачи, list) else [])
+                if isinstance(t, dict) and t.get("status") != "done"]
+    знания = sorted((офис / "knowledge").glob("*.md")) if (офис / "knowledge").is_dir() else []
+    строки = [f"Офис проекта «{проект.name}» (панель razrab):"]
+    if открытые:
+        строки.append(f"• открытых глобальных задач {len(открытые)}: "
+                      + "; ".join(t[:90] for t in открытые[:НЕ_БОЛЬШЕ])
+                      + (" …" if len(открытые) > НЕ_БОЛЬШЕ else ""))
+    else:
+        строки.append("• глобальных задач нет")
+    if знания:
+        строки.append(f"• в хранилище знаний {len(знания)} разделов: "
+                      + ", ".join(k.stem for k in знания[:НЕ_БОЛЬШЕ])
+                      + (" …" if len(знания) > НЕ_БОЛЬШЕ else ""))
+    else:
+        строки.append("• хранилище знаний пусто")
+    строки.append("Веди их по ходу работы: задачи всего проекта (не план текущей работы) — "
+                  "office_task (добавить/закрыть); выводы, решения, устройство, что проверено — "
+                  "office_set knowledge {file, title, text, append}. Коротко, для следующей сессии.")
+    return "\n".join(строки)
+
+
+if __name__ == "__main__":
+    try:
+        данные = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace") or "{}")
+    except ValueError:
+        данные = {}
+    вывод = текст(str(данные.get("cwd") or ""))
+    if вывод:
+        sys.stdout.reconfigure(encoding="utf-8")
+        print(вывод)

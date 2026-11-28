@@ -1,0 +1,257 @@
+//go:build windows
+
+package executor
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+	"time"
+
+	"golang.org/x/sys/windows"
+)
+
+// isAdmin — администратор в маркере включён (не deny-only, как у
+// неподнятого): без этого маркер и метки не поставить.
+func isAdmin() bool {
+	sid, _ := windows.CreateWellKnownSid(windows.WinBuiltinAdministratorsSid)
+	tok := windows.GetCurrentProcessToken()
+	ok, err := tok.IsMember(sid)
+	if err != nil {
+		return tok.IsElevated()
+	}
+	return ok
+}
+
+func run(t *testing.T, cmd string, mem, cpu int, timeout time.Duration, isolate bool) (Result, string) {
+	t.Helper()
+	return runIn(t, t.TempDir(), cmd, mem, cpu, timeout, isolate)
+}
+
+// runIn — то же в заданном каталоге задачи: метка целостности ставится на
+// него, и проверка записи «внутрь» должна смотреть в тот же каталог.
+func runIn(t *testing.T, dir, cmd string, mem, cpu int, timeout time.Duration, isolate bool) (Result, string) {
+	t.Helper()
+	os.MkdirAll(filepath.Join(dir, "work"), 0o755)
+	var out bytes.Buffer
+	h, err := New(func(s string) { t.Log(s) }).Start(Request{Dir: dir, WorkDir: filepath.Join(dir, "work"),
+		Argv: ShellArgv(cmd), Shell: true, Env: os.Environ(), CPUPercent: cpu, MemMB: mem,
+		Timeout: timeout, Isolate: isolate, Stdout: &out, Stderr: &out})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return h.Wait(), out.String()
+}
+
+func TestEchoAndExitCode(t *testing.T) {
+	res, out := run(t, "echo hi & exit /b 3", 256, 50, 20*time.Second, false)
+	if res.RC != 3 || res.Outcome != "failed" || !strings.Contains(out, "hi") {
+		t.Fatalf("%+v %q", res, out)
+	}
+	if res, _ := run(t, "echo ok", 256, 50, 20*time.Second, false); res.Outcome != "ok" {
+		t.Fatalf("%+v", res)
+	}
+}
+
+func TestTimeoutKillsTree(t *testing.T) {
+	// Дерево добито сразу: стенка ≈ 2 с. Переживший потомок держал бы
+	// трубы ещё pipeGrace — такое не должно проходить.
+	res, _ := run(t, "ping -n 30 127.0.0.1 >nul", 256, 50, 2*time.Second, false)
+	if res.Outcome != "timeout" || res.Wall >= 2*time.Second+pipeGrace/2 {
+		t.Fatalf("%+v", res)
+	}
+}
+
+// Потомок, переживший главный процесс с открытой трубой, не должен держать
+// Wait вечно: трубы закрываются по сроку, потомка добивает закрытие задания.
+func TestOrphanDoesNotHangWait(t *testing.T) {
+	res, out := run(t, `start /b ping -n 60 127.0.0.1 & echo parent-done`, 256, 50, 30*time.Second, false)
+	if res.Outcome != "ok" || !strings.Contains(out, "parent-done") {
+		t.Fatalf("%+v %q", res, out)
+	}
+	if res.Wall > pipeGrace+10*time.Second {
+		t.Fatalf("Wait ждал потомка слишком долго: %v", res.Wall)
+	}
+}
+
+func TestMemoryLimit(t *testing.T) {
+	// 800 МБ под потолком 256: задание отказывает, .NET бросает
+	// OutOfMemory, скрипт выходит с 7 → memory-limit. Пик при этом
+	// остаётся у базовых ~60 МБ — потому и порт завершения, а не пик.
+	// Ловим сами: ошибка вызова метода в powershell обрывает только свою
+	// инструкцию, а не скрипт, и без catch код выхода был бы 0.
+	alloc := `powershell -NoProfile -Command "try { $a = [byte[]]::new(800MB); [Console]::Out.WriteLine($a.Length) } catch { exit 7 }"`
+	res, out := run(t, alloc, 256, 50, 60*time.Second, false)
+	if res.Outcome != "memory-limit" || res.RC != 7 {
+		t.Fatalf("%+v %q", res, out)
+	}
+	// Та же просьба под потолком 2048 проходит — иначе тест ловил бы не
+	// потолок, а нехватку памяти на машине.
+	if res, out := run(t, alloc, 2048, 50, 60*time.Second, false); res.Outcome != "ok" || !strings.Contains(out, "838860800") {
+		t.Fatalf("под потолком 2048: %+v %q", res, out)
+	}
+}
+
+func TestCPUCap(t *testing.T) {
+	// Жёсткая доля режет скорость, а не объём работы: фиксированный цикл
+	// cmd под 5 % всех ядер получает не больше 0.05·N ядра (0.4 на 8
+	// потоках) — процессорное время на секунду стенки не поднимается выше
+	// этой доли, сколько бы ни было свободных ядер. Меряем именно долю:
+	// сравнение стенок плавало, когда пакеты тестов шли параллельно и
+	// непотолочный прогон сам замедлялся от чужой нагрузки.
+	work := "for /l %i in (1,1,1500000) do @rem"
+	free, _ := run(t, work, 512, 0, 60*time.Second, false)
+	capped, _ := run(t, work, 512, 5, 120*time.Second, false)
+	if free.Outcome != "ok" || capped.Outcome != "ok" {
+		t.Fatalf("%+v %+v", free, capped)
+	}
+	share := 0.05 * float64(runtime.NumCPU())
+	ratio := capped.Stats.CPUS / capped.Wall.Seconds()
+	if ratio > share*1.5+0.05 {
+		t.Fatalf("потолок не действует: %.2f ядра при доле %.2f (стенка %v, cpu %.2f с)", ratio, share, capped.Wall, capped.Stats.CPUS)
+	}
+	if capped.Wall <= free.Wall {
+		t.Fatalf("под потолком не медленнее: без потолка %v, с потолком %v", free.Wall, capped.Wall)
+	}
+	if capped.Stats.CPUS > free.Stats.CPUS*2+0.5 {
+		t.Fatalf("процессорное время под потолком выросло: %.2f против %.2f", capped.Stats.CPUS, free.Stats.CPUS)
+	}
+}
+
+func TestPauseResume(t *testing.T) {
+	dir := t.TempDir()
+	os.MkdirAll(filepath.Join(dir, "work"), 0o755)
+	mark := filepath.Join(dir, "work", "ticks.txt")
+	h, err := New(func(string) {}).Start(Request{Dir: dir, WorkDir: filepath.Join(dir, "work"),
+		Argv:  ShellArgv(fmt.Sprintf(`powershell -NoProfile -Command "for($i=0;$i -lt 40;$i++){ Add-Content '%s' x; Start-Sleep -m 100 }"`, mark)),
+		Shell: true, Env: os.Environ(), CPUPercent: 50, MemMB: 512, Timeout: 60 * time.Second})
+	if err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(1500 * time.Millisecond)
+	if err := h.Pause(); err != nil {
+		t.Fatal(err)
+	}
+	size := func() int64 {
+		st, _ := os.Stat(mark)
+		if st == nil {
+			return 0
+		}
+		return st.Size()
+	}
+	a := size()
+	time.Sleep(1200 * time.Millisecond)
+	if b := size(); b != a {
+		t.Fatalf("на паузе файл рос: %d → %d", a, b)
+	}
+	h.Resume()
+	time.Sleep(1200 * time.Millisecond)
+	if c := size(); c == a {
+		t.Fatal("после продолжения файл не растёт")
+	}
+	h.Kill("cancelled")
+	if res := h.Wait(); res.Outcome != "cancelled" {
+		t.Fatalf("%+v", res)
+	}
+}
+
+// Таймаут — время работы: задача на ~2 с с таймаутом 3.5 с, простоявшая на
+// паузе 4 с, после продолжения доходит до конца, а не умирает по таймеру
+// (по стенке таймер сработал бы посреди паузы, на 3.5-й секунде).
+func TestTimeoutExcludesPause(t *testing.T) {
+	dir := t.TempDir()
+	os.MkdirAll(filepath.Join(dir, "work"), 0o755)
+	var out bytes.Buffer
+	h, err := New(func(string) {}).Start(Request{Dir: dir, WorkDir: filepath.Join(dir, "work"),
+		Argv: ShellArgv("ping -n 3 127.0.0.1 >nul & echo after-pause"), Shell: true, Env: os.Environ(),
+		CPUPercent: 50, MemMB: 256, Timeout: 3500 * time.Millisecond, Stdout: &out, Stderr: &out})
+	if err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(200 * time.Millisecond)
+	// Под чужой нагрузкой (весь набор go test ./...) сон мог затянуться;
+	// пауза пустого задания ничего не доказала бы — проверяем, что задача
+	// ещё жива, и только потом останавливаем.
+	if st := h.Stats(); st.Active == 0 {
+		t.Fatal("задача вышла раньше паузы — стенд перегружен, тест не показателен")
+	}
+	if err := h.Pause(); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(4 * time.Second) // дольше таймаута
+	h.Resume()
+	res := h.Wait()
+	if res.Outcome != "ok" || res.RC != 0 || !strings.Contains(out.String(), "after-pause") {
+		t.Fatalf("пауза посчиталась в таймаут: %+v %q", res, out.String())
+	}
+	if res.Wall < 4*time.Second {
+		t.Fatalf("задача не стояла на паузе: стенка %v", res.Wall)
+	}
+}
+
+func TestIsolationWritesOnlyInside(t *testing.T) {
+	if !isAdmin() {
+		t.Skip("SKIP: без прав администратора маркер и метка не ставятся")
+	}
+	dir := t.TempDir()
+	os.MkdirAll(filepath.Join(dir, "work"), 0o755)
+	outside := filepath.Join(os.Getenv("ProgramData"), "uzel-test-outside.txt")
+	os.Remove(outside)
+	defer os.Remove(outside)
+	inside := filepath.Join(dir, "work", "inside.txt")
+	res, out := runIn(t, dir, fmt.Sprintf(`echo a> "%s" & echo b> "%s"`, inside, outside), 256, 50, 20*time.Second, true)
+	t.Logf("%+v %q", res, out)
+	if _, err := os.Stat(inside); err != nil {
+		t.Fatal("в свой work/ не записалось")
+	}
+	if _, err := os.Stat(outside); err == nil {
+		t.Fatal("низкая целостность не помешала писать в ProgramData")
+	}
+	// Метка стоит только на work/ и tmp/: файлы узла в каталоге задачи
+	// Low-процесс не перепишет.
+	spec := filepath.Join(dir, "spec.json")
+	os.WriteFile(spec, []byte("{}"), 0o644)
+	tmpFile := filepath.Join(dir, "tmp", "t.txt")
+	runIn(t, dir, fmt.Sprintf(`echo z> "%s" & echo t> "%s"`, spec, tmpFile), 256, 50, 20*time.Second, true)
+	if b, _ := os.ReadFile(spec); string(b) != "{}" {
+		t.Fatalf("Low-задача переписала spec.json: %q", b)
+	}
+	if _, err := os.Stat(tmpFile); err != nil {
+		t.Fatal("в свой tmp/ не записалось")
+	}
+	st := New(func(string) {}).SelfTest(t.TempDir())
+	if !st.JobObject || !st.RestrictedToken || !st.LowIntegrity || !st.WorkWritable {
+		t.Fatalf("самопроверка: %+v", st)
+	}
+}
+
+func TestHardenBlocksReadUp(t *testing.T) {
+	if !isAdmin() {
+		t.Skip("SKIP: без прав администратора")
+	}
+	dir := t.TempDir()
+	// Без метки низкая задача файл читает — иначе проверка ниже ничего не
+	// доказывала бы.
+	open := filepath.Join(dir, "open.json")
+	os.WriteFile(open, []byte("{}"), 0o600)
+	if res, out := run(t, fmt.Sprintf(`type "%s"`, open), 256, 50, 20*time.Second, true); res.RC != 0 || !strings.Contains(out, "{}") {
+		t.Fatalf("незащищённый файл не прочитался: %+v %q", res, out)
+	}
+	secret := filepath.Join(dir, "identity.json")
+	os.WriteFile(secret, []byte("{}"), 0o600)
+	if err := Harden(secret); err != nil {
+		t.Fatal(err)
+	}
+	res, out := run(t, fmt.Sprintf(`type "%s"`, secret), 256, 50, 20*time.Second, true)
+	if res.RC == 0 && strings.Contains(out, "{}") {
+		t.Fatal("задача с низкой меткой прочитала identity.json")
+	}
+	// Сам узел (Medium и выше) файл по-прежнему читает.
+	if b, err := os.ReadFile(secret); err != nil || string(b) != "{}" {
+		t.Fatalf("узел не читает свой identity.json: %v", err)
+	}
+}

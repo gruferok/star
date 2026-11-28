@@ -1,0 +1,109 @@
+// Автомат доступности. Порядок проверок — это приоритет: «недоступен»
+// бьёт «занят», «занят» бьёт «свободен». Гистерезис только на пути к
+// свободе: занятость наступает мгновенно (человек тронул мышь — всё стоит),
+// а свобода — после тишины, иначе задачи дёргались бы на каждый чих.
+package politeness
+
+import (
+	"time"
+
+	"razrab/uzel/internal/config"
+)
+
+type Avail string
+
+const (
+	Free        Avail = "free"
+	Yielding    Avail = "yielding"
+	Busy        Avail = "busy"
+	Unavailable Avail = "unavailable"
+)
+
+type Signals struct {
+	At         time.Time
+	IdleSec    float64 // секунд с последнего ввода (ПК)
+	Fullscreen bool
+	OtherLoad  float64 // доля всех ядер, занятая чужими процессами
+	MemFreeMB  int
+	DiskFreeMB int
+	ScreenOn   *bool
+	Charging   *bool
+	Metered    *bool
+	BatteryPct *int
+	TempC      *float64
+	Server     bool // нет ввода вовсе: занятость только по нагрузке
+}
+
+type Machine struct {
+	pol       config.Policy
+	avail     Avail
+	reason    string
+	screenOff time.Time // когда экран погас (телефон)
+}
+
+func NewMachine(p config.Policy) *Machine { return &Machine{pol: p, avail: Yielding} }
+
+func (m *Machine) Avail() Avail { return m.avail }
+
+// changed — по доступности или по причине: «недоступен/диск» → «недоступен/
+// память» для панели тоже новость, иначе она держала бы старую причину до
+// следующего планового state (до 15 с).
+func (m *Machine) Feed(s Signals) (Avail, string, bool) {
+	next, reason := m.decide(s)
+	changed := next != m.avail || reason != m.reason
+	m.avail, m.reason = next, reason
+	return next, reason, changed
+}
+
+func (m *Machine) decide(s Signals) (Avail, string) {
+	p := m.pol
+	if s.DiskFreeMB < 1024 {
+		return Unavailable, "disk"
+	}
+	if s.MemFreeMB < p.MemReserveMB {
+		return Unavailable, "memory"
+	}
+	if s.Charging != nil && p.RequireCharging && !*s.Charging {
+		return Unavailable, "charging"
+	}
+	if s.BatteryPct != nil && *s.BatteryPct < p.MinBatteryPct {
+		return Unavailable, "battery"
+	}
+	if s.TempC != nil && *s.TempC > p.MaxTempC {
+		return Unavailable, "temperature"
+	}
+	if s.Metered != nil && *s.Metered && !p.AllowMetered {
+		return Unavailable, "metered"
+	}
+	// телефон: экран — единственный признак «хозяин здесь»
+	if s.ScreenOn != nil {
+		if *s.ScreenOn {
+			m.screenOff = time.Time{}
+			return Busy, "screen"
+		}
+		if m.screenOff.IsZero() {
+			m.screenOff = s.At
+		}
+		if s.At.Sub(m.screenOff) < 60*time.Second {
+			return Yielding, "screen-just-off"
+		}
+		return Free, ""
+	}
+	if s.Server {
+		if s.OtherLoad > p.BusyLoad {
+			return Busy, "load"
+		}
+		return Free, ""
+	}
+	// ПК
+	if s.Fullscreen {
+		return Busy, "fullscreen"
+	}
+	if s.IdleSec < 1 {
+		return Busy, "input"
+	}
+	if s.IdleSec < float64(p.IdleAfterS) {
+		return Yielding, "recent-input"
+	}
+	return Free, ""
+}

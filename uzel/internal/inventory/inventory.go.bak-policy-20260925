@@ -1,0 +1,164 @@
+// Инвентарь — то, что панель показывает в карточке; возможности — то, что
+// узел проверил на себе. Второе никогда не выводится из первого «по идее»:
+// объявить podman, которого нет, значит получить задачу, которую нечем исполнить.
+package inventory
+
+import (
+	"os/exec"
+	"runtime"
+	"slices"
+
+	"github.com/shirou/gopsutil/v4/cpu"
+	"github.com/shirou/gopsutil/v4/host"
+	"github.com/shirou/gopsutil/v4/mem"
+	"github.com/shirou/gopsutil/v4/net"
+
+	"razrab/uzel/internal/config"
+)
+
+type GPU struct {
+	Name   string `json:"name"`
+	VRAMMB int    `json:"vram_mb"`
+	CUDA   string `json:"cuda,omitempty"`
+}
+type Net struct {
+	Name    string `json:"name"`
+	Kind    string `json:"kind"`
+	Metered bool   `json:"metered"`
+}
+type Inventory struct {
+	Host        string `json:"host"`
+	OS          string `json:"os"`
+	OSVersion   string `json:"os_version"`
+	Arch        string `json:"arch"`
+	CPUModel    string `json:"cpu_model"`
+	Cores       int    `json:"cores"`
+	Threads     int    `json:"threads"`
+	MemTotalMB  int    `json:"mem_total_mb"`
+	DiskTotalMB int    `json:"disk_total_mb"`
+	DiskFreeMB  int    `json:"disk_free_mb"`
+	GPU         []GPU  `json:"gpu"`
+	Battery     bool   `json:"battery"`
+	Nets        []Net  `json:"nets"`
+	Version     string `json:"version"`
+}
+type Caps struct {
+	Roles     []string       `json:"roles"`
+	Packs     []string       `json:"packs"`
+	Isolation map[string]any `json:"isolation"`
+	Storage   []string       `json:"storage"`
+	GPU       *GPU           `json:"gpu,omitempty"`
+	MaxJobs   int            `json:"max_jobs"`
+}
+
+func Target() string {
+	arch := map[string]string{"amd64": "amd64", "arm64": "arm64"}[runtime.GOARCH]
+	switch runtime.GOOS {
+	case "windows":
+		return "win-" + arch
+	case "darwin":
+		return "mac-" + arch
+	default: // linux и android — один и тот же набор
+		return "linux-" + arch
+	}
+}
+
+func Collect(version string) (Inventory, error) {
+	inv := Inventory{OS: runtime.GOOS, Arch: runtime.GOARCH, Version: version}
+	if h, err := host.Info(); err == nil {
+		inv.Host, inv.OSVersion = h.Hostname, h.Platform+" "+h.PlatformVersion
+	}
+	if c, err := cpu.Info(); err == nil && len(c) > 0 {
+		inv.CPUModel = c[0].ModelName
+	}
+	inv.Threads, _ = cpu.Counts(true)
+	inv.Cores, _ = cpu.Counts(false)
+	if v, err := mem.VirtualMemory(); err == nil {
+		inv.MemTotalMB = int(v.Total / (1 << 20))
+	}
+	inv.DiskTotalMB, inv.DiskFreeMB = config.DiskMB(config.Dir())
+	if ifs, err := net.Interfaces(); err == nil {
+		for _, i := range ifs {
+			// Петля — не сеть: в карточке она только шум, а «проводная/wifi»
+			// про неё сказать нечего.
+			if slices.Contains(i.Flags, "loopback") {
+				continue
+			}
+			kind := "other"
+			if isWifi(i.Name) {
+				kind = "wifi"
+			} else if isWired(i.Name) {
+				kind = "wired"
+			}
+			inv.Nets = append(inv.Nets, Net{Name: i.Name, Kind: kind})
+		}
+	}
+	inv.GPU = gpus()           // caps_<os>.go
+	inv.Battery = hasBattery() // caps_<os>.go
+	return inv, nil
+}
+
+func isWifi(name string) bool {
+	for _, p := range []string{"Wi-Fi", "wlan", "wlp", "Беспроводная", "en0"} {
+		if len(name) >= len(p) && name[:len(p)] == p {
+			return true
+		}
+	}
+	return false
+}
+func isWired(name string) bool {
+	for _, p := range []string{"Ethernet", "eth", "enp", "eno"} {
+		if len(name) >= len(p) && name[:len(p)] == p {
+			return true
+		}
+	}
+	return false
+}
+
+func Detect(inv Inventory, shellAllowed bool, maxJobs int) Caps {
+	t := Target()
+	c := Caps{Packs: []string{"bundle-" + t, "native-" + t}, Storage: []string{"disk"},
+		MaxJobs: maxJobs, Isolation: map[string]any{}}
+	switch inv.OS {
+	case "windows":
+		c.Roles = []string{"process"}
+		c.Isolation = map[string]any{"cpu_cap": true, "mem_cap": true, "tree_kill": true,
+			"fs_write_isolated": true, "fs_read_isolated": false,
+			"network": []string{"none", "allow", "full"}}
+	case "linux":
+		c.Roles = []string{"process"}
+		c.Isolation = map[string]any{"cpu_cap": true, "mem_cap": true, "tree_kill": true,
+			"fs_write_isolated": false, "fs_read_isolated": false,
+			"network": []string{"none", "full"}}
+		if _, err := exec.LookPath("podman"); err == nil {
+			c.Roles = append(c.Roles, "podman")
+			c.Storage = append(c.Storage, "ram")
+			c.Isolation["podman"] = map[string]any{"cpu_cap": true, "mem_cap": true,
+				"tree_kill": true, "fs_write_isolated": true, "fs_read_isolated": true,
+				"network": []string{"none", "allow", "full"}}
+		}
+	case "android":
+		c.Roles = []string{"proot"}
+		c.Isolation = map[string]any{"cpu_cap": false, "mem_cap": "watchdog", "tree_kill": true,
+			"fs_write_isolated": true, "fs_read_isolated": true,
+			"network": []string{"full", "allow-weak"}}
+		shellAllowed = false
+	default:
+		c.Roles = []string{"process"}
+		c.Isolation = map[string]any{"cpu_cap": false, "mem_cap": false, "tree_kill": true,
+			"fs_write_isolated": false, "fs_read_isolated": false, "network": []string{"full"}}
+	}
+	if shellAllowed {
+		c.Packs = append(c.Packs, "shell")
+	}
+	// Первая карта с CUDA, а не первая в списке: WMI нередко ставит встроенную
+	// графику раньше дискретной, и та прятала бы NVIDIA.
+	for _, g := range inv.GPU {
+		if g.CUDA != "" {
+			g := g
+			c.GPU = &g
+			break
+		}
+	}
+	return c
+}

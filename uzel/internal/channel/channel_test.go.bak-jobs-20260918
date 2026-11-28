@@ -1,0 +1,266 @@
+package channel
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/coder/websocket"
+
+	"razrab/uzel/internal/config"
+	"razrab/uzel/internal/frame"
+)
+
+type fakePanel struct {
+	key   []byte
+	mu    sync.Mutex
+	got   []frame.Frame
+	conn  *websocket.Conn
+	seqIn uint32
+}
+
+func (p *fakePanel) handler(w http.ResponseWriter, r *http.Request) {
+	c, err := websocket.Accept(w, r, &websocket.AcceptOptions{InsecureSkipVerify: true})
+	if err != nil {
+		return
+	}
+	p.mu.Lock()
+	p.conn = c
+	p.mu.Unlock()
+	for {
+		_, raw, err := c.Read(context.Background())
+		if err != nil {
+			return
+		}
+		fr, err := frame.Unpack(p.key, raw)
+		if err != nil {
+			continue
+		}
+		p.mu.Lock()
+		p.got = append(p.got, fr)
+		p.mu.Unlock()
+	}
+}
+
+func (p *fakePanel) send(t *testing.T, kind byte, seq uint32, body string) {
+	raw, _ := frame.Pack(p.key, kind, 0, seq, []byte(body), false)
+	p.mu.Lock()
+	c := p.conn
+	p.mu.Unlock()
+	if err := c.Write(context.Background(), websocket.MessageBinary, raw); err != nil {
+		t.Fatal(err)
+	}
+}
+
+type recorder struct {
+	mu   sync.Mutex
+	msgs []string
+	conn int
+}
+
+func (r *recorder) OnMessage(t string, body []byte) {
+	r.mu.Lock()
+	r.msgs = append(r.msgs, t)
+	r.mu.Unlock()
+}
+func (r *recorder) OnConnected()         { r.mu.Lock(); r.conn++; r.mu.Unlock() }
+func (r *recorder) OnDisconnected(error) {}
+
+func until(cond func() bool, d time.Duration) bool {
+	edge := time.Now().Add(d)
+	for time.Now().Before(edge) {
+		if cond() {
+			return true
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	return false
+}
+
+func TestHelloSendAndSeq(t *testing.T) {
+	key := make([]byte, 32)
+	for i := range key {
+		key[i] = byte(i)
+	}
+	p := &fakePanel{key: key}
+	srv := httptest.NewServer(http.HandlerFunc(p.handler))
+	defer srv.Close()
+	id := config.Identity{ID: "n1", Key: key, Token: "t",
+		URLs: []string{"ws://127.0.0.1:1/dead", strings.Replace(srv.URL, "http", "ws", 1) + "/ws/node"}}
+	rec := &recorder{}
+	c := New(id, rec, func(string) {})
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go c.Run(ctx)
+
+	if !until(func() bool { rec.mu.Lock(); defer rec.mu.Unlock(); return rec.conn == 1 }, 5*time.Second) {
+		t.Fatal("не подключился ко второму адресу после мёртвого первого")
+	}
+	if !until(func() bool { p.mu.Lock(); defer p.mu.Unlock(); return len(p.got) >= 1 && p.got[0].Kind == frame.Hello }, 3*time.Second) {
+		t.Fatal("HELLO не пришёл")
+	}
+	if err := c.Send(map[string]any{"t": "state", "avail": "free"}); err != nil {
+		t.Fatal(err)
+	}
+	if !until(func() bool { p.mu.Lock(); defer p.mu.Unlock(); return len(p.got) == 2 && p.got[1].Kind == frame.Msg }, 3*time.Second) {
+		t.Fatal("MSG не пришёл")
+	}
+	p.mu.Lock()
+	var env map[string]any
+	json.Unmarshal(p.got[1].Payload, &env)
+	seq0, seq1 := p.got[0].Seq, p.got[1].Seq
+	p.mu.Unlock()
+	if env["t"] != "state" || seq1 <= seq0 {
+		t.Fatalf("тело %v, seq %d", env, seq1)
+	}
+
+	// панель → узел: обычный, повтор (тот же seq — отбросить), следующий
+	p.send(t, frame.Msg, 1, `{"t":"hello.ok","name":"pc"}`)
+	p.send(t, frame.Msg, 1, `{"t":"hello.ok","name":"повтор"}`)
+	p.send(t, frame.Msg, 2, `{"t":"bench.run","kind":"native"}`)
+	if !until(func() bool { rec.mu.Lock(); defer rec.mu.Unlock(); return len(rec.msgs) == 2 }, 3*time.Second) {
+		t.Fatalf("ждали 2 сообщения (повтор отброшен), получили %v", rec.msgs)
+	}
+	if rec.msgs[0] != "hello.ok" || rec.msgs[1] != "bench.run" {
+		t.Fatalf("%v", rec.msgs)
+	}
+
+	// куски: 150 КБ → 3 CHUNK + END
+	if err := c.SendChunks(42, strings.NewReader(strings.Repeat("x", 150*1024))); err != nil {
+		t.Fatal(err)
+	}
+	if !until(func() bool { p.mu.Lock(); defer p.mu.Unlock(); return len(p.got) == 6 }, 3*time.Second) {
+		t.Fatalf("ждали 6 кадров, есть %d", len(p.got))
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.got[2].Kind != frame.Chunk || p.got[2].Ch != 42 || len(p.got[2].Payload) != 64*1024 || p.got[5].Kind != frame.End {
+		t.Fatalf("куски: %d %d %d, конец %d", p.got[2].Kind, p.got[2].Ch, len(p.got[2].Payload), p.got[5].Kind)
+	}
+}
+
+// Параллельные отправители не должны путать seq на проводе: панель отбросила
+// бы меньший как повтор.
+func TestConcurrentSendsKeepSeqOrder(t *testing.T) {
+	key := make([]byte, 32)
+	p := &fakePanel{key: key}
+	srv := httptest.NewServer(http.HandlerFunc(p.handler))
+	defer srv.Close()
+	id := config.Identity{ID: "n1", Key: key, URLs: []string{strings.Replace(srv.URL, "http", "ws", 1) + "/ws/node"}}
+	rec := &recorder{}
+	c := New(id, rec, func(string) {})
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go c.Run(ctx)
+	if !until(func() bool { return c.Connected() }, 5*time.Second) {
+		t.Fatal("не подключился")
+	}
+	const n = 200
+	var wg sync.WaitGroup
+	for i := 0; i < n; i++ {
+		wg.Add(1)
+		go func() { defer wg.Done(); c.Send(map[string]any{"t": "state"}) }()
+	}
+	wg.Wait()
+	if !until(func() bool { p.mu.Lock(); defer p.mu.Unlock(); return len(p.got) == n+1 }, 5*time.Second) {
+		t.Fatalf("ждали %d кадров", n+1)
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	for i := 1; i < len(p.got); i++ {
+		if p.got[i].Seq <= p.got[i-1].Seq {
+			t.Fatalf("seq на проводе не растёт: %d после %d (кадр %d)", p.got[i].Seq, p.got[i-1].Seq, i)
+		}
+	}
+}
+
+// Панель не отвечает: жалоба на адрес — одна, до успеха; при успехе — строка
+// о восстановлении. Иначе uzel.log рос бы по четыре строки в минуту.
+func TestComplainOncePerURL(t *testing.T) {
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	addr := l.Addr().String()
+	l.Close() // порт свободен, но никто не слушает
+	key := make([]byte, 32)
+	p := &fakePanel{key: key}
+	var lmu sync.Mutex
+	var lines []string
+	logf := func(s string) { lmu.Lock(); lines = append(lines, s); lmu.Unlock() }
+	count := func(sub string) int {
+		lmu.Lock()
+		defer lmu.Unlock()
+		n := 0
+		for _, s := range lines {
+			if strings.Contains(s, sub) {
+				n++
+			}
+		}
+		return n
+	}
+	id := config.Identity{ID: "n1", Key: key, URLs: []string{"ws://" + addr + "/ws/node"}}
+	c := New(id, &recorder{}, logf)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go c.Run(ctx)
+	// попытки в 0 с, 1 с, 3 с — за 2.5 с их две, строка должна быть одна
+	time.Sleep(2500 * time.Millisecond)
+	if n := count("молчу"); n != 1 {
+		t.Fatalf("ждали одну жалобу, есть %d: %v", n, lines)
+	}
+	// панель поднялась на том же порту
+	l2, err := net.Listen("tcp", addr)
+	if err != nil {
+		t.Skipf("порт %s уже занят кем-то другим: %v", addr, err)
+	}
+	srv := httptest.NewUnstartedServer(http.HandlerFunc(p.handler))
+	srv.Listener.Close()
+	srv.Listener = l2
+	srv.Start()
+	defer srv.Close()
+	if !until(func() bool { return c.Connected() }, 6*time.Second) {
+		t.Fatal("не подключился к ожившей панели")
+	}
+	if count("восстановлена") != 1 || count("молчу") != 1 {
+		t.Fatalf("после восстановления ждали одну строку о нём: %v", lines)
+	}
+}
+
+// Панель забыла узел: ERR «forgotten» — Run обязан вернуться с ErrForgotten,
+// а не стучаться дальше каждые 30 с.
+func TestForgottenStopsRun(t *testing.T) {
+	key := make([]byte, 32)
+	p := &fakePanel{key: key}
+	srv := httptest.NewServer(http.HandlerFunc(p.handler))
+	defer srv.Close()
+	id := config.Identity{ID: "n1", Key: key, URLs: []string{strings.Replace(srv.URL, "http", "ws", 1) + "/ws/node"}}
+	rec := &recorder{}
+	c := New(id, rec, func(string) {})
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- c.Run(ctx) }()
+	if !until(func() bool { return c.Connected() }, 5*time.Second) {
+		t.Fatal("не подключился")
+	}
+	p.send(t, frame.Err, 1, "forgotten")
+	select {
+	case err := <-done:
+		if !errors.Is(err, ErrForgotten) {
+			t.Fatalf("ждали ErrForgotten, %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("Run не вернулся после forgotten")
+	}
+	if c.Connected() {
+		t.Error("после forgotten канал не должен считаться подключённым")
+	}
+}

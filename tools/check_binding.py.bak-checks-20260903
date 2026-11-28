@@ -1,0 +1,208 @@
+"""
+Связка двух адресов сессии: управляемого и идентификатора переписки.
+
+Адресов у сессии два, и путаница между ними уже стоила двух поломок.
+Первая: письмо по шине живой сессии молча ложилось в очередь — доставка
+проверяла живость по короткому адресу, а пишут снаружи длинным. Вторая:
+`/clear` заводит новую переписку, панель об этом не узнавала ниоткуда и после
+перезапуска возобновляла ту, что была до него.
+
+Проверяется и то, и другое: сведение адресов — без панели, переучивание — на
+живой панели, потому что там оно и живёт.
+
+Запуск: python tools/check_binding.py
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except (AttributeError, ValueError):
+    pass
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "app"))
+
+ok = fail = 0
+
+
+def check(name: str, cond: bool, detail: str = "") -> bool:
+    global ok, fail
+    if cond:
+        ok += 1
+        print(f"  ok   {name} {detail}")
+    else:
+        fail += 1
+        print(f"  ПРОВАЛ {name} {detail}")
+    return bool(cond)
+
+
+# --- сведение адресов, без панели -------------------------------------------
+
+print("\n=== адрес сводится к управляемому ===")
+
+import supervisor as sup                                             # noqa: E402
+
+
+class ЖивойПроцесс:
+    def __init__(self) -> None:
+        self.записи: list[str] = []
+
+    def isalive(self) -> bool:
+        return True
+
+    def write(self, data: str) -> None:
+        self.записи.append(data)
+
+
+class МёртвыйПроцесс:
+    def isalive(self) -> bool:
+        return False
+
+
+class Заглушка:
+    """Сессия ровно в том объёме, в каком её знают resolve() и write()."""
+
+    def __init__(self, claude_sid: str, жив: bool = True,
+                 engine: str = "claude") -> None:
+        self.claude_sid = claude_sid
+        self.engine = engine
+        self.last_in = 0.0
+        self.proc = ЖивойПроцесс() if жив else МёртвыйПроцесс()
+
+
+# Хранилище держит соединение открытым в потоке, и на Windows временный файл
+# из-под него не удаляется. Убирать за собой тут нечего — пусть остаётся.
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as каталог:
+    import store as store_mod
+
+    s = sup.Supervisor(store_mod.Store(Path(каталог) / "проба.db"))
+    s.sessions["коротк1"] = Заглушка("длинный-1")
+    s.sessions["коротк2"] = Заглушка("длинный-2", жив=False)
+
+    check("длинный адрес сводится к короткому",
+          s.resolve("длинный-1") == "коротк1", s.resolve("длинный-1"))
+    check("короткий остаётся собой",
+          s.resolve("коротк1") == "коротк1", s.resolve("коротк1"))
+    check("незнакомый возвращается как есть",
+          s.resolve("ничей") == "ничей", s.resolve("ничей"))
+    # Мёртвую сводить некуда: письмо ей и должно лечь в очередь до следующего
+    # запуска, а не уехать в закрытый терминал.
+    check("мёртвая не сводится",
+          s.resolve("длинный-2") == "длинный-2", s.resolve("длинный-2"))
+
+    # --- письмо не только набирается, но и отправляется -------------------
+
+    print("\n=== письмо доезжает до поля ввода и отправляется ===")
+    import time as _время
+
+    s.sessions["движок"] = Заглушка("длинный-3", engine="claude")
+    s.sessions["оболочка"] = Заглушка(None, engine=sup.SHELL)
+
+    s.send_command("движок", "письмо\nв две строки")
+    _время.sleep(sup.ENTER_PAUSE + 0.4)
+    записи = s.sessions["движок"].proc.записи
+
+    check("текст ушёл в скобках вставки",
+          len(записи) >= 1
+          and записи[0].startswith(sup.PASTE_START)
+          and записи[0].endswith(sup.PASTE_END),
+          repr(записи[0][:14]) if записи else "ничего не записано")
+    # Ради этого всё и затевалось: enter отдельной записью, а не хвостом
+    # вставки. Слипшись с ней, он переводил строку, и письмо оставалось
+    # набранным, но не отправленным.
+    check("enter пришёл отдельно и после",
+          len(записи) == 2 and записи[1] == "\r", repr(записи[1:]))
+
+    s.send_command("оболочка", "ls")
+    _время.sleep(0.3)
+    зап_об = s.sessions["оболочка"].proc.записи
+    check("оболочке — по-старому, одним куском",
+          зап_об == ["ls\r"], repr(зап_об))
+
+# --- статусная строка отдаёт свой адрес -------------------------------------
+
+print("\n=== статусная строка отдаёт RAZRAB_SESSION ===")
+
+СТРОКА = Path.home() / ".claude" / "statusline-command.py"
+spec = importlib.util.spec_from_file_location("statusline", СТРОКА)
+модуль = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(модуль)
+
+отправленное: list[dict] = []
+
+
+class ПойманныйЗапрос:
+    def __init__(self, req):
+        отправленное.append(json.loads(req.data.decode("utf-8")))
+
+    def close(self) -> None:
+        pass
+
+
+import urllib.request                                                # noqa: E402
+
+urllib.request.urlopen = lambda req, timeout=0: ПойманныйЗапрос(req)
+os.environ["RAZRAB_SESSION"] = "проба-адрес"
+модуль.forward({"session_id": "проба-переписка"})
+
+тело = отправленное[0] if отправленное else {}
+check("свой адрес доехал", тело.get("razrab_session") == "проба-адрес",
+      repr(тело.get("razrab_session")))
+check("идентификатор переписки доехал",
+      тело.get("session_id") == "проба-переписка", repr(тело.get("session_id")))
+
+# --- переучивание, на живой панели ------------------------------------------
+
+print("\n=== панель переучивается на живой сессии ===")
+
+import httpx                                                         # noqa: E402
+
+TOKEN = (ROOT / ".token").read_text(encoding="utf-8").strip()
+PANEL = (ROOT / ".endpoint").read_text(encoding="utf-8").strip()
+
+
+def состояние() -> list[dict]:
+    r = httpx.get(f"{PANEL}/api/state", params={"token": TOKEN}, timeout=30)
+    return [x for x in (r.json().get("sessions") or []) if x.get("alive")]
+
+
+try:
+    живые = состояние()
+except httpx.HTTPError as exc:
+    print(f"  — панель не отвечает ({exc}), проверка пропущена")
+    живые = []
+
+цель = next((x for x in живые if x.get("claude_sid")), None)
+if цель is None:
+    print("  — живых сессий с перепиской нет, проверка пропущена")
+else:
+    было = цель["claude_sid"]
+    подмена = "00000000-0000-0000-0000-000000000000"
+
+    def сказать(sid: str) -> None:
+        httpx.post(f"{PANEL}/collect", params={"token": TOKEN}, timeout=10,
+                   json={"source": "statusline", "session_id": sid,
+                         "razrab_session": цель["id"]})
+
+    сказать(подмена)
+    стало = next((x["claude_sid"] for x in состояние() if x["id"] == цель["id"]), None)
+    check("панель приняла новый идентификатор", стало == подмена, str(стало))
+
+    # Возвращаем как было тем же путём: если правка работает, она отработает и
+    # обратно, а сессия останется связанной со своей настоящей перепиской.
+    сказать(было)
+    назад = next((x["claude_sid"] for x in состояние() if x["id"] == цель["id"]), None)
+    check("и вернула обратно", назад == было, str(назад))
+    if назад != было:
+        print(f"     ВНИМАНИЕ: сессия {цель['id']} осталась связана с {назад},"
+              f" а была с {было}")
+
+print(f"\n  {ok} прошло, {fail} провалено")
+sys.exit(1 if fail else 0)

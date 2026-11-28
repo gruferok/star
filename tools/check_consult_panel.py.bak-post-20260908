@@ -1,0 +1,316 @@
+"""
+Проверка панельной половины консультанта: настройка «Fable» и наблюдатель.
+
+Панель отдаёт консультанту ровно две вещи: хранимый выключатель Fable и
+подъём самого консультанта, когда тот не отвечает. Обе живут вне сервера —
+в `store` и в `consultwatch`, — поэтому и проверяются без него: живую панель
+трогать нельзя, она у человека в работе.
+
+Почему проверяется именно выдержка между попытками. Цикл наблюдателя ходит
+каждые десять секунд, а консультант встаёт дольше: без выдержки цикл ломился
+бы запускать второй экземпляр поверх поднимающегося первого, и оба уткнулись
+бы в занятый порт.
+
+    C:\\ProgramData\\anaconda3\\python.exe tools/check_consult_panel.py
+
+Живую базу панели не трогает: хранилище проверяется во временном каталоге,
+наблюдатель поднимает свой собственный `python -c "sleep"` и сам его снимает.
+"""
+from __future__ import annotations
+
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except (AttributeError, ValueError):
+    pass
+
+sys.path.insert(0, str(Path(__file__).parent.parent / "app"))
+
+import consultwatch                                              # noqa: E402
+from store import Store                                          # noqa: E402
+
+PYTHON = sys.executable
+ок = сбой = 0
+
+
+def проверка(имя: str, условие: bool, подробность: str = "") -> None:
+    global ок, сбой
+    if условие:
+        ок += 1
+        print(f"  ok   {имя} {подробность}")
+    else:
+        сбой += 1
+        print(f"  ПРОВАЛ {имя} {подробность}")
+
+
+def жив(pid: int) -> bool:
+    """Есть ли ещё такой процесс. Через tasklist: чужой pid не наш Popen."""
+    try:
+        out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"],
+                             capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return str(pid) in (out.stdout or "")
+
+
+def снять(pid: int) -> None:
+    try:
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(pid)],
+                       capture_output=True, timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
+# --- (а) хранилище настроек --------------------------------------------------
+print("\nнастройки в базе")
+# Соединение хранилища живёт до конца процесса, а Windows не даёт удалить
+# занятый файл — уборку временного каталога прощаем.
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+    файл = Path(tmp) / "state.db"
+    st = Store(файл)
+
+    проверка("незаданная настройка отдаёт умолчание",
+             st.get_setting("consult.fable", False) is False)
+
+    st.set_setting("consult.fable", True)
+    проверка("включённое читается как True",
+             st.get_setting("consult.fable", False) is True)
+
+    st.set_setting("consult.fable", False)
+    проверка("перезапись возвращает False",
+             st.get_setting("consult.fable", True) is False)
+
+    st.set_setting("consult.fable", True)
+    другое = Store(файл)
+    проверка("настройка переживает повторное открытие базы",
+             другое.get_setting("consult.fable", False) is True)
+
+    # Значение хранится JSON-ом, а не строкой: выключатель сегодня булев, но
+    # соседние настройки будут числами и списками, и приводить их руками при
+    # каждом чтении значило бы завести второе место, где формат разойдётся.
+    st.set_setting("consult.проба", {"a": [1, 2]})
+    проверка("значение хранится JSON-ом, а не строкой",
+             другое.get_setting("consult.проба") == {"a": [1, 2]})
+
+
+# --- (б) наблюдатель: подъём и выдержка -------------------------------------
+print("\nнаблюдатель: подъём")
+# Порт заведомо ничей: наблюдатель обязан считать консультанта мёртвым.
+w = consultwatch.Watch(
+    url="http://127.0.0.1:8399",
+    command=[PYTHON, "-c", "import time; time.sleep(30)"],
+    cwd=str(Path(__file__).parent.parent),
+    log="", autostart=True, period=1.0, cooldown=5.0,
+)
+pid = 0
+try:
+    res = w.launch("проверка")
+    проверка("первый подъём удаётся", res.get("ok") is True, str(res))
+    pid = int(res.get("pid") or 0)
+    проверка("поднятый процесс жив", pid > 0 and жив(pid), f"pid {pid}")
+
+    ещё = w.launch("проверка")
+    проверка("второй подъём подряд отказан выдержкой",
+             ещё.get("ok") is False, str(ещё))
+    проверка("отказ объясняет причину",
+             "только что" in (ещё.get("error") or ""), str(ещё.get("error")))
+
+    снимок = w.snapshot()
+    проверка("снимок мёртвого консультанта: alive False",
+             снимок.get("alive") is False, str(снимок))
+    проверка("снимок несёт адрес и пояснение",
+             снимок.get("url") == "http://127.0.0.1:8399"
+             and bool(снимок.get("note")), str(снимок))
+    проверка("в снимке есть поля pid и last_seen",
+             "pid" in снимок and "last_seen" in снимок, str(sorted(снимок)))
+finally:
+    if pid:
+        снять(pid)
+
+проверка("после снятия процесса его нет", not жив(pid) if pid else False,
+         f"pid {pid}")
+
+
+# --- (в) наблюдатель без самоподъёма ----------------------------------------
+print("\nнаблюдатель: самоподъём выключен")
+метка = Path(tempfile.gettempdir()) / f"consultwatch-проба-{int(time.time())}.txt"
+тихий = consultwatch.Watch(
+    url="http://127.0.0.1:8399",
+    # Команда заведомо рабочая и заметная: если шаг цикла всё-таки запустит
+    # её, останется файл — и проверка это увидит, а не поверит на слово.
+    command=[PYTHON, "-c", f"open(r'{метка}','w').close()"],
+    cwd=str(Path(__file__).parent.parent),
+    log="", autostart=False, period=1.0, cooldown=0.0,
+)
+тихий._tick()
+time.sleep(1.0)
+проверка("шаг цикла ничего не поднял", not метка.exists(), str(метка))
+снимок = тихий.snapshot()
+проверка("снимок после шага говорит «не жив»", снимок.get("alive") is False,
+         str(снимок))
+if метка.exists():
+    метка.unlink()
+
+
+# --- (г) живой консультант: самоподъём, опрос, перезапуск --------------------
+#
+# Самое опасное место модуля — снятие по pid, ВЗЯТОМУ ИЗ ОТВЕТА чужого
+# процесса, и оно же единственное, чего не видно на мёртвом порту. Поэтому
+# здесь поднимается подставной «консультант»: маленький сервер, который умеет
+# ровно `/health` и называет свой pid.
+print("\nживой консультант: самоподъём и перезапуск")
+ПОДСТАВНОЙ = '''
+import json, os, sys
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+
+class H(BaseHTTPRequestHandler):
+    def do_GET(self):
+        тело = json.dumps({"ok": True, "pid": os.getpid()}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(тело)))
+        self.end_headers()
+        self.wfile.write(тело)
+
+    def log_message(self, *_):
+        pass
+
+
+HTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
+'''
+
+
+def свободный_порт() -> int:
+    import socket
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    порт = s.getsockname()[1]
+    s.close()
+    return порт
+
+
+def дождаться(w: "consultwatch.Watch", секунд: float = 20.0) -> int | None:
+    """Дождаться, пока подставной встанет, и вернуть его pid."""
+    до = time.time() + секунд
+    while time.time() < до:
+        жив, pid = w._health()
+        if жив:
+            return pid
+        time.sleep(0.3)
+    return None
+
+
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+    подставной = Path(tmp) / "подставной_консультант.py"
+    подставной.write_text(ПОДСТАВНОЙ, encoding="utf-8")
+    порт = свободный_порт()
+    ж = consultwatch.Watch(
+        url=f"http://127.0.0.1:{порт}",
+        command=[PYTHON, str(подставной), str(порт)],
+        cwd=tmp, log="", autostart=True, period=1.0, cooldown=0.0,
+    )
+    первый = второй = None
+    try:
+        ж._tick()                      # не отвечает → должен поднять сам
+        первый = дождаться(ж)
+        проверка("шаг цикла поднял консультанта сам", первый is not None,
+                 f"pid {первый}")
+
+        ж._tick()
+        снимок = ж.snapshot()
+        проверка("опрос видит живого", снимок.get("alive") is True, str(снимок))
+        проверка("pid берётся из ответа /health", снимок.get("pid") == первый,
+                 f"{снимок.get('pid')} против {первый}")
+        проверка("отмечено время последнего ответа",
+                 (снимок.get("last_seen") or 0) > 0, str(снимок.get("last_seen")))
+
+        res = ж.restart("проверка")
+        проверка("перезапуск удался", res.get("ok") is True, str(res))
+        проверка("снят именно тот, кто отвечал", res.get("killed") == первый,
+                 f"{res.get('killed')} против {первый}")
+        проверка("прежний процесс мёртв", not жив(первый), f"pid {первый}")
+        второй = дождаться(ж)
+        проверка("после перезапуска отвечает новый", второй is not None
+                 and второй != первый, f"{первый} → {второй}")
+    finally:
+        for p in (первый, второй):
+            if p:
+                снять(p)
+        if ж._proc is not None:
+            снять(ж._proc.pid)
+
+
+# --- (д) маршруты панели и снимок состояния ---------------------------------
+#
+# Сервер поднимать нельзя (панель у человека в работе), но и верить на слово,
+# что маршрут объявлен верно, нельзя тоже: check_groups.py появился ровно
+# после того, как pydantic молча выбросил необъявленное поле, а запрос при
+# этом отвечал «ok». Поэтому модуль импортируется, а обработчики зовутся
+# напрямую — без сокета, без цикла событий, без событий запуска.
+print("\nмаршруты и снимок состояния")
+import store as store_mod                                        # noqa: E402
+
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+    # Умолчание захвачено при объявлении Store.__init__, поэтому подменяем
+    # именно его: сам server.py заводит хранилище без аргументов, и живая
+    # база панели не должна попасться проверке под руку.
+    store_mod.Store.__init__.__defaults__ = (str(Path(tmp) / "state.db"),)
+    import asyncio                                               # noqa: E402
+    import json                                                  # noqa: E402
+
+    import server                                                # noqa: E402
+
+    проверка("проверка села на временную базу, а не на живую",
+             server.store.path.startswith(tmp), server.store.path)
+
+    пути = {r.path for r in server.app.routes if "/api/consult" in getattr(r, "path", "")}
+    for путь in ("/api/consult/fable", "/api/consult/health", "/api/consult/restart"):
+        проверка(f"маршрут {путь} объявлен", путь in пути)
+
+    тело = lambda ответ: json.loads(ответ.body.decode("utf-8"))   # noqa: E731
+    проверка("GET fable на чистой базе — выключено",
+             тело(asyncio.run(server.consult_fable())) == {"on": False})
+    # Поле on обязано доехать: необъявленное pydantic выбрасывает молча, и
+    # запись выглядела бы успешной, ничего не записав.
+    проверка("POST fable включает",
+             тело(asyncio.run(server.consult_fable_set(
+                 server.FableRequest(on=True)))) == {"on": True})
+    проверка("включённое читается обратно",
+             тело(asyncio.run(server.consult_fable())) == {"on": True})
+    проверка("снимок состояния несёт consult.fable",
+             server.consult_brief().get("fable") is True,
+             str(server.consult_brief()))
+    проверка("POST fable выключает",
+             тело(asyncio.run(server.consult_fable_set(
+                 server.FableRequest(on=False)))) == {"on": False})
+    проверка("снимок состояния несёт alive и адрес",
+             server.consult_brief().get("alive") is False
+             and server.consult_brief().get("url", "").startswith("http://127.0.0.1:"),
+             str(server.consult_brief()))
+
+    здоровье = тело(asyncio.run(server.consult_health()))
+    проверка("GET health отдаёт снимок наблюдателя",
+             set(здоровье) >= {"alive", "pid", "url", "note", "last_seen"},
+             str(sorted(здоровье)))
+
+    cfg = (server.load_config().get("consult") or {})
+    проверка("в настройках есть блок consult со всеми полями",
+             set(cfg) >= {"root", "port", "autostart", "parallel", "command", "log"},
+             str(sorted(cfg)))
+    проверка("порт консультанта по умолчанию 8932", cfg.get("port") == 8932,
+             str(cfg.get("port")))
+    проверка("наблюдатель поднимает сервер консультанта, а не движок",
+             len(server.consult_watch.command) == 2
+             and server.consult_watch.command[1].lower().endswith("consult\\server.py")
+             and "python" in Path(server.consult_watch.command[0]).name.lower(),
+             str(server.consult_watch.command))
+
+всего = ок + сбой
+print(f"\nитого: {ок}/{всего}" + (f" — провалено {сбой}" if сбой else ""))
+sys.exit(1 if сбой else 0)

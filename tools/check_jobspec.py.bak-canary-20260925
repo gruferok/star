@@ -1,0 +1,65 @@
+"""Спецификация задачи: умолчания, отказы, проводная форма совпадает с эталоном Go."""
+from __future__ import annotations
+import json, sys
+from pathlib import Path
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "app"))
+import jobspec  # noqa: E402
+
+ok = fail = 0
+def check(name, cond, detail=""):
+    global ok, fail
+    if cond: ok += 1; print(f"  ok   {name} {detail}")
+    else: fail += 1; print(f"  ПРОВАЛ {name} {detail}")
+    return bool(cond)
+
+fx = json.loads((ROOT / "tools" / "fixtures" / "nodes" / "job_submit.json").read_text(encoding="utf-8"))
+spec = jobspec.normalize(fx["raw"], fx["presets"])
+check("пресет раскрыт в объявление среды", spec["pack"] == {"kind": "python", "python": "3.13",
+      "packages": fx["presets"]["data"], "extra_platform_tags": []})
+check("корень снимка получил include по умолчанию", spec["workspace"]["roots"][0]["include"] == ["**"]
+      and spec["workspace"]["roots"][0]["exclude"] == [".git/**"])
+wired = jobspec.wire(spec, fx["job"]["id"], {"hash": fx["bundle"]["hash"], "size": fx["bundle"]["size"],
+                                             "manifest": {"target": "win-amd64", "sha256": fx["bundle"]["sha256"], "archive": "bundle.zip"}})
+check("проводная форма совпадает с эталоном Go", wired == fx["job"],
+      "" if wired == fx["job"] else json.dumps({k: (wired.get(k), fx["job"].get(k)) for k in set(wired) | set(fx["job"]) if wired.get(k) != fx["job"].get(k)}, ensure_ascii=False)[:300])
+
+d = jobspec.normalize({"pack": "shell", "run": {"cmd": "echo hi"}}, {})
+check("shell: команда строкой, сеть full, снимка нет", d["run"] == {"cmd": ["echo hi"], "shell": True, "cwd": ".", "env": {}}
+      and d["network"]["mode"] == "full" and d["workspace"]["mode"] == "none")
+d = jobspec.normalize({"pack": {"hash": "f" * 64}, "run": {"cmd": ["python", "x.py"]}}, {}, project="C:/WORKS/fast")
+check("с проектом по умолчанию снимок каталога проекта", d["workspace"]["mode"] == "snapshot"
+      and d["workspace"]["roots"] == [{"path": "C:/WORKS/fast", "include": ["**"], "exclude": jobspec.DEFAULT_EXCLUDE}]
+      and d["limits"] == {"cpu_percent": 50, "mem_mb": 4096, "timeout_s": 3600, "disk_mb": 10240, "gpu": False}
+      and d["politeness"]["preemptible"] is True and d["pack"] == {"kind": "hash", "hash": "f" * 64})
+for name, raw in [("без pack", {"run": {"cmd": ["x"]}}),
+                  ("неизвестный пресет", {"pack": "nope", "run": {"cmd": ["x"]}}),
+                  ("пустая команда", {"pack": "shell", "run": {"cmd": []}}),
+                  ("cwd наружу", {"pack": "data", "run": {"cmd": ["x"], "cwd": "../x"}}),
+                  ("shell с сетью none", {"pack": "shell", "run": {"cmd": "x"}, "network": {"mode": "none"}}),
+                  ("allow без хостов", {"pack": "data", "run": {"cmd": ["x"]}, "network": {"mode": "allow"}}),
+                  ("память меньше 256", {"pack": "data", "run": {"cmd": ["x"]}, "limits": {"mem_mb": 10}}),
+                  ("файл наружу", {"pack": "data", "run": {"cmd": ["x"]}, "workspace": {"mode": "none", "files": [{"path": "../a", "text": ""}]}}),
+                  ("snapshot без корней", {"pack": "data", "run": {"cmd": ["x"]}, "workspace": {"mode": "snapshot"}})]:
+    try:
+        jobspec.normalize(raw, fx["presets"]); bad = False
+    except ValueError as exc:
+        bad = bool(str(exc))
+    check(f"отказ: {name}", bad)
+check("глоб: out/** и **/*.txt", jobspec.glob_match("out/a/b.json", "out/**") and jobspec.glob_match("x/y/z.txt", "**/*.txt")
+      and jobspec.glob_match("z.txt", "**/*.txt") and not jobspec.glob_match("out/a.txt", "*.txt")
+      and jobspec.glob_match(".git/HEAD", ".git/**"))
+check("цель по инвентарю", jobspec.target_for("windows", "amd64") == "win-amd64" and jobspec.target_for("android", "arm64") == "linux-arm64"
+      and jobspec.target_for("linux", "x86_64") == "linux-amd64" and jobspec.target_for("plan9", "amd64") is None)
+k1 = jobspec.decl_key(spec["pack"], "win-amd64")
+check("ключ объявления устойчив к порядку пакетов", k1 == jobspec.decl_key({**spec["pack"], "packages": list(reversed(spec["pack"]["packages"]))}, "win-amd64")
+      and k1 != jobspec.decl_key(spec["pack"], "linux-arm64"))
+c = jobspec.normalize(jobspec.canary_raw("pc"), fx["presets"])
+check("канарейка: набор data с меткой, размещение на узле", c["pack"].get("canary") is True and c["placement"]["node"] == "pc"
+      and c["run"]["cmd"] == ["python", "workload.py"])
+print(f"\n{ok}/{ok + fail}")
+sys.exit(1 if fail else 0)

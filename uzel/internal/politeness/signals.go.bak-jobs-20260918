@@ -1,0 +1,78 @@
+package politeness
+
+import (
+	"bufio"
+	"encoding/json"
+	"io"
+	"sync"
+	"time"
+
+	"github.com/shirou/gopsutil/v4/cpu"
+	"github.com/shirou/gopsutil/v4/mem"
+
+	"razrab/uzel/internal/config"
+)
+
+type Source interface{ Read() (Signals, error) }
+
+// Общие для всех платформ цифры. Нагрузка чужих процессов = общая минус
+// своя: свои задачи считает исполнитель и вычитает агент (фаза 2); здесь
+// берём общую, в первой фазе своих задач нет.
+func common() Signals {
+	s := Signals{At: time.Now()}
+	if v, err := mem.VirtualMemory(); err == nil {
+		s.MemFreeMB = int(v.Available / (1 << 20))
+	}
+	// Каталога узла до первого Save может не быть — DiskMB поднимается к
+	// родителю, иначе 0 читался бы автоматом как «недоступен/диск».
+	_, s.DiskFreeMB = config.DiskMB(config.Dir())
+	if pct, err := cpu.Percent(0, false); err == nil && len(pct) > 0 {
+		s.OtherLoad = pct[0] / 100
+	}
+	return s
+}
+
+type stdinSource struct {
+	mu   sync.Mutex
+	last Signals
+}
+
+type phoneLine struct {
+	ScreenOn   *bool    `json:"screen_on"`
+	Charging   *bool    `json:"charging"`
+	BatteryPct *int     `json:"battery_pct"`
+	TempC      *float64 `json:"temp_c"`
+	Metered    *bool    `json:"metered"`
+}
+
+// Android: сигналы присылает Kotlin-оболочка строками JSON в stdin.
+func NewStdinSource(r io.Reader) Source {
+	src := &stdinSource{}
+	go func() {
+		sc := bufio.NewScanner(r)
+		for sc.Scan() {
+			var l phoneLine
+			if json.Unmarshal(sc.Bytes(), &l) != nil {
+				continue
+			}
+			src.mu.Lock()
+			src.last = Signals{ScreenOn: l.ScreenOn, Charging: l.Charging,
+				BatteryPct: l.BatteryPct, TempC: l.TempC, Metered: l.Metered}
+			src.mu.Unlock()
+		}
+	}()
+	return src
+}
+
+func (s *stdinSource) Read() (Signals, error) {
+	c := common()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	c.ScreenOn, c.Charging, c.BatteryPct, c.TempC, c.Metered =
+		s.last.ScreenOn, s.last.Charging, s.last.BatteryPct, s.last.TempC, s.last.Metered
+	if c.ScreenOn == nil { // оболочка ещё не прислала ни строки — считаем занятым
+		on := true
+		c.ScreenOn = &on
+	}
+	return c, nil
+}

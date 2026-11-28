@@ -1,0 +1,357 @@
+// Агент: связывает канал, вежливость, инвентарь, бенчмарк и задачи. Задачи
+// живут в jobs.Manager; агент лишь раздаёт ему сообщения, куски передач и
+// вежливость, а в hello пересказывает его список.
+package agent
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"sync"
+	"time"
+
+	"razrab/uzel/internal/bench"
+	"razrab/uzel/internal/channel"
+	"razrab/uzel/internal/config"
+	"razrab/uzel/internal/executor"
+	"razrab/uzel/internal/fsproxy"
+	"razrab/uzel/internal/inventory"
+	"razrab/uzel/internal/jobs"
+	"razrab/uzel/internal/politeness"
+	"razrab/uzel/internal/proto"
+)
+
+type Agent struct {
+	version  string
+	log      func(string)
+	cfg      config.Config
+	id       config.Identity
+	inv      inventory.Inventory
+	caps     inventory.Caps
+	src      politeness.Source
+	machine  *politeness.Machine
+	ch       *channel.Client
+	jobs     *jobs.Manager
+	fs       *fsproxy.Server
+	runner   executor.Runner
+	lastTick time.Time
+	mu       sync.Mutex
+	last     politeness.Signals
+	avail    politeness.Avail
+	reason   string
+	benchMu  sync.Mutex
+	lastB    *bench.Results
+}
+
+func Run(ctx context.Context, version string, stdinSignals bool, log func(string)) error {
+	cfg, err := config.Load()
+	if err != nil {
+		return err
+	}
+	id, err := config.LoadIdentity()
+	if err != nil {
+		return err
+	}
+	inv, _ := inventory.Collect(version)
+	a := &Agent{version: version, log: log, cfg: cfg, id: id, inv: inv,
+		caps:    inventory.Detect(inv, cfg.Roles.Shell, cfg.Politeness.MaxJobs),
+		machine: politeness.NewMachine(cfg.Politeness), avail: politeness.Yielding}
+	if stdinSignals || runtime.GOOS == "android" {
+		a.src = politeness.NewStdinSource(os.Stdin)
+	} else {
+		a.src = politeness.NewSource()
+	}
+	a.lastB = loadBench()
+	// Первое чтение сигналов — до подключения: иначе первый state после
+	// hello уходил бы с пустыми Signals{} и начальным yielding, а честные
+	// цифры панель увидела бы только через такт сердцебиения.
+	if s, err := a.src.Read(); err == nil {
+		a.avail, a.reason, _ = a.machine.Feed(s)
+		a.last = s
+	}
+	// Ключ канала закрывается от чтения снизу: задача с низкой целостностью
+	// не должна прочитать identity.json (только Windows, иначе nil).
+	if err := executor.Harden(filepath.Join(config.Dir(), "identity.json")); err != nil {
+		log("identity.json: метка целостности не поставлена: " + err.Error())
+	}
+	a.runner = executor.New(log)
+	// Самопроверка изоляции: возможности объявляются по факту, не по платформе.
+	st := a.runner.SelfTest(filepath.Join(config.Dir(), "selftest"))
+	os.RemoveAll(filepath.Join(config.Dir(), "selftest"))
+	if runtime.GOOS == "windows" {
+		a.caps.Isolation["fs_write_isolated"] = st.RestrictedToken && st.LowIntegrity && st.WorkWritable
+		if !st.JobObject {
+			log("объект-задание не работает: " + st.Note + " — задачи приниматься не будут")
+			a.caps.Roles = nil
+			a.caps.Packs = nil
+			// Причина — в возможностях: панель покажет её в карточке, а
+			// jobs.Accept повторит в отказе.
+			a.caps.Isolation["selftest"] = "объект-задание не работает: " + st.Note
+		} else if st.Note != "" {
+			log("самопроверка изоляции: " + st.Note)
+		}
+	}
+	// Канал — до менеджера: менеджеру и прокси файлов нужен отправитель.
+	// Приёмник передач один на двоих, поэтому заводится здесь.
+	a.ch = channel.New(id, a, log)
+	inbox := jobs.NewInbox()
+	if runtime.GOOS == "windows" || runtime.GOOS == "linux" {
+		fs := fsproxy.New(a.ch, inbox, filepath.Join(config.Dir(), "tmp"), log)
+		if err := fs.Start(); err != nil {
+			log("прокси файлов не поднялся, привязанный режим выключен: " + err.Error())
+		} else {
+			a.fs = fs
+		}
+	}
+	// Нулевой *fsproxy.Server в интерфейсе стал бы ненулевым FS — поэтому
+	// интерфейсная переменная заполняется только живым прокси.
+	var fsIf jobs.FS
+	if a.fs != nil {
+		fsIf = a.fs
+	}
+	a.jobs = jobs.NewManager(jobs.Env{Dir: config.Dir(), Cfg: cfg, Caps: a.caps, Target: inventory.Target(),
+		Send: a.ch, Log: log, Runner: a.runner, FS: fsIf, Inbox: inbox,
+		DiskFreeMB: func() int { _, free := config.DiskMB(config.Dir()); return free }})
+	// Менеджер узнаёт вежливость сразу, иначе до первой смены он считал бы
+	// узел yielding и резал бы потолок CPU вдвое.
+	a.jobs.SetAvail(a.avail, a.reason)
+	go a.housekeeping(ctx)
+	fatal := make(chan error, 1)
+	go func() { fatal <- a.ch.Run(ctx) }()
+	go a.heartbeat(ctx)
+	select {
+	case <-ctx.Done():
+		return nil
+	case err := <-fatal:
+		if errors.Is(err, channel.ErrForgotten) {
+			// Панель удалила узел: связка больше не действует, стучаться
+			// нечем. Забываем её и выходим насовсем — задача при входе
+			// завершится, а не будет ломиться каждые 30 с. Если файл не
+			// удалился (занят, права) — говорим об этом честно, но всё равно
+			// выходим: связка мёртвая при любом исходе.
+			if ferr := config.Forget(); ferr != nil {
+				log("панель забыла узел — узел остановлен, но связка не удалилась: " + ferr.Error())
+			} else {
+				log("панель забыла узел — связка удалена, узел остановлен")
+			}
+		}
+		return err
+	}
+}
+
+// Раз в сутки: каталоги задач старше jobs_keep_days и кэш наборов сверх
+// bundle_cache_mb.
+func (a *Agent) housekeeping(ctx context.Context) {
+	t := time.NewTicker(24 * time.Hour)
+	defer t.Stop()
+	for {
+		if n := a.jobs.Prune(a.cfg.JobsKeepDays); n > 0 {
+			a.log(fmt.Sprintf("прополка: убрано %d каталогов задач", n))
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+		}
+	}
+}
+
+func (a *Agent) OnConnected() {
+	inv, _ := inventory.Collect(a.version)
+	a.mu.Lock()
+	a.inv = inv
+	lastB := a.lastB
+	a.mu.Unlock()
+	jl, bl := a.jobs.Hello()
+	a.ch.Send(proto.Hello{T: proto.THello, ID: a.id.ID, Name: a.id.Name, Version: a.version,
+		Inventory: inv, Caps: a.caps, Policy: a.cfg.Politeness, Bench: lastB, Jobs: jl, Bundles: bl})
+	a.sendState()
+}
+
+func (a *Agent) OnDisconnected(err error) {
+	a.log("канал закрыт: " + err.Error())
+	a.jobs.OnDisconnected()
+}
+
+func (a *Agent) OnChunk(ch uint32, data []byte) { a.jobs.Inbox().Chunk(ch, data) }
+func (a *Agent) OnEnd(ch uint32)                { a.jobs.Inbox().End(ch) }
+
+func (a *Agent) OnMessage(t string, body []byte) {
+	// Сообщения задач и передач разбираются синхронно: предложение передачи
+	// регистрирует приём до первого куска (см. jobs.Manager.OnMessage).
+	if a.jobs.OnMessage(t, body) {
+		return
+	}
+	switch t {
+	case proto.TFsEntries:
+		if a.fs != nil {
+			var m proto.FsEntries
+			json.Unmarshal(body, &m)
+			a.fs.OnEntries(m)
+		}
+	case proto.TFsData:
+		if a.fs != nil {
+			var m proto.FsData
+			json.Unmarshal(body, &m)
+			a.fs.OnData(m)
+		}
+	case proto.THelloOK:
+		var ok proto.HelloOK
+		json.Unmarshal(body, &ok)
+		a.log("панель приняла узел как «" + ok.Name + "»")
+	case proto.TBenchRun:
+		go a.runBench()
+	case proto.TPolicyGet:
+		a.ch.Send(proto.Policy{T: proto.TPolicy, Policy: a.cfg.Politeness})
+	}
+}
+
+// Сигналы читаются раз в 5 с, состояние шлётся при смене и раз в 15 с:
+// панель по молчанию дольше 120 с считает узел потерянным.
+func (a *Agent) heartbeat(ctx context.Context) {
+	tick := time.NewTicker(5 * time.Second)
+	defer tick.Stop()
+	n := 0
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+		}
+		s, err := a.src.Read()
+		if err != nil {
+			continue
+		}
+		// Свои задачи — не хозяин: их долю вычитаем из чужой нагрузки, иначе
+		// узел на сервере считал бы себя занятым собственной работой.
+		now := time.Now()
+		a.mu.Lock()
+		threads := a.inv.Threads
+		a.mu.Unlock()
+		if !a.lastTick.IsZero() {
+			a.jobs.Tick(threads, now.Sub(a.lastTick))
+		}
+		a.lastTick = now
+		s.OtherLoad = max(0, s.OtherLoad-a.jobs.OwnLoad())
+		avail, reason, changed := a.machine.Feed(s)
+		a.mu.Lock()
+		a.last, a.avail, a.reason = s, avail, reason
+		a.mu.Unlock()
+		if changed {
+			a.jobs.SetAvail(avail, reason)
+		}
+		n++
+		if changed || n%3 == 0 {
+			a.sendState()
+		}
+	}
+}
+
+func (a *Agent) sendState() {
+	if !a.ch.Connected() {
+		return
+	}
+	a.mu.Lock()
+	s, avail, reason := a.last, a.avail, a.reason
+	a.mu.Unlock()
+	a.ch.Send(proto.State{T: proto.TState, Avail: string(avail), Reason: reason,
+		Load: proto.Load{CPUPct: s.OtherLoad * 100, MemFreeMB: s.MemFreeMB, DiskFreeMB: s.DiskFreeMB,
+			TempC: s.TempC, BatteryPct: s.BatteryPct, Charging: s.Charging, Metered: s.Metered},
+		At: float64(time.Now().UnixNano()) / 1e9})
+}
+
+// Бенчмарк только в свободное окно: занятому хозяину он мешает, а под чужой
+// нагрузкой врёт. Ждём свободы до часа, потом отказываемся.
+func (a *Agent) runBench() {
+	if !a.benchMu.TryLock() {
+		return
+	}
+	defer a.benchMu.Unlock()
+	edge := time.Now().Add(time.Hour)
+	free := false
+	for !free && time.Now().Before(edge) {
+		a.mu.Lock()
+		free = a.avail == politeness.Free
+		a.mu.Unlock()
+		if !free {
+			time.Sleep(10 * time.Second)
+		}
+	}
+	if !free {
+		// Час не дождались свободы — отказ, а не замер под хозяином: он и
+		// помешал бы, и соврал бы. Панель попросит снова, когда захочет.
+		a.log("узел занят час, замер отменён")
+		return
+	}
+	dir := filepath.Join(config.Dir(), "bench")
+	os.MkdirAll(dir, 0o755)
+	a.mu.Lock()
+	threads := a.inv.Threads
+	a.mu.Unlock()
+	res, err := bench.Run(dir, bench.Full, threads)
+	if err != nil {
+		a.log("бенчмарк не удался: " + err.Error())
+		return
+	}
+	a.mu.Lock()
+	a.lastB = &res
+	a.mu.Unlock()
+	raw, _ := json.MarshalIndent(res, "", " ")
+	os.WriteFile(filepath.Join(dir, res.At.Format("20060102-150405")+".json"), raw, 0o644)
+	os.WriteFile(filepath.Join(dir, "last.json"), raw, 0o644)
+	a.ch.Send(proto.Bench{T: proto.TBench, Kind: "native", Results: res})
+}
+
+func loadBench() *bench.Results {
+	raw, err := os.ReadFile(filepath.Join(config.Dir(), "bench", "last.json"))
+	if err != nil {
+		return nil
+	}
+	var r bench.Results
+	if json.Unmarshal(raw, &r) != nil {
+		return nil
+	}
+	return &r
+}
+
+func Status() string {
+	id, err := config.LoadIdentity()
+	if err != nil {
+		return "не связан: " + err.Error()
+	}
+	cfg, _ := config.Load()
+	return fmt.Sprintf("узел «%s» (%s), панель %v, потолки: cpu %d%%, память %d МБ, задач %d",
+		id.Name, id.ID, id.URLs, cfg.Politeness.CpuCapPercent, cfg.Politeness.MemCapMB, cfg.Politeness.MaxJobs)
+}
+
+// JobList и JobLog смотрят на каталоги задач без менеджера: рядом идёт
+// живой uzel run, и заводить второй менеджер значило бы пометить его
+// задачи потерянными (restore). Только чтение.
+func JobList() []jobs.JobView { return jobs.Scan(config.Dir()) }
+
+func JobLog(prefix string) string {
+	id := prefix
+	if len(prefix) < 32 {
+		if hits, _ := filepath.Glob(filepath.Join(config.Dir(), "jobs", prefix+"*")); len(hits) == 1 {
+			id = filepath.Base(hits[0])
+		}
+	}
+	var b strings.Builder
+	for _, e := range jobs.ReadLogFrom(filepath.Join(config.Dir(), "jobs", id, "log.jsonl"), 0) {
+		b.WriteString(e.T)
+	}
+	return b.String()
+}
+
+func SelfTest() string {
+	dir := filepath.Join(os.TempDir(), "uzel-selftest")
+	st := executor.New(func(string) {}).SelfTest(dir)
+	os.RemoveAll(dir)
+	return fmt.Sprintf("объект-задание %v · ограниченный маркер %v · низкая целостность %v %s",
+		st.JobObject, st.RestrictedToken, st.LowIntegrity, st.Note)
+}

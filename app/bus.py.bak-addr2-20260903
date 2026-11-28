@@ -1,0 +1,128 @@
+"""
+Адресная шина между сессиями.
+
+Смысл в том, чтобы две сессии, решающие связанную задачу, могли говорить
+напрямую, не засоряя общий эфир. Поэтому у сообщения обязательно есть
+получатель: широковещательной отправки здесь нет вовсе — она превращает
+шину в чат, который каждый участник вынужден читать целиком.
+
+Доставка push, а не опросом: получатель узнаёт о письме через супервизор,
+который печатает его в живую сессию. Опрос стоил бы полного резидентного
+контекста на каждую проверку «нет ли мне чего» — в текущих сессиях это
+полмиллиона токенов за вопрос без ответа.
+"""
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS bus (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    from_addr TEXT NOT NULL,
+    to_addr   TEXT NOT NULL,
+    subject   TEXT NOT NULL DEFAULT '',
+    body      TEXT NOT NULL,
+    at        REAL NOT NULL,
+    delivered REAL,
+    read_at   REAL
+);
+CREATE INDEX IF NOT EXISTS idx_bus_to ON bus(to_addr, at DESC);
+"""
+
+
+@dataclass
+class Message:
+    id: int
+    from_addr: str
+    to_addr: str
+    subject: str
+    body: str
+    at: float
+
+
+class Bus:
+    def __init__(self, store):
+        self.store = store
+        with store._conn() as c:
+            c.executescript(SCHEMA)
+
+    def send(self, from_addr: str, to_addr: str, body: str, subject: str = "") -> int:
+        if not to_addr:
+            raise ValueError("у сообщения должен быть адресат")
+        with self.store._conn() as c:
+            cur = c.execute(
+                "INSERT INTO bus (from_addr, to_addr, subject, body, at)"
+                " VALUES (?,?,?,?,?)",
+                (from_addr, to_addr, subject, body, time.time()),
+            )
+            return cur.lastrowid
+
+    def pending(self, to_addr: str) -> list[dict]:
+        with self.store._conn() as c:
+            rows = c.execute(
+                "SELECT * FROM bus WHERE to_addr=? AND delivered IS NULL"
+                " ORDER BY at", (to_addr,),
+            )
+            return [dict(r) for r in rows]
+
+    def mark_delivered(self, ids: list[int]) -> None:
+        if not ids:
+            return
+        with self.store._conn() as c:
+            c.executemany("UPDATE bus SET delivered=? WHERE id=?",
+                          [(time.time(), i) for i in ids])
+
+    def undelivered(self, limit: int = 20) -> list[dict]:
+        """
+        Что лежит недоставленным и сколько лежит.
+
+        Очередь до сих пор была молчаливой: письмо мёртвому адресату ложилось
+        в таблицу, отправителю отвечали «поставлено в очередь», и на этом всё —
+        никто больше не возвращался к нему никогда. Замерено 2026-09-03:
+        письмо от 28 августа, «делегирование done» на адрес закрытой сессии,
+        пролежало двое суток, и заметил его человек, а не программа.
+
+        Возраст здесь важнее содержания: письмо часовой давности — это обычное
+        «адресат ещё не поднялся», а суточной — что адресата нет вовсе.
+        """
+        сейчас = time.time()
+        with self.store._conn() as c:
+            rows = c.execute(
+                "SELECT id, from_addr, to_addr, subject, at FROM bus"
+                " WHERE delivered IS NULL ORDER BY at LIMIT ?", (limit,))
+            return [{**dict(r), "age": round(сейчас - r["at"], 1)} for r in rows]
+
+    def readdress(self, было: str, стало: str) -> int:
+        """
+        Перевесить непрочитанные письма со старого адреса на новый.
+
+        Нужно после `/clear`: движок заводит новую переписку, панель узнаёт об
+        этом от хуков и перепривязывает адрес сессии — а письма, положенные на
+        прежний, остаются висеть на адресе, которого больше ни у кого нет.
+        Доставленных не трогаем: их место в истории, и переписывать прошлое
+        значило бы соврать о том, куда они на самом деле пришли.
+        """
+        if not было or not стало or было == стало:
+            return 0
+        with self.store._conn() as c:
+            cur = c.execute(
+                "UPDATE bus SET to_addr=? WHERE to_addr=? AND delivered IS NULL",
+                (стало, было))
+            return cur.rowcount or 0
+
+    def traffic(self, limit: int = 40) -> list[dict]:
+        """Последние связи — по ним рисуются провода между ячейками."""
+        with self.store._conn() as c:
+            rows = c.execute("SELECT * FROM bus ORDER BY at DESC LIMIT ?", (limit,))
+            return [dict(r) for r in rows]
+
+    def links(self, since: float = 300.0) -> list[dict]:
+        """Кто с кем говорил за последние N секунд, со счётчиком сообщений."""
+        cutoff = time.time() - since
+        with self.store._conn() as c:
+            rows = c.execute(
+                "SELECT from_addr, to_addr, COUNT(*) AS n, MAX(at) AS last"
+                " FROM bus WHERE at >= ? GROUP BY from_addr, to_addr", (cutoff,),
+            )
+            return [dict(r) for r in rows]

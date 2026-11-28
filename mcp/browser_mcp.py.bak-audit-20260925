@@ -1,0 +1,370 @@
+#!/usr/bin/env python3
+"""
+MCP-сервер браузера: страница как объект работы.
+
+Даёт модели то, чего у неё не было: живую страницу в браузере человека — со
+всем, что там уже открыто и куда человек уже вошёл. Инжектор делает то же для
+настольных программ, этот — для веба.
+
+**По умолчанию не работает, и это не оговорка.** Расширение (`ext/browser`)
+пускает сюда только по переключателю, который человек включает сам, и только на
+тот сайт, который он разрешил. Отказ «доступа нет» — обычный, ожидаемый ответ,
+а не поломка: так и задумано.
+
+Инструментов пять, крупных. Каждый лишний — строка в списке, которую читает
+каждая сессия.
+
+    browser_state   что с мостом, куда есть доступ, какие вкладки
+    browser_see     снимок страницы: дерево, текст, разметка, трафик
+    browser_do      действие: нажать, набрать, выбрать, прокрутить, перейти
+    browser_file    прикрепить файл, посмотреть скачанное
+    browser_eval    выполнить свой код на странице
+
+Разделение по глаголу, а не по предмету: модель спрашивает себя «мне посмотреть
+или сделать», а не «мне нужен html или text».
+"""
+from __future__ import annotations
+
+import base64
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TOKEN_FILE = ROOT / ".token"
+ENDPOINT_FILE = ROOT / ".endpoint"
+
+
+def base_url() -> str:
+    try:
+        return ENDPOINT_FILE.read_text(encoding="utf-8").strip()
+    except OSError:
+        return os.environ.get("CONTROL_PLANE_URL", "http://127.0.0.1:8931")
+
+
+def token() -> str:
+    try:
+        return TOKEN_FILE.read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+
+
+def call(cmd: str, args: dict | None = None, timeout: float = 120.0) -> dict:
+    """Отдать команду расширению через панель."""
+    body = json.dumps({"cmd": cmd, "args": args or {}, "timeout": timeout},
+                      ensure_ascii=False).encode()
+    req = urllib.request.Request(f"{base_url()}/api/browser/cmd?token={token()}",
+                                 data=body,
+                                 headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout + 15) as r:
+            return (json.loads(r.read() or "{}") or {}).get("result") or {}
+    except urllib.error.HTTPError as e:
+        raw = e.read().decode("utf-8", "replace")
+        try:
+            d = json.loads(raw)
+            raise RuntimeError(d.get("detail") or d.get("error") or raw[:200]) from None
+        except ValueError:
+            raise RuntimeError(raw[:200]) from None
+    except urllib.error.URLError as e:
+        raise RuntimeError(
+            f"панель не отвечает по адресу {base_url()}: {e.reason}. "
+            f"Она должна быть запущена — это она держит провод к браузеру.") from None
+
+
+# ── инструменты ────────────────────────────────────────────────────────────
+
+def t_state(_: dict) -> str:
+    st = call("state", timeout=20)
+    allow = st.get("allow") or {}
+    on = [k for k, v in allow.items() if v]
+    granted = ((st.get("granted") or {}).get("origins") or [])
+    act = st.get("active") or {}
+    lines = [
+        f"Вкладок открыто: {st.get('tabsTotal', '?')}",
+        f"Текущая: {act.get('title') or '—'}  {act.get('url') or ''}",
+        f"Разрешено переключателями: {', '.join(on) if on else 'ничего, кроме текущей вкладки'}",
+        f"Сайты с доступом: {', '.join(granted[:8]) if granted else 'только текущая вкладка по клику'}",
+    ]
+    return "\n".join(lines)
+
+
+def t_see(args: dict) -> str:
+    what = str(args.get("what") or "tree")
+    a = {k: v for k, v in args.items() if k != "what"}
+
+    if what == "tree":
+        d = call("tree", a)
+        rows = d.get("nodes") or []
+        head = f"{d.get('title', '')} — {d.get('url', '')}\nузлов: {len(rows)}"
+        body = "\n".join(
+            "  " * int(r.get("level", 0))
+            + f"{r['path']:>6}  {r.get('kind', '')} «{r.get('label', '')}»"
+            + (f"  [{r['state']}]" if r.get("state") else "")
+            for r in rows)
+        return f"{head}\n\n{body}\n\nПути годны до следующей перерисовки страницы."
+
+    if what == "text":
+        d = call("text", a)
+        return d.get("text") or "(пусто)"
+
+    if what == "html":
+        d = call("html", a)
+        note = f"\n\n(обрезано, всего {d.get('chars')} знаков)" if d.get("truncated") else ""
+        return (d.get("html") or "") + note
+
+    if what == "net":
+        d = call("net", a)
+        rows = d.get("rows") or []
+        if not rows:
+            return ("Перехваченного нет. Перехват начинается с этого вызова — "
+                    "сделайте на странице то, что должно сходить в сеть, и спросите снова.")
+        out = []
+        for r in rows[-int(args.get("limit") or 15):]:
+            out.append(f"{r.get('method', '')} {r.get('status', '')} {r.get('url', '')[:150]}"
+                       + (f"  {r['ms']}мс" if r.get("ms") else ""))
+            if r.get("body"):
+                out.append("    " + str(r["body"])[:600].replace("\n", "\n    "))
+        return "\n".join(out)
+
+    if what == "tabs":
+        d = call("tabs", a)
+        rows = d.get("tabs") or []
+        head = d.get("note") or f"вкладок: {len(rows)}"
+        return head + "\n" + "\n".join(
+            f"  {t['tabId']:>8}  {'●' if t.get('active') else ' '} "
+            f"{(t.get('title') or '')[:40]:42} {t.get('url', '')[:80]}" for t in rows)
+
+    if what == "find":
+        d = call("find", a)
+        rows = d.get("nodes") or []
+        return f"совпадений: {d.get('count')}\n" + "\n".join(
+            f"  {r.get('kind')} «{r.get('label')}» {r.get('outer', '')[:120]}" for r in rows)
+
+    return f"не знаю «{what}». Есть: tree, text, html, net, tabs, find"
+
+
+def t_do(args: dict) -> str:
+    how = str(args.get("do") or "click")
+    if how == "goto":
+        d = call("goto", {"url": args.get("url"), "tabId": args.get("tabId"),
+                          "match": args.get("match")})
+        return f"перешли на {d.get('url')}"
+    if how == "open":
+        d = call("open", {"url": args.get("url"), "window": args.get("window"),
+                          "focus": args.get("focus"), "fresh": args.get("fresh")})
+        if d.get("reused"):
+            return (f"страница уже была открыта — работаем в этой вкладке "
+                    f"{d.get('tabId')}: {d.get('url')}")
+        return f"открыта вкладка {d.get('tabId')}: {d.get('url')}"
+    if how == "close":
+        d = call("close", {"tabId": args.get("tabId"), "match": args.get("match")})
+        return f"вкладка {d.get('closed')} закрыта"
+    d = call("do", args)
+    return (f"сделано: {d.get('did')}\n{d.get('note', '')}"
+            if d.get("ok") else json.dumps(d, ensure_ascii=False)[:300])
+
+
+def t_file(args: dict) -> str:
+    what = str(args.get("what") or "downloads")
+    if what == "downloads":
+        d = call("downloads", {"limit": args.get("limit")})
+        rows = d.get("downloads") or []
+        if not rows:
+            return "скачанного нет"
+        return "\n".join(f"  {r.get('state'):10} {r.get('bytes', 0):>10} б  "
+                         f"{r.get('path') or r.get('url', '')[:100]}" for r in rows)
+    if what == "upload":
+        path = Path(str(args.get("path") or ""))
+        if not path.is_file():
+            return f"файла нет: {path}"
+        data = base64.b64encode(path.read_bytes()).decode()
+        if len(data) > 8_000_000:
+            return (f"файл велик для провода ({path.stat().st_size} байт). "
+                    f"Предел около шести мегабайт.")
+        d = call("upload", {"at": args.get("at"), "name": path.name,
+                            "mime": args.get("mime") or "application/octet-stream",
+                            "data": data}, timeout=120)
+        return d.get("note") or json.dumps(d, ensure_ascii=False)[:300]
+    return f"не знаю «{what}». Есть: downloads, upload"
+
+
+def t_eval(args: dict) -> str:
+    d = call("eval", {"code": args.get("code"), "tabId": args.get("tabId"),
+                      "match": args.get("match")})
+    if d.get("error"):
+        return f"код упал: {d['error']}"
+    return json.dumps(d.get("value"), ensure_ascii=False, indent=1)[:4000]
+
+
+TOOLS = [
+    {
+        "name": "browser_state",
+        "description":
+            "Что сейчас с браузером: на связи ли расширение, какие вкладки открыты, "
+            "куда есть доступ. Зовите первым, если действие вернуло «доступа нет», — "
+            "здесь будет видно, чего не хватает.",
+        "inputSchema": {"type": "object", "properties": {}},
+        "fn": t_state,
+    },
+    {
+        "name": "browser_see",
+        "description":
+            "Посмотреть на страницу, ничего не меняя. what=tree — перечень того, с чем "
+            "можно работать (роль, подпись, состояние, путь); это главный вид, начинайте "
+            "с него. what=text — видимый текст. what=html — полная разметка. what=net — "
+            "запросы и ответы страницы. what=tabs — открытые вкладки. what=find — поиск "
+            "узлов по селектору. Пути из дерева годны до следующей перерисовки: после "
+            "действия снимайте заново.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "what": {"type": "string",
+                         "description": "tree | text | html | net | tabs | find"},
+                "at": {"type": "string", "description": "путь узла из дерева или селектор"},
+                "selector": {"type": "string", "description": "для what=find"},
+                "depth": {"type": "integer", "description": "глубина дерева, по умолчанию 12"},
+                "limit": {"type": "integer", "description": "сколько строк вернуть"},
+                "match": {"type": "string",
+                          "description": "какую из открытых вкладок смотреть: "
+                                         "кусок адреса или заголовка; без неё — текущая"},
+                "tabId": {"type": "integer", "description": "вкладка; без неё — текущая"},
+            },
+        },
+        "fn": t_see,
+    },
+    {
+        "name": "browser_do",
+        "description":
+            "Сделать что-то на странице. do=click — нажать, type — набрать текст (text), "
+            "select — выбрать в списке, scroll — прокрутить (by), hover — навести, "
+            "submit — отправить форму, key — нажать клавишу, goto — перейти по адресу, "
+            "open — открыть страницу, close — закрыть. Узел указывается путём из дерева (at). "
+            "Курсор человека при этом не двигается — действия идут изнутри страницы.\n"
+            "Работайте в той вкладке, которую человек уже открыл: open сам находит её по "
+            "адресу и возвращается в неё, новую заводит только с fresh=true. Если нужная "
+            "страница не та, что сейчас перед глазами, назовите её через match — кусок "
+            "адреса или заголовка; без этого берётся текущая вкладка.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "do": {"type": "string",
+                       "description": "click|type|select|scroll|hover|submit|key|goto|open|close"},
+                "at": {"type": "string", "description": "путь узла из дерева"},
+                "text": {"type": "string", "description": "что набрать или какую клавишу"},
+                "url": {"type": "string", "description": "для goto и open"},
+                "by": {"type": "integer", "description": "на сколько прокрутить"},
+                "match": {"type": "string",
+                          "description": "в какой из открытых вкладок работать: "
+                                         "кусок адреса или заголовка"},
+                "fresh": {"type": "boolean",
+                          "description": "для open: завести новую вкладку, даже если "
+                                         "такая страница уже открыта"},
+                "tabId": {"type": "integer"},
+            },
+        },
+        "fn": t_do,
+    },
+    {
+        "name": "browser_file",
+        "description":
+            "Файлы. what=upload — положить файл с диска (path) в поле загрузки на "
+            "странице (at); отправку страница делает сама или по кнопке. "
+            "what=downloads — что страница скачала и куда легло.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "what": {"type": "string", "description": "upload | downloads"},
+                "path": {"type": "string", "description": "файл на диске для upload"},
+                "at": {"type": "string", "description": "путь поля загрузки в дереве"},
+                "mime": {"type": "string"},
+                "limit": {"type": "integer"},
+            },
+        },
+        "fn": t_file,
+    },
+    {
+        "name": "browser_eval",
+        "description":
+            "Выполнить свой JavaScript в контексте страницы и вернуть результат. "
+            "Самое мощное и самое опасное: этим можно всё, включая то, чего не умеют "
+            "остальные инструменты. Берите, когда дерева и действий не хватает. "
+            "Код должен возвращать управление сам: его ждут не дольше тридцати "
+            "секунд, после чего вызов отвечает отказом, а не виснет.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "code": {"type": "string",
+                         "description": "код; возвращаемое значение придёт назад"},
+                "match": {"type": "string",
+                          "description": "в какой из открытых вкладок выполнить: "
+                                         "кусок адреса или заголовка"},
+                "tabId": {"type": "integer"},
+            },
+            "required": ["code"],
+        },
+        "fn": t_eval,
+    },
+]
+
+BY_NAME = {t["name"]: t for t in TOOLS}
+
+
+def reply(req_id, result=None, error=None) -> None:
+    msg = {"jsonrpc": "2.0", "id": req_id}
+    if error is not None:
+        msg["error"] = error
+    else:
+        msg["result"] = result
+    sys.stdout.write(json.dumps(msg, ensure_ascii=False) + "\n")
+    sys.stdout.flush()
+
+
+def main() -> None:
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", newline="")
+        sys.stdin.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            req = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        method, rid = req.get("method"), req.get("id")
+
+        if method == "initialize":
+            reply(rid, {"protocolVersion": "2024-11-05",
+                        "capabilities": {"tools": {}},
+                        "serverInfo": {"name": "browser", "version": "1.0.0"}})
+        elif method == "tools/list":
+            reply(rid, {"tools": [{k: t[k] for k in
+                                   ("name", "description", "inputSchema")}
+                                  for t in TOOLS]})
+        elif method == "tools/call":
+            params = req.get("params") or {}
+            tool = BY_NAME.get(params.get("name"))
+            if tool is None:
+                reply(rid, error={"code": -32602, "message": "нет такого инструмента"})
+                continue
+            try:
+                text = tool["fn"](params.get("arguments") or {})
+                reply(rid, {"content": [{"type": "text", "text": text}]})
+            except Exception as exc:
+                # Ошибку возвращаем текстом: модель должна прочитать причину и
+                # решить, что делать, а не остаться без ответа.
+                reply(rid, {"content": [{"type": "text", "text": f"Не вышло: {exc}"}],
+                            "isError": True})
+        elif rid is not None:
+            reply(rid, {})
+
+
+if __name__ == "__main__":
+    main()

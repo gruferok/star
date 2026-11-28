@@ -1,0 +1,86 @@
+﻿"""Проверка новых эндпоинтов офиса. На Python, потому что PowerShell 5.1
+разбирает JSON как ISO-8859-1 и рушит кириллические имена файлов."""
+import json
+import sys
+import urllib.parse
+import urllib.request
+
+TOKEN = sys.argv[1]
+# Адрес приложения вторым аргументом: проверки можно гонять против запасного
+# экземпляра, не перезапуская рабочий с его управляемыми сессиями.
+BASE = sys.argv[2] if len(sys.argv) > 2 else "http://127.0.0.1:8931"
+PROJ = r"C:\WORKS\razrab"
+ok = fail = 0
+
+
+def get(route, **params):
+    # Не «path»: у эндпоинтов офиса есть свой параметр с таким именем.
+    params["token"] = TOKEN
+    url = f"{BASE}{route}?{urllib.parse.urlencode(params)}"
+    try:
+        with urllib.request.urlopen(url, timeout=20) as r:
+            return r.status, json.loads(r.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        return e.code, None
+
+
+def check(name, cond, detail=""):
+    global ok, fail
+    if cond:
+        ok += 1
+        print(f"  ok   {name} {detail}")
+    else:
+        fail += 1
+        print(f"  ПРОВАЛ {name} {detail}")
+
+
+_, state = get("/api/state")
+proj = next(p for p in state["projects"] if p["name"] == "razrab")
+
+# --- хранилище знаний ---
+files = proj["knowledge"]
+check("оглавление хранилища не пусто", len(files) == 4, f"{len(files)} разделов")
+code, doc = get("/api/office/knowledge", path=PROJ, file=files[0]["file"])
+check("раздел читается", code == 200 and doc and doc["text"], f"{files[0]['file']}")
+if doc:
+    check("заголовок совпал с оглавлением",
+          doc["text"].lstrip("# ").startswith(files[0]["title"][:20]),
+          repr(doc["text"][:40]))
+
+code, _ = get("/api/office/knowledge", path=PROJ, file="../../../.claude.json")
+check("выход из хранилища отбит", code == 404, f"код {code}")
+code, _ = get("/api/office/knowledge", path=PROJ, file="нет-такого.md")
+check("несуществующий раздел отбит", code == 404, f"код {code}")
+
+# --- транскрипты ---
+# Движок берётся из самой записи архива: у claude и openclaude свои корни, и
+# идентификатор одного в корне другого не значит ничего. Без этого проверка
+# читала запись openclaude как claude и получала законный отказ.
+live = [j for j in proj["journal"] if j["live"]]
+check("живой транскрипт виден", len(live) >= 1, f"{len(live)} живых из {len(proj['journal'])}")
+code, tr = get("/api/office/transcript", path=PROJ, id=live[0]["full_id"], limit=40,
+               engine=live[0]["engine"])
+check("транскрипт читается", code == 200 and tr and tr["rows"], f"{tr['total'] if tr else 0} реплик")
+if tr:
+    kinds = {r["kind"] for r in tr["rows"]}
+    check("реплики разобраны по типам", kinds & {"text", "tool", "result", "thinking"}, str(sorted(kinds)))
+    check("хвост, а не весь файл", tr["partial"] is (tr["size"] > 700_000),
+          f"{tr['size'] // 1024} КБ")
+    check("лимит соблюдён", len(tr["rows"]) <= 40, f"{len(tr['rows'])} строк")
+
+code, _ = get("/api/office/transcript", path=PROJ, id="../../etc/passwd")
+check("кривой id отбит", code == 404, f"код {code}")
+code, _ = get("/api/office/transcript", path=PROJ, id="00000000-0000-0000-0000-000000000000")
+check("несуществующая сессия отбита", code == 404, f"код {code}")
+
+# --- закрытая сессия достаётся так же, как живая ---
+dead = [j for j in proj["journal"] if not j["live"] and j["size"] > 1000]
+if dead:
+    code, tr = get("/api/office/transcript", path=PROJ, id=dead[0]["full_id"], limit=10,
+                   engine=dead[0]["engine"])
+    check("закрытая сессия достаётся", code == 200 and tr["rows"],
+          f"{dead[0]['engine']} {dead[0]['id']} · {len(tr['rows']) if tr else 0} реплик")
+
+print(f"\n  {ok} прошло, {fail} провалено")
+sys.exit(1 if fail else 0)
+

@@ -1,0 +1,133 @@
+"""
+Проверка возвращения оболочек: помним ли, чем они были заняты.
+
+Нужна затем, что беда проявляется раз в сутки и необратимо. Оболочку панель не
+возобновляла вовсе: перезапуск уносил её вместе с работающим внутри воркером, и
+человек узнавал об этом по пустому месту там, где шла работа. Проверить это
+вручную можно лишь одним способом — перезапустив панель и потеряв всё живое.
+
+Здесь то же самое проверяется на настоящем процессе, но своём: заводится
+оболочка, в ней запускается заметный скрипт, снимается снимок и читается
+обратно.
+
+    python tools/check_revive.py
+
+Живой панели не нужно.
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+sys.stdout.reconfigure(encoding="utf-8")
+sys.path.insert(0, str(Path(__file__).parent.parent / "app"))
+
+import revive  # noqa: E402
+
+ok = fail = 0
+
+
+def check(что: str, вышло: bool, пояснение: str = "") -> None:
+    global ok, fail
+    if вышло:
+        ok += 1
+        print(f"  ✓ {что}")
+    else:
+        fail += 1
+        print(f"  ✗ {что}" + (f" — {пояснение}" if пояснение else ""))
+
+
+class Оболочка:
+    """Похожа на Session ровно тем, чем пользуется снимок."""
+
+    def __init__(self, proc, cwd: str, launcher: str = "") -> None:
+        self.id = "sh01"
+        self.project = "проба"
+        self.cwd = cwd
+        self.launcher = launcher
+        self.proc = self
+
+        self._p = proc
+
+    @property
+    def pid(self) -> int:
+        return self._p.pid
+
+    def isalive(self) -> bool:
+        return self._p.poll() is None
+
+
+двор = Path(tempfile.mkdtemp())
+# Имя latin: путь уходит в cmd через её стандартный ввод, а он живёт в кодовой
+# странице консоли — кириллица там превращается в мусор, и проверялась бы она,
+# а не снимок.
+скрипт = двор / "longrun.py"
+скрипт.write_text("import time\nwhile True: time.sleep(1)\n", encoding="utf-8")
+снимок = двор / "shells.json"
+
+print("снимок занятия оболочки")
+
+# Настоящая оболочка с настоящим скриптом внутри — иначе проверяли бы подделку.
+shell = subprocess.Popen(["cmd.exe"], cwd=str(двор),
+                         stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, text=True)
+try:
+    shell.stdin.write(f'"{sys.executable}" "{скрипт}"\n')
+    shell.stdin.flush()
+    # Ждём, пока оболочка заведёт потомка: раньше снимать нечего.
+    for _ in range(50):
+        if revive.внутри(shell.pid):
+            break
+        time.sleep(0.2)
+
+    занятие = revive.внутри(shell.pid)
+    check("видно, что выполняется внутри оболочки", len(занятие) == 1, str(занятие))
+    check("запомнена команда целиком",
+          занятие and "longrun.py" in занятие[0]["cmd"], str(занятие))
+    check("запомнен каталог, где её запускали",
+          занятие and Path(занятие[0].get("cwd", "")).resolve() == двор.resolve(),
+          str(занятие))
+
+    с = Оболочка(shell, str(двор), launcher="cmd")
+    check("снимок записан", revive.снять([с], снимок) == 1)
+    check("временный файл за собой не оставлен",
+          not (двор / "shells.json.tmp").exists())
+
+    строки = revive.прочитать(снимок)
+    check("снимок читается обратно", len(строки) == 1, str(строки)[:120])
+    if строки:
+        r = строки[0]
+        check("пусковой сохранён", r.get("launcher") == "cmd", str(r.get("launcher")))
+        check("имя процесса оболочки сохранено",
+              (r.get("shell") or "").lower() == "cmd.exe", str(r.get("shell")))
+        cmd, где = revive.занятие(r)
+        check("занятие достаётся из снимка", "longrun.py" in cmd, cmd)
+        check("каталог занятия достаётся из снимка",
+              Path(где).resolve() == двор.resolve(), где)
+finally:
+    shell.kill()
+    shell.wait(timeout=10)
+
+# Мёртвая оболочка в снимок не попадает: возвращать нечего, а строка о ней
+# заставила бы панель заводить пустое окно на каждом запуске.
+check("мёртвая оболочка в снимок не идёт",
+      revive.снять([Оболочка(shell, str(двор), "cmd")], снимок) == 0)
+
+print("\nстойкость")
+check("несуществующий процесс не роняет", revive.внутри(9_999_999) == [])
+check("испорченный снимок читается как пустой",
+      (снимок.write_text("{не json", encoding="utf-8"), revive.прочитать(снимок))[1] == [])
+check("снимка нет — пусто, а не падение",
+      revive.прочитать(двор / "нет-такого.json") == [])
+check("пустое занятие отдаётся пустым",
+      revive.занятие({"running": []}) == ("", ""))
+check("занятие без команды пропускается",
+      revive.занятие({"running": [{"cmd": "  "}, {"cmd": "дело", "cwd": "C:\\"}]})
+      == ("дело", "C:\\"))
+
+print(f"\nитого: {ok} прошло, {fail} провалено")
+sys.exit(1 if fail else 0)

@@ -1,0 +1,223 @@
+// Конфиг и связка узла. Пороги вежливости живут здесь, на устройстве, а не в
+// панели: хозяин решает, сколько отдать. Панель их только читает.
+package config
+
+import (
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+
+	"github.com/BurntSushi/toml"
+	"github.com/shirou/gopsutil/v4/disk"
+	"github.com/shirou/gopsutil/v4/mem"
+)
+
+// Warn — куда Load жалуется на незнакомые ключи uzel.toml. По умолчанию
+// stderr: файл правит человек, и опечатка в ключе должна быть видна, а не
+// молча превращаться в «порог не действует».
+var Warn = func(s string) { fmt.Fprintln(os.Stderr, s) }
+
+// Имена ключей одни и те же в uzel.toml и в JSON для панели: страница читает
+// pol.idle_after_s, и без json-тегов ушли бы IdleAfterS. Эталон имён —
+// словарь POLICY в tools/fake_node.py, за совпадение отвечает тест в proto.
+type Policy struct {
+	IdleAfterS       int     `toml:"idle_after_s" json:"idle_after_s"`
+	PauseOnBusy      bool    `toml:"pause_on_busy" json:"pause_on_busy"`
+	KillAfterPausedS int     `toml:"kill_after_paused_s" json:"kill_after_paused_s"`
+	CpuCapPercent    int     `toml:"cpu_cap_percent" json:"cpu_cap_percent"`
+	MemCapMB         int     `toml:"mem_cap_mb" json:"mem_cap_mb"`
+	MemReserveMB     int     `toml:"mem_reserve_mb" json:"mem_reserve_mb"`
+	DiskCapMB        int     `toml:"disk_cap_mb" json:"disk_cap_mb"`
+	MaxJobs          int     `toml:"max_jobs" json:"max_jobs"`
+	AllowMetered     bool    `toml:"allow_metered" json:"allow_metered"`
+	RequireCharging  bool    `toml:"require_charging" json:"require_charging"`
+	MinBatteryPct    int     `toml:"min_battery_pct" json:"min_battery_pct"`
+	MaxTempC         float64 `toml:"max_temp_c" json:"max_temp_c"`
+	BusyLoad         float64 `toml:"busy_load" json:"busy_load"` // серверы: доля чужой нагрузки, при которой «занято»
+}
+
+type Config struct {
+	Name       string `toml:"name"`
+	Politeness Policy `toml:"politeness"`
+	Roles      struct {
+		Shell bool `toml:"shell"`
+	} `toml:"roles"`
+	BundleCacheMB int `toml:"bundle_cache_mb"`
+	JobsKeepDays  int `toml:"jobs_keep_days"`
+}
+
+type Identity struct {
+	ID    string   `json:"id"`
+	Name  string   `json:"name"`
+	Key   []byte   `json:"-"`
+	KeyB  string   `json:"key"`
+	Token string   `json:"token"`
+	URLs  []string `json:"urls"`
+	Relay struct {
+		URL, FP, Token string
+	} `json:"relay"`
+}
+
+func Dir() string {
+	if d := os.Getenv("UZEL_DIR"); d != "" {
+		return d
+	}
+	switch runtime.GOOS {
+	case "windows":
+		return filepath.Join(os.Getenv("ProgramData"), "uzel")
+	case "android":
+		return "/data/local/uzel" // оболочка всегда задаёт UZEL_DIR=filesDir; это запас
+	default:
+		if os.Geteuid() == 0 {
+			return "/var/lib/uzel"
+		}
+		home, _ := os.UserHomeDir()
+		return filepath.Join(home, ".local", "share", "uzel")
+	}
+}
+
+func Defaults(totalMB int, isPhone bool) Policy {
+	p := Policy{IdleAfterS: 300, PauseOnBusy: true, KillAfterPausedS: 1800,
+		CpuCapPercent: 50, MemCapMB: totalMB / 3, MemReserveMB: totalMB / 4,
+		DiskCapMB: 100000, MaxJobs: 2, MinBatteryPct: 40, MaxTempC: 45, BusyLoad: 0.5}
+	if isPhone {
+		p.MaxJobs, p.RequireCharging, p.AllowMetered = 1, true, false
+	}
+	return p
+}
+
+func path(name string) string { return filepath.Join(Dir(), name) }
+
+// Полный конфиг по умолчанию для этого железа и платформы. Он же — подложка
+// при чтении файла: ключ, которого в uzel.toml нет (человек стёр строку или
+// поле появилось в новой версии узла), остаётся умолчанием, а не нулём.
+// Ноль здесь опасен: max_temp_c=0 — телефон «перегрет» навсегда,
+// max_jobs=0 — ничего не принимает, mem_reserve_mb=0 — хозяин без запаса.
+func defaults() Config {
+	c := Config{Politeness: Defaults(totalMemMB(), runtime.GOOS == "android"),
+		BundleCacheMB: 4096, JobsKeepDays: 7}
+	if runtime.GOOS == "android" {
+		c.BundleCacheMB = 1024
+	}
+	c.Roles.Shell = runtime.GOOS != "android"
+	return c
+}
+
+func Load() (Config, error) {
+	c := defaults()
+	raw, err := os.ReadFile(path("uzel.toml"))
+	if errors.Is(err, os.ErrNotExist) {
+		return c, Save(c)
+	}
+	if err != nil {
+		return c, err
+	}
+	md, err := toml.Decode(string(raw), &c)
+	if err != nil {
+		return c, err
+	}
+	if keys := md.Undecoded(); len(keys) > 0 {
+		Warn(fmt.Sprintf("uzel.toml: незнакомые ключи %v — опечатка? они не действуют", keys))
+	}
+	return c, nil
+}
+
+// Запись через временный файл и переименование: обрыв питания посреди записи
+// не оставит полупустой uzel.toml, из которого Load вычитал бы нули.
+func Save(c Config) error {
+	if err := os.MkdirAll(Dir(), 0o755); err != nil {
+		return err
+	}
+	tmp := path("uzel.toml.tmp")
+	f, err := os.Create(tmp)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintln(f, "# Пороги вежливости узла. Правит хозяин устройства; панель читает.")
+	if err := toml.NewEncoder(f).Encode(c); err != nil {
+		f.Close()
+		os.Remove(tmp)
+		return err
+	}
+	if err := f.Sync(); err != nil {
+		f.Close()
+		os.Remove(tmp)
+		return err
+	}
+	if err := f.Close(); err != nil {
+		os.Remove(tmp)
+		return err
+	}
+	return os.Rename(tmp, path("uzel.toml"))
+}
+
+// DiskMB — место на томе, где живёт path: всего и свободно, в МБ. Каталог
+// может ещё не существовать (до первого Save), тогда поднимаемся к родителю,
+// в крайнем случае к корню: иначе «0 свободно» читалось бы как «недоступен/диск».
+func DiskMB(p string) (total, free int) {
+	for q := p; ; q = filepath.Dir(q) {
+		if d, err := disk.Usage(q); err == nil {
+			return int(d.Total / (1 << 20)), int(d.Free / (1 << 20))
+		}
+		if filepath.Dir(q) == q {
+			break
+		}
+	}
+	if d, err := disk.Usage("/"); err == nil {
+		return int(d.Total / (1 << 20)), int(d.Free / (1 << 20))
+	}
+	return 0, 0
+}
+
+func Enroll(text string) (Identity, error) {
+	var id Identity
+	if err := json.Unmarshal([]byte(text), &id); err != nil {
+		return id, fmt.Errorf("строка связки не JSON: %w", err)
+	}
+	key, err := base64.StdEncoding.DecodeString(id.KeyB)
+	if err != nil || len(key) != 32 {
+		return id, errors.New("ключ связки должен быть 32 байта в base64")
+	}
+	if id.ID == "" || id.Token == "" {
+		return id, errors.New("в связке нет id или token")
+	}
+	id.Key = key
+	if err := os.MkdirAll(Dir(), 0o755); err != nil {
+		return id, err
+	}
+	return id, os.WriteFile(path("identity.json"), []byte(text), 0o600)
+}
+
+func LoadIdentity() (Identity, error) {
+	raw, err := os.ReadFile(path("identity.json"))
+	if err != nil {
+		return Identity{}, fmt.Errorf("узел не связан с панелью: %w", err)
+	}
+	var id Identity
+	if err := json.Unmarshal(raw, &id); err != nil {
+		return id, err
+	}
+	// Та же проверка, что в Enroll: файл мог быть отредактирован руками, а с
+	// ключом не в 32 байта AES-256 не соберётся — лучше отказ здесь, чем в канале.
+	id.Key, err = base64.StdEncoding.DecodeString(id.KeyB)
+	if err != nil || len(id.Key) != 32 {
+		return id, errors.New("identity.json: ключ связки должен быть 32 байта в base64")
+	}
+	return id, nil
+}
+
+func Forget() error { return os.Remove(path("identity.json")) }
+
+// Объём памяти для умолчаний. Если железо не отвечает — берём 8 ГБ: лучше
+// скромные пороги, чем нулевые, при которых узел «недоступен» навсегда.
+func totalMemMB() int {
+	v, err := mem.VirtualMemory()
+	if err != nil || v.Total == 0 {
+		return 8192
+	}
+	return int(v.Total / (1024 * 1024))
+}

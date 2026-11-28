@@ -1,0 +1,228 @@
+"""
+Проекция для телефона и разница между снимками.
+
+Настольный снимок шлётся целиком каждые две секунды: проекты, сессии, задачи,
+знания, штат, архив. В мобильной сети это двадцать четыре полных снимка в
+минуту — лаг, трафик и разряженная батарея разом. Телефону нужна сжатая
+проекция и только изменения.
+
+Образец здесь **списан с настоящего снимка**, поле в поле. Выдуманный образец
+уже подводил: проекция читала `live`, `last` и `model`, которых у сессии нет
+вовсе, — и проверка на выдумке проходила, а на телефоне все сессии выглядели бы
+мёртвыми и безымянными. Поэтому в конце есть ещё и прогон по живой панели.
+
+Запуск: python tools/check_projection.py
+"""
+from __future__ import annotations
+
+import copy
+import json
+import sys
+from pathlib import Path
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except (AttributeError, ValueError):
+    pass
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "app"))
+import projection  # noqa: E402
+
+ok = fail = 0
+
+
+def check(name: str, cond: bool, detail: str = "") -> bool:
+    global ok, fail
+    if cond:
+        ok += 1
+        print(f"  ok   {name} {detail}")
+    else:
+        fail += 1
+        print(f"  ПРОВАЛ {name} {detail}")
+    return bool(cond)
+
+
+# Поля — те же, что отдаёт панель. Сверено с `/api/state` и `app/live.py`.
+STATE = {
+    "at": 1785940000.0,
+    "projects": [{
+        "path": r"C:\WORKS\razrab", "name": "razrab", "live": True,
+        "sessions_total": 110, "live_sessions": 1, "managed_sessions": 1,
+        "space": {"label": "CONTROL PLANE", "accent": "#ff3d7f", "shape": "hex"},
+        "tasks": [{"title": "движок политик", "status": "open", "weight": 3},
+                  {"title": "ConPTY", "status": "done", "weight": 3}],
+        "knowledge": [{"file": "01.md", "title": "Модель стоимости", "size": 79}],
+        "archive": {"count": 1, "size": 57600},
+        "sessions": [{
+            "sid": "a9d0a84b", "name": "мейн", "role": "мейн",
+            "engine": "claude", "kind": "interactive",
+            "status": "busy", "status_label": "работает",
+            "ctx_pct": 62.0, "ctx_size": 200000, "pid": 17880,
+            "started": 1785900000.0, "updated": 1785939990.0,
+            "stats": {"ctx_tokens": 120000, "cost": {"srv_total": 1525278}},
+            "subagents": [{"id": "a1", "file": "x.jsonl"}],
+        }],
+    }, {
+        # Второй офис нарочно без своего оттенка и с оболочкой, открытой
+        # **не в корне**: ровно на этом сочетании телефон терял сессию.
+        "path": r"F:\Работа 3\site", "name": "site", "live": True,
+        "sessions_total": 4, "live_sessions": 0, "space": {},
+        "grp": "ВАЖНЫЙ", "tasks": [], "sessions": [],
+    }],
+    # Управляемые сессии живут отдельным списком верхнего уровня, и ключ у них
+    # свой — по нему открывается терминал. Завершённых в настоящем снимке сотни.
+    "sessions": [
+        # `pid` супервизора и `pid` движка нарочно разные: у openclaude движок
+        # живёт не в том процессе, которым его завели, и сведение по одному
+        # числу теряло бы сессию. Связывает их дерево `pids`.
+        {"id": "14717bb2b4e5", "project": "razrab", "cwd": r"C:\WORKS\razrab",
+         "kind": "managed", "status": "running", "claude_sid": "e010c586",
+         "pid": 23720, "created_at": 1785942782.0, "engine": "claude",
+         "alive": True, "pids": [23720, 17880]},
+        {"id": "ab334714b6b5", "project": "remna", "cwd": r"C:\WORKS\remna",
+         "kind": "managed", "status": "exited", "claude_sid": "fe05857b",
+         "pid": 7700, "created_at": 1785940281.0, "engine": "claude",
+         "alive": False, "pids": []},
+        {"id": "374d5298b67e", "project": "site",
+         "cwd": r"F:\Работа 3\site\WORKER", "kind": "managed",
+         "status": "running", "claude_sid": None, "pid": 26544,
+         "created_at": 1785941000.0, "engine": "shell", "alive": True,
+         "pids": [26544, 30688]},
+    ],
+    "groups": [{"name": "ВАЖНЫЙ", "color": "#22c55e"}],
+    "launchers": {"claude": {"engine": "claude"}},
+}
+
+print("\n=== проекция ===")
+p = projection.project(STATE)
+check("метка времени на месте", p["at"] == 1785940000.0)
+check("проект попал", r"p:C:\WORKS\razrab" in p["ent"], str(list(p["ent"])[:3]))
+check("сессия попала", "s:a9d0a84b" in p["ent"])
+proj = p["ent"][r"p:C:\WORKS\razrab"]
+check("имя проекта есть", proj["name"] == "razrab")
+check("цвет для телефона есть", proj["accent"] == "#ff3d7f")
+check("открытых задач посчитано", proj["tasks_open"] == 1, str(proj.get("tasks_open")))
+check("знания в проекцию не попали", "knowledge" not in proj, str(list(proj)))
+check("архив в проекцию не попал", "archive" not in proj)
+
+sess = p["ent"]["s:a9d0a84b"]
+check("процент контекста есть", sess["ctx_pct"] == 62.0)
+check("состояние человекочитаемо", sess["label"] == "работает", repr(sess["label"]))
+check("состояние машиночитаемо", sess["status"] == "busy", repr(sess["status"]))
+check("движок есть", sess["engine"] == "claude", repr(sess["engine"]))
+check("субагенты посчитаны, а не перенесены", sess["subagents"] == 1,
+      repr(sess["subagents"]))
+check("цена разговора доехала", sess["cost"] == 1525278, repr(sess["cost"]))
+check("сырая статистика не попала", "stats" not in sess, str(list(sess)))
+check("выдуманных полей нет", not ({"live", "last", "model"} & set(sess)),
+      str(sorted(set(sess) & {"live", "last", "model"})))
+
+print("\n=== сессия знает свой терминал ===")
+# Без этого поля телефон показывал бы сессии одним списком, а терминалы другим,
+# и «что от чего» читалось бы только угадыванием. Сводить на телефоне нельзя:
+# для сведения нужно дерево процессов, а оно меняется на каждый запуск башни.
+check("сведение по дереву процессов, а не по одному pid",
+      sess["managed"] == "14717bb2b4e5", repr(sess["managed"]))
+check("дерево процессов на телефон не поехало",
+      "pids" not in sess and all("pids" not in v for v in p["ent"].values()))
+
+print("\n=== управляемые сессии: только живые и со своим ключом ===")
+check("живая управляемая попала", "m:14717bb2b4e5" in p["ent"], str(list(p["ent"])))
+check("завершённая не попала", "m:ab334714b6b5" not in p["ent"])
+term = p["ent"]["m:14717bb2b4e5"]
+check("вид отличается от транскриптной сессии", term["kind"] == "terminal",
+      term["kind"])
+check("связь с транскриптом сохранена", term["claude_sid"] == "e010c586",
+      term["claude_sid"])
+check("путь проекта тот же, что у ключа проекта", term["project"] == r"C:\WORKS\razrab",
+      term["project"])
+
+print("\n=== оболочка не в корне проекта всё равно принадлежит проекту ===")
+# Живой случай с этой машины: оболочка открыта в подкаталоге, и сверка `cwd` с
+# корнем строка в строку теряла её — в списке проекта сессии не было, хотя на
+# графе она была.
+shell = p["ent"]["m:374d5298b67e"]
+check("подкаталог отнесён к своему офису",
+      shell["project"] == r"F:\Работа 3\site", shell["project"])
+check("свой каталог при этом сохранён",
+      shell["cwd"] == r"F:\Работа 3\site\WORKER", shell["cwd"])
+
+print("\n=== цвет офиса совпадает с настольным ===")
+# Тот же порядок, что у `projColor` в index.html: группа, свой оттенок, хеш.
+check("цвет группы побеждает",
+      p["ent"][r"p:F:\Работа 3\site"]["color"] == "#22c55e",
+      p["ent"][r"p:F:\Работа 3\site"]["color"])
+check("свой оттенок берётся, когда группы нет",
+      proj["color"] == "#ff3d7f", proj["color"])
+check("без того и другого цвет выводится из пути",
+      projection.color_of({"path": r"C:\WORKS\gym"}, []).startswith("#"),
+      projection.color_of({"path": r"C:\WORKS\gym"}, []))
+# Хеш сверен с JS: `for (const ch of s) h = (h*31 + ch.charCodeAt(0)) | 0`.
+check("хеш пути тот же, что в браузере", projection._hash("abc") == 96354,
+      str(projection._hash("abc")))
+
+print("\n=== проекция заметно меньше снимка ===")
+big, small = len(json.dumps(STATE)), len(json.dumps(p))
+check("проекция меньше снимка", small < big, f"{small} против {big}")
+
+print("\n=== разница ===")
+s2 = copy.deepcopy(STATE)
+s2["at"] = 1785940002.0
+s2["projects"][0]["sessions"][0]["ctx_pct"] = 63.5
+p2 = projection.project(s2)
+d = projection.diff(p, p2)
+check("изменилась одна сущность", list(d["upd"]) == ["s:a9d0a84b"], str(list(d["upd"])))
+check("удалённых нет", d["del"] == [])
+
+print("\n=== разница восстанавливает снимок в точности ===")
+check("восстановлено верно", projection.apply(p, d) == p2)
+
+print("\n=== сессия закрылась ===")
+s3 = copy.deepcopy(s2)
+s3["projects"][0]["sessions"] = []
+p3 = projection.project(s3)
+d3 = projection.diff(p2, p3)
+check("сессия попала в удалённые", d3["del"] == ["s:a9d0a84b"], str(d3["del"]))
+check("восстановлено верно", projection.apply(p2, d3) == p3)
+
+print("\n=== ничего не менялось ===")
+d0 = projection.diff(p2, p2)
+check("пустая разница", not d0["upd"] and not d0["del"], str(d0))
+
+print("\n=== на живом состоянии панели ===")
+# Ради этого раздела всё и затевалось: образец врёт молча, панель — нет.
+try:
+    import urllib.request
+    token = (ROOT / ".token").read_text(encoding="utf-8").strip()
+    panel = (ROOT / ".endpoint").read_text(encoding="utf-8").strip()
+    live = json.loads(urllib.request.urlopen(
+        f"{panel}/api/state?token={token}", timeout=5).read())
+except Exception as exc:
+    print(f"     пропущено: панель не отвечает ({exc})")
+else:
+    lp = projection.project(live)
+    ent = lp["ent"]
+    сессии = [v for v in ent.values() if v["kind"] == "session"]
+    сырых = sum(len(x.get("sessions") or []) for x in live.get("projects") or [])
+    check("все сессии панели попали в проекцию", len(сессии) == сырых,
+          f"{len(сессии)} из {сырых}")
+    if сессии:
+        check("у каждой сессии есть человекочитаемое состояние",
+              all(s["label"] for s in сессии),
+              str([s["name"] for s in сессии if not s["label"]]))
+        check("у каждой сессии есть движок", all(s["engine"] for s in сессии),
+              str([s["name"] for s in сессии if not s["engine"]]))
+    живых = [s for s in (live.get("sessions") or []) if s.get("alive")]
+    терминалы = [v for v in ent.values() if v["kind"] == "terminal"]
+    check("живые управляемые сессии доехали все",
+          len(терминалы) == len(живых), f"{len(терминалы)} из {len(живых)}")
+    check("история запусков в кадр не попала",
+          len(терминалы) < len(live.get("sessions") or []),
+          f"в снимке {len(live.get('sessions') or [])} записей")
+    check("проекция влезает в кадр 64 КБ",
+          len(json.dumps(lp, ensure_ascii=False).encode()) < 65536,
+          f"{len(json.dumps(lp, ensure_ascii=False).encode())} байт")
+
+print(f"\n  {ok} прошло, {fail} провалено")
+sys.exit(1 if fail else 0)

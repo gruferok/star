@@ -1,0 +1,886 @@
+# -*- coding: utf-8 -*-
+"""
+Офисный MCP (mcp/office_mcp.py) подменой транспорта: в панель не уходит ничего.
+
+Снимок парка, ответы /api/self, /api/park и роутера выдуманы здесь же — по
+образцу снятых с живой панели 25.09 (поля те же), каталоги проектов — во
+временном каталоге. Каждая ручка проверяется с обеими панелями:
+
+* прежней (код до волны 2 аудита): новых маршрутов нет, 404 «Not Found» —
+  инструмент идёт прежним путём или честно говорит «после перезапуска»;
+* новой: /api/self, /api/park, DELETE /api/bus/{id}, /api/bus/{id}/forward,
+  будильники `файл`, `url`, `делегат`, поля очереди `истекает` и `сменена`.
+
+Под конец сервер поднимается в своём процессе по stdio: initialize →
+tools/list, схемы — валидатором (если есть jsonschema), имена полей латиницей.
+Этот процесс панели не зовёт: tools/call ему не шлётся.
+
+    C:\\ProgramData\\anaconda3\\python.exe tools/check_office_mcp.py
+
+Перенесено из scratchpad audit-office/test_office.py (69 проверок на снимке
+живой панели) и дополнено волной 2.
+"""
+from __future__ import annotations
+
+import atexit
+import copy
+import importlib.machinery
+import importlib.util
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.parse
+from pathlib import Path
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except (AttributeError, ValueError):
+    pass
+
+ROOT = Path(__file__).resolve().parent.parent
+MOD = ROOT / "mcp" / "office_mcp.py"
+
+ok = fail = 0
+
+
+def check(name: str, cond, detail="") -> None:
+    global ok, fail
+    if cond:
+        ok += 1
+        print(f"  ok   {name}")
+    else:
+        fail += 1
+        print(f"  ПРОВАЛ {name} {str(detail)[:600]}")
+
+
+def ошибка(fn, *a) -> str:
+    try:
+        fn(*a)
+    except Exception as exc:          # noqa: BLE001 — проверяем именно текст отказа
+        return str(exc)
+    return ""
+
+
+# ── выдуманный парк ────────────────────────────────────────────────────────
+
+TMP = Path(tempfile.mkdtemp(prefix="office-mcp-"))
+# Каталог убирается и тогда, когда проверка упала на полпути.
+atexit.register(shutil.rmtree, TMP, True)
+WORKS = TMP / "WORKS"
+RAZRAB = WORKS / "razrab"
+ORC = RAZRAB / "orchestrator"
+DOTCLAUDE = TMP / "Users" / ".claude"
+MOB1, MOB2 = TMP / "mob", WORKS / "mob"
+SITE = TMP / "F" / "Работа 3" / "site"
+KALI = WORKS / "kali"
+for d in (RAZRAB, ORC, DOTCLAUDE, MOB1, MOB2, SITE, KALI):
+    d.mkdir(parents=True, exist_ok=True)
+CONFIG = TMP / "config.json"
+CONFIG.write_text(json.dumps({"roots": [str(WORKS)]}), encoding="utf-8")
+
+СВОЯ = "2e26a920-1331-484b-bc61-513c281776d6"     # переписка «меня»
+МОЙ_АДРЕС = "6ce229b0198b"                           # короткий адрес «меня»
+ДРУГАЯ = "82924d46-8862-4f5b-b22d-d18df1576a46"
+ЕЁ_АДРЕС = "4447e3f326eb"
+ЗАКРЫТАЯ = "11111111-2222-3333-4444-555555555555"
+СЕЙЧАС = time.time()
+os.environ["RAZRAB_SESSION"] = МОЙ_АДРЕС
+os.environ["CLAUDE_PROJECT_DIR"] = str(RAZRAB)
+
+
+def _slug(путь) -> str:
+    return "".join(ch if ch.isascii() and ch.isalnum() else "-" for ch in str(путь))
+
+
+def сессия(sid, имя, cwd, **ещё) -> dict:
+    s = {"sid": sid, "name": имя, "cwd": str(cwd), "engine": "claude", "status": "idle",
+         "status_label": "ждёт", "role": "", "ctx_pct": 14.0,
+         "stats": {"ctx_tokens": 134885, "cache": {"at": СЕЙЧАС - 100, "ttl": 3600}},
+         "subagents": [], "started": СЕЙЧАС - 3600}
+    s.update(ещё)
+    return s
+
+
+def проект(путь, имя, **ещё) -> dict:
+    p = {"path": str(путь), "name": имя, "space": {}, "grp": "", "live": False,
+         "tasks": [], "memory": {}, "spend": {}, "sessions": [], "journal": []}
+    p.update(ещё)
+    return p
+
+
+СНИМОК = {
+    "projects": [
+        проект(RAZRAB, "razrab", live=True,
+               space={"label": "CONTROL PLANE", "group": "инфраструктура"},
+               tasks=[{"title": "долг", "status": "open"}],
+               memory={"count": 2, "bytes": 5000, "index_lines": 3, "files": [
+                   {"file": "cc-cost-model.md", "type": "project", "size": 2596,
+                    "at": СЕЙЧАС - 7200, "title": "\"Модель стоимости\"", "engine": "claude"},
+                   {"file": "no-thinking-cuts.md", "type": "feedback", "size": 900,
+                    "at": СЕЙЧАС - 3600, "title": "Не резать мышление", "engine": "claude"}]},
+               spend={"сутки": 380644355, "неделя": 1126178012, "доллары_сутки": 131.6,
+                      "доллары_неделя": 549.09, "попадание_кэша": 98.2},
+               sessions=[
+                   сессия(СВОЯ, "razrab-29", RAZRAB, status="busy", status_label="работает",
+                          subagents=[{"id": f"a{i}", "state": "idle", "task": "x"}
+                                     for i in range(5)]
+                          + [{"id": "a9", "state": "running", "task": "читает логи"}]),
+                   сессия(ДРУГАЯ, "razrab-30", RAZRAB)],
+               journal=[{"id": ДРУГАЯ[:8], "full_id": ДРУГАЯ, "engine": "claude", "live": True},
+                        {"id": ЗАКРЫТАЯ[:8], "full_id": ЗАКРЫТАЯ, "engine": "openclaude",
+                         "live": False}]),
+        проект(ORC, "orchestrator", space={"label": "ОРКЕСТРАТОР"}),
+        проект(DOTCLAUDE, ".claude"),
+        проект(MOB1, "mob"),
+        проект(MOB2, "mob"),
+        проект(SITE, "site"),
+        проект(KALI, "kali"),
+    ],
+    "sessions": [
+        {"id": МОЙ_АДРЕС, "claude_sid": СВОЯ, "engine": "claude", "alive": True, "cwd": str(RAZRAB)},
+        {"id": ЕЁ_АДРЕС, "claude_sid": ДРУГАЯ, "engine": "claude", "alive": True, "cwd": str(RAZRAB)},
+        {"id": "aaaaaaaaaaaa", "claude_sid": None, "engine": "claude", "alive": True, "cwd": str(KALI)},
+        {"id": "shell0000001", "claude_sid": None, "engine": "shell", "alive": True, "cwd": str(KALI)},
+    ],
+    "limits": {"свежесть": 1.3,
+               "5h": {"pct": 24.0, "reset": СЕЙЧАС + 15311, "left_sec": 15311},
+               "7d": {"pct": 4.0, "reset": СЕЙЧАС + 571511, "left_sec": 571511},
+               "fable": {"pct": 0.0, "reset": СЕЙЧАС + 571511, "left_sec": 571511}},
+    "bus": [{"from_addr": ЕЁ_АДРЕС, "to_addr": МОЙ_АДРЕС, "n": 2, "last": СЕЙЧАС - 100}],
+    # Очередь прежней панели — без `истекает` и `сменена`.
+    "bus_pending": [
+        {"id": 167, "from_addr": "оркестратор", "to_addr": "56456d2d-3b56-4779-ba21-5d2b0ac65a17",
+         "subject": "когда проснёшься: вопрос", "at": СЕЙЧАС - 1865300, "age": 1865300, "известен": True},
+        {"id": 500, "from_addr": СВОЯ, "to_addr": "нет-такого", "subject": "опечатка",
+         "at": СЕЙЧАС - 60, "age": 60, "известен": False}],
+    "delegated": [],
+}
+
+HEALTH = {
+    "ok": True, "url": "http://127.0.0.1:7005", "text": {"model": "gemini-3.1-flash-lite"},
+    "reset_in": 3600, "totals": {"rpd_left": 900, "rpd_limit": 1000, "keys_free": 3,
+                                 "keys_total": 4, "models_usable": 6, "models_enabled": 7},
+    "models": ([{"model": f"gemini-{i}", "kind": "текст", "priority": i, "rpd_left": 100,
+                 "rpd_limit": 200, "keys_free": 1, "keys_total": 2, "current": i == 1,
+                 "max_input": 1_000_000} for i in range(1, 6)]
+               + [{"model": "qwen", "kind": "локальные", "local": True, "max_input": 262144},
+                  {"model": "zerocool", "kind": "внешние", "remote": True, "server": "phantom",
+                   "max_input": 131072},
+                  {"model": "tts", "kind": "озвучка"}, {"model": "emb", "kind": "векторы"}]),
+    "ollama": {},
+}
+
+САМ = {  # ответ /api/self новой панели для «меня»
+    "я": {"адрес": МОЙ_АДРЕС, "переписка": СВОЯ, "имя": "razrab-29", "проект": "razrab",
+          "путь": str(RAZRAB), "движок": "claude", "состояние": "работает", "управляемая": True},
+    "контекст": {"токенов": 134885, "окно": 1000000, "доля окна %": 13.5},
+    "кэш": {"осталось": 3500, "остыл": False, "касание": СЕЙЧАС - 100, "истекает": СЕЙЧАС + 3500,
+            "в": "12:00:00", "ведро": "1 ч", "словами": "58 мин 20 с"},
+    "лимиты": {"5h": {"pct": 60.0, "reset": СЕЙЧАС + 7200, "left_sec": 7200, "скорость": 0.5,
+                      "прогноз": 120.0, "кончится": СЕЙЧАС + 4800},
+               "7d": {"pct": 4.0, "reset": СЕЙЧАС + 571511, "left_sec": 571511, "скорость": 0.0,
+                      "прогноз": 4.0},
+               "свежесть": 2.0},
+    "будильники": [{"id": 51, "вид": "файл", "срок": None, "записка": "собери отчёт",
+                    "поднять": True, "новая": ""}],
+    "правила": [{"id": 7, "вид": "прогноз-5ч"}],
+    "почта": {"ждут": 2, "старшее, с": 5400},
+    "делегаты": [{"id": "abc123", "status": "running", "elapsed": 190, "engine": "openclaude",
+                  "model": "gemini-3.1-flash-lite"}],
+    "хук": {"событие": "Notification", "at": СЕЙЧАС - 30, "пояснение": "ждёт разрешения"},
+    "at": СЕЙЧАС,
+}
+
+
+def парк_ответ(q: str = "", только_живые: bool = False) -> dict:
+    """То же, что `server._парк_коротко`, по выдуманному снимку."""
+    упр = {s["claude_sid"]: s for s in СНИМОК["sessions"] if s.get("claude_sid")}
+    проекты = []
+    for p in СНИМОК["projects"]:
+        сессии = [{"адрес": (упр.get(s["sid"]) or {}).get("id", ""), "переписка": s["sid"],
+                   "имя": s.get("name") or "", "движок": "claude", "состояние": s["status_label"]}
+                  for s in p["sessions"]]
+        for s in СНИМОК["sessions"]:
+            if not s.get("claude_sid") and s.get("cwd", "").lower() == p["path"].lower():
+                сессии.append({"адрес": s["id"], "переписка": "", "имя": "", "движок": s["engine"],
+                               "состояние": "оболочка" if s["engine"] == "shell" else "поднимается"})
+        проекты.append({"path": p["path"], "name": Path(p["path"]).name, "slug": _slug(p["path"]),
+                        "label": p["space"].get("label", ""), "group": p["space"].get("group", ""),
+                        "sessions": сессии})
+    if только_живые:
+        проекты = [p for p in проекты if p["sessions"]]
+    q = q.strip().lower()
+    if q:
+        поля = ("name", "label", "slug", "path")
+        точно = [p for p in проекты if any(str(p.get(k) or "").lower() == q for k in поля)]
+        проекты = точно or [p for p in проекты if any(q in str(p.get(k) or "").lower() for k in поля)]
+    return {"projects": проекты, "at": СЕЙЧАС}
+
+
+# ── модуль под проверкой и подмена транспорта ─────────────────────────────
+
+ЗАПРОСЫ: list[dict] = []
+
+
+def load(path: Path = MOD):
+    loader = importlib.machinery.SourceFileLoader("office_mcp_under_test", str(path))
+    spec = importlib.util.spec_from_file_location("office_mcp_under_test", str(path), loader=loader)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def новый(новая: bool = True, ответы: dict | None = None, снимок: dict | None = None):
+    """Свежий модуль (кэши пусты) и подмена транспорта: прежняя или новая панель."""
+    m = load()
+    m.CONFIG_FILE = CONFIG
+    ответы = ответы or {}
+    st = снимок if снимок is not None else СНИМОК
+
+    def нет(подробность: str = "Not Found", код: int = 404, тело: dict | None = None):
+        return m.ОтказПанели(код, подробность, json.dumps(тело or {"detail": подробность},
+                                                          ensure_ascii=False), тело)
+
+    def call_app(path, payload=None, method="GET"):
+        ЗАПРОСЫ.append({"path": path, "method": method, "payload": payload})
+        route, _, query = path.partition("?")
+        q = dict(urllib.parse.parse_qsl(query))
+        for ключ, ответ in ответы.items():
+            if route == ключ or path == ключ:
+                return ответ(path, payload, method, нет) if callable(ответ) else ответ
+        if route == "/api/state":
+            return copy.deepcopy(st)
+        if route == "/api/ultraapi/health":
+            return HEALTH
+        if route == "/api/rules" and method == "GET":
+            return {"правила": [], "виды": [], "будильники": []}
+        if route == "/api/delegate" and method == "GET":
+            return {"jobs": []}
+        if новая and route == "/api/park":
+            return парк_ответ(q.get("q", ""), q.get("live_only") == "1")
+        if новая and route == "/api/self":
+            if q.get("session") in (МОЙ_АДРЕС, СВОЯ, "razrab-29"):
+                return САМ
+            raise нет(f"сессия {q.get('session')} не найдена среди живых")
+        raise нет()             # маршрута нет: так отвечает FastAPI
+
+    m.call_app = call_app
+    ЗАПРОСЫ.clear()
+    return m
+
+
+def пути(метод: str | None = None) -> list[str]:
+    return [z["path"] for z in ЗАПРОСЫ if метод is None or z["method"] == метод]
+
+
+# ── 1. project по имени ────────────────────────────────────────────────────
+
+for новая in (False, True):
+    панель = "новая" if новая else "прежняя"
+    print(f"\n=== 1. project по имени — {панель} панель ===")
+    m = новый(новая)
+    for имя, ждём in [("razrab", RAZRAB), ("RAZRAB", RAZRAB), ("CONTROL PLANE", RAZRAB),
+                      (_slug(RAZRAB), RAZRAB), ("ОРКЕСТРАТОР", ORC), ("orchestrator", ORC),
+                      (".claude", DOTCLAUDE), ("site", SITE), (str(RAZRAB), RAZRAB)]:
+        try:
+            got = str(m.project_dir(имя))
+        except Exception as exc:          # noqa: BLE001
+            got = f"ошибка: {exc}"
+        check(f"«{имя[:30]}»", got.lower() == str(ждём).lower(), got)
+    e = ошибка(m.project_dir, "mob")
+    check("«mob» неоднозначно, со списком", "неоднозначно" in e and str(MOB1) in e
+          and str(MOB2) in e, e)
+    e = ошибка(m.project_dir, "razra")
+    check("несуществующее имя — с похожими", "нет проекта" in e and "razrab" in e, e)
+    e = ошибка(m.project_dir, str(TMP / "нет" / "такого"))
+    check("несуществующий путь — ошибка", "нет такого каталога" in e, e)
+    if новая:
+        m = новый(True)
+        m.project_dir("CONTROL PLANE")
+        check("сведение — лёгким /api/park с q, без снимка",
+              пути() == ["/api/park?q=CONTROL+PLANE"], пути())
+        m.project_dir("control plane")
+        check("кэш сведения: повтор тем же словом (регистр не важен) — без запроса",
+              len(пути()) == 1, пути())
+        m.project_dir("ОРКЕСТРАТОР")
+        check("другое слово — свой запрос", len(пути()) == 2, пути())
+    else:
+        check("прежняя панель: /api/park 404 → снимок",
+              пути()[:2] == ["/api/park?q=razrab", "/api/state"], пути()[:3])
+
+print("\n=== 1б. панель лежит — корни парка ===")
+m = новый()
+
+
+def лежит(*a, **k):
+    raise RuntimeError("control plane недоступен")
+
+
+m.call_app = лежит
+got = ошибка(m.project_dir, "kali") or str(m.project_dir("kali"))
+check("панель лежит — корни парка", got.lower() == str(KALI).lower(), got)
+e = ошибка(m.project_dir, "CONTROL PLANE")
+check("панель лежит — подпись не угадать, честная ошибка", "Панель недоступна" in e, e)
+
+# ── 2. office_send ─────────────────────────────────────────────────────────
+
+for новая in (False, True):
+    print(f"\n=== 2. office_send — {'новая' if новая else 'прежняя'} панель ===")
+    m = новый(новая, {"/api/bus/send": {"id": 901, "delivered": True}})
+    out = m.t_send({"to": "fast-63", "body": "привет"})
+    p = ЗАПРОСЫ[-1]["payload"]
+    check("подпись — своя переписка", p["from_addr"] == СВОЯ, p["from_addr"])
+    check("один адрес — строкой", p["to_addr"] == "fast-63" and p["queue_only"] is False, p)
+    check("итог словами", "доставлено сразу" in out, out)
+    check("адрес сведён " + ("по /api/park, без снимка" if новая else "по снимку"),
+          ("/api/state" not in пути()) if новая else ("/api/state" in пути()), пути())
+
+веер = {"веер": [{"id": 1, "delivered": True},
+                 {"id": None, "delivered": False, "queued": False, "известен": False},
+                 {"id": 3, "delivered": False, "queued": True}], "доставлено": 1, "в очереди": 2}
+m = новый(True, {"/api/bus/send": веер})
+out = m.t_send({"to": ["a", "нет-такого", "c"], "body": "x", "subject": "s"})
+p = ЗАПРОСЫ[-1]["payload"]
+check("список — одним вызовом", p["to_addr"] == ["a", "нет-такого", "c"]
+      and len(пути("POST")) == 1, p)
+check("по строке на адресата", out.count("\n") == 2 and "НЕ ОТПРАВЛЕНО" in out and "#3" in out, out)
+m = новый(True, {"/api/bus/send": {"id": 5, "delivered": False, "queued": True, "известен": False}})
+out = m.t_send({"to": '["x-не-существует"]', "body": "x", "queue_only": True, "from": "я"})
+p = ЗАПРОСЫ[-1]["payload"]
+check("список строкой JSON, queue_only, явный from", p["to_addr"] == "x-не-существует"
+      and p["queue_only"] is True and p["from_addr"] == "я", p)
+check("queue_only на неизвестный — предупреждение", "очередь #5" in out and "не видно" in out, out)
+check("без to и body — подсказка, а не падение", "Нужны to" in новый().t_send({}))
+os.environ.pop("RAZRAB_SESSION")
+m = новый(True, {"/api/bus/send": {"id": 9, "delivered": True}})
+m.t_send({"to": "a", "body": "b"})
+check("мимо панели — подпись именем папки", ЗАПРОСЫ[-1]["payload"]["from_addr"] == RAZRAB.name,
+      ЗАПРОСЫ[-1]["payload"]["from_addr"])
+os.environ["RAZRAB_SESSION"] = МОЙ_АДРЕС
+
+print("\n=== 2б. office_send action=снять ===")
+m = новый(True, {"/api/bus/167": {"ok": True, "id": 167, "письмо": {
+    "from_addr": "оркестратор", "to_addr": "56456d2d", "subject": "вопрос", "at": 1}}})
+out = m.t_send({"action": "снять", "id": "#167"})
+z = [x for x in ЗАПРОСЫ if x["method"] == "DELETE"]
+check("DELETE /api/bus/167 с by=своя переписка", len(z) == 1
+      and z[0]["path"] == "/api/bus/167?by=" + СВОЯ, [x["path"] for x in z])
+check("снято — словами, с журналом", "Снято письмо #167" in out and "журнале" in out, out)
+
+
+def отказ(код, подробность, тело=None):
+    def ответ(path, payload, method, нет):
+        raise нет(подробность, код, тело)
+    return ответ
+
+
+m = новый(True, {"/api/bus/168": отказ(409, "письмо уже доставлено — история не снимается")})
+check("409 — доставленное не снимается", "уже доставлено" in m.t_send({"action": "снять", "id": 168}))
+# Ревью 25.09: письмо «в пути» (набрано, ждёт подтверждения enter) — тоже 409.
+m = новый(True, {"/api/bus/169": отказ(409, "письмо в пути: набрано в сессию и ждёт "
+                                           "подтверждения — повтори через минуту-другую")})
+out = m.t_send({"action": "снять", "id": 169})
+check("409 «в пути» — не «доставлено», а «подаётся, повтори»",
+      "подаётся" in out and "уже доставлено" not in out, out)
+m = новый(True, {"/api/bus/169": отказ(404, "нет такого письма")})
+check("404 письма — «нет»", "Письма #169 нет" in m.t_send({"action": "снять", "id": 169}))
+m = новый(False)
+out = m.t_send({"action": "снять", "id": 167})
+check("прежняя панель: 404 Not Found → «после перезапуска»", "после её перезапуска" in out, out)
+check("без id — подсказка", "Нужен id" in новый().t_send({"action": "снять"}))
+
+print("\n=== 2в. office_send action=переслать ===")
+m = новый(True, {"/api/bus/167/forward": {"id": 902, "delivered": False, "queued": True,
+                                          "to": ДРУГАЯ, "переслано": True, "id_было": 167}})
+out = m.t_send({"action": "переслать", "id": 167, "to": "razrab-30"})
+p = [x for x in ЗАПРОСЫ if x["method"] == "POST"][-1]
+check("POST /api/bus/167/forward {to_addr, by, queue_only}", p["path"] == "/api/bus/167/forward"
+      and p["payload"] == {"to_addr": "razrab-30", "by": СВОЯ, "queue_only": False}, p)
+check("итог: новое положено, прежнее снято", "#902" in out and "Прежнее #167 снято" in out, out)
+m = новый(True, {"/api/bus/167/forward": {"id": 903, "delivered": True, "to": ДРУГАЯ,
+                                          "переслано": True, "id_было": 167}})
+check("доставлено сразу", "доставлено сразу" in m.t_send({"action": "переслать", "id": 167,
+                                                          "to": ДРУГАЯ}))
+m = новый(True, {"/api/bus/167/forward": отказ(404, "", {
+    "id": None, "delivered": False, "queued": False, "известен": False, "переслано": False,
+    "id_было": 167})})
+out = m.t_send({"action": "переслать", "id": 167, "to": "опечатка"})
+check("адресат не найден — прежнее осталось", "нет ни среди живых" in out
+      and "Прежнее осталось" in out, out)
+m = новый(True, {"/api/bus/167/forward": отказ(409, "письмо уже доставлено")})
+check("409 — уже доставлено", "уже доставлено" in m.t_send({"action": "переслать", "id": 167,
+                                                           "to": "x"}))
+m = новый(True, {"/api/bus/167/forward": отказ(409, "письмо в пути: набрано в сессию")})
+out = m.t_send({"action": "переслать", "id": 167, "to": "x"})
+check("409 «в пути» при пересылке — «получат оба», не «доставлено»",
+      "получат оба" in out and "уже доставлено" not in out, out)
+m = новый(False)
+out = m.t_send({"action": "переслать", "id": 167, "to": "x"})
+check("прежняя панель — «после перезапуска», совет написать заново",
+      "после её перезапуска" in out and "office_send to=" in out, out)
+check("переслать без to — подсказка", "Нужны id" in новый().t_send({"action": "переслать",
+                                                                   "id": 1}))
+check("два адреса — нельзя", "один адрес" in новый().t_send({"action": "переслать", "id": 1,
+                                                             "to": ["a", "b"]}))
+check("неизвестное действие — список действий",
+      "снять (id)" in новый().t_send({"action": "сжечь"}))
+
+# ── 3. office_rule ─────────────────────────────────────────────────────────
+
+правила_ответ = {"правила": [
+    {"id": 8, "кому": СВОЯ, "вид": "до-сброса-5ч", "включено": 0, "сработало": СЕЙЧАС - 60,
+     "не_чаще": 0.0, "подавлено": 0, "настройки": {"за_минут": 0.0, "поднять": True,
+                                                  "текст": "Сброс окна.", "сброс": СЕЙЧАС + 1,
+                                                  "срок": СЕЙЧАС + 1, "заведён": СЕЙЧАС - 999}},
+    {"id": 7, "кому": СВОЯ, "вид": "окно-сессии", "включено": 1, "сработало": None,
+     "не_чаще": 1800.0, "подавлено": 2, "настройки": {"порог": 80, "группы": ["инфраструктура"]}}],
+    "виды": [], "будильники": []}
+
+
+def правила_ручка(path, payload, method, нет):
+    if method == "GET":
+        return правила_ответ
+    return {"ok": True, "id": 50, "кому": payload["кому"], "срок": СЕЙЧАС + 300, "настройки": {}}
+
+
+for новая in (False, True):
+    print(f"\n=== 3. office_rule — {'новая' if новая else 'прежняя'} панель ===")
+    m = новый(новая, {"/api/rules": правила_ручка})
+    out = m.t_rule({})
+    п = [x for x in пути() if x.startswith("/api/rules")]
+    check("список по умолчанию — свои, по обоим адресам", len(п) == 2
+          and any(МОЙ_АДРЕС in x for x in п) and any(СВОЯ in x for x in п), п)
+    check("время словами, без эпохи", str(int(СЕЙЧАС))[:4] not in out and "срок=" in out
+          and "не чаще раза в 30 мин" in out, out)
+    m.t_rule({"action": "завести", "kind": "время", "params": {"через_мин": 5}})
+    p = [z for z in ЗАПРОСЫ if z["method"] == "POST"][-1]["payload"]
+    check("завести — адресат переводится в переписку", p["кому"] == СВОЯ, p["кому"])
+    m.t_rule({"action": "завести", "kind": "прогноз-5ч", "to": ЕЁ_АДРЕС, "params": {"порог": 100}})
+    p = [z for z in ЗАПРОСЫ if z["method"] == "POST"][-1]["payload"]
+    check("чужой короткий адрес — тоже в переписку", p["кому"] == ДРУГАЯ, p["кому"])
+    e = ошибка(m.t_rule, {"action": "завести", "kind": "время", "to": "aaaaaaaaaaaa",
+                          "params": {"через_мин": 1}})
+    check("сессия без переписки — отказ, как у сервера", "ещё не назвала" in e, e)
+    m.t_rule({"action": "завести", "kind": "время", "to": "shell0000001",
+              "params": {"через_мин": 1}})
+    p = [z for z in ЗАПРОСЫ if z["method"] == "POST"][-1]["payload"]
+    check("оболочка — на свой короткий адрес (переписки у неё не будет)",
+          p["кому"] == "shell0000001", p["кому"])
+m = новый(True, {"/api/rules": правила_ответ})
+out = m.t_rule({"action": "все"})
+check("action=все — с адресатами", "→ " + СВОЯ in out, out.splitlines()[0])
+
+print("\n=== 3б. будильники волны 2: файл, url, делегат ===")
+
+
+def новые_виды(path, payload, method, нет):
+    if method == "GET":
+        return {"правила": []}
+    н = dict(payload["настройки"])
+    if payload["вид"] == "url":
+        н.update(коды=["2xx"], таймаут_сек=5.0, каждые_сек=15.0)
+    н["заведён"] = СЕЙЧАС
+    return {"ok": True, "id": 60, "кому": payload["кому"], "срок": None, "настройки": н}
+
+
+m = новый(True, {"/api/rules": новые_виды})
+out = m.t_rule({"action": "завести", "kind": "url",
+                "params": {"адрес": "http://127.0.0.1:7016/health", "текст": "стенд встал"}})
+check("url — заведён, условие как понял сервер", "#60 url" in out and "каждые_сек=15" in out
+      and "коды=" in out and "заведён=" not in out and "письмо придёт само" in out, out)
+out = m.t_rule({"action": "завести", "kind": "файл",
+                "params": {"путь": str(TMP / "out.json"), "стабилен_сек": 3, "свежий": True}})
+check("файл — заведён", "#60 файл" in out and "свежий=да" in out, out)
+
+
+def прежняя_правила(path, payload, method, нет):
+    if method == "GET":
+        return {"правила": []}
+    raise нет(f"неизвестный вид правила: {payload['вид']}", 400)
+
+
+m = новый(False, {"/api/rules": прежняя_правила})
+out = m.t_rule({"action": "завести", "kind": "делегат", "params": {"задача": "abc"}})
+check("прежняя панель: новый вид — «после перезапуска», чем ждать пока",
+      "после её перезапуска" in out and "процесс {pid}" in out, out)
+out = m.t_rule({"action": "завести", "kind": "будильник-мечты", "params": {}})
+check("чужая опечатка вида — отказ сервера как есть",
+      out.startswith("Не заведено: неизвестный вид"), out)
+
+
+def плохой_путь(path, payload, method, нет):
+    raise нет("путь нужен полный, а не относительный: out.json", 400)
+
+
+m = новый(True, {"/api/rules": плохой_путь})
+out = m.t_rule({"action": "завести", "kind": "файл", "params": {"путь": "out.json"}})
+check("400 новой панели — словами сервера", "полный, а не относительный" in out, out)
+
+# ── 4. office_state ────────────────────────────────────────────────────────
+
+print("\n=== 4. office_state — компактный снимок и роутер ===")
+m = новый(False)
+данные = json.loads(m.t_state({}))
+текст = json.dumps(данные, ensure_ascii=False)
+check("простаивающие — числом, работающие — строкой", "субагентов простаивает" in текст
+      and "читает логи" in текст, текст[:300])
+check("лимиты словами", "сброс через" in данные["лимиты"]["5ч"], данные["лимиты"])
+check("расход проекта", any("расход" in r for r in данные["проекты"]))
+check("без отступов", "\n" not in m.t_state({}))
+st = copy.deepcopy(СНИМОК)
+st["delegated"] = [{"id": "abc123def456", "status": "running", "engine": "openclaude",
+                    "model": "gemini-3.1-flash-lite", "elapsed": 190, "timeout": 1200,
+                    "task": "переписать", "parent": СВОЯ, "code": None},
+                   {"id": "old", "status": "done", "engine": "openclaude", "elapsed": 5,
+                    "timeout": 10, "task": "x"}]
+m = новый(False, снимок=st)
+данные = json.loads(m.t_state({}))
+check("текущие делегированные, законченные — нет", len(данные.get("делегировано") or []) == 1
+      and "abc123def456 · running" in данные["делегировано"][0], данные.get("делегировано"))
+данные = json.loads(m.t_state({"project": "CONTROL PLANE"}))
+check("фильтр по подписи офиса", [r["проект"] for r in данные["проекты"]] == ["razrab"],
+      [r["проект"] for r in данные["проекты"]])
+m = новый()
+r = json.loads(m.t_state({"router": True}))
+check("router=true — таблица текстовых моделей", len(r.get("текст") or []) == 5
+      and "СЕЙЧАС" in " ".join(r["текст"]) and "прочие виды" in r, r)
+check("router=true — только health", пути() == ["/api/ultraapi/health"], пути())
+m = новый(True, {"/api/ultraapi/health": {"ok": False, "error": "роутер не отвечает: refused"}})
+check("роутер лежит — словами", "не отвечает" in m.t_state({"router": "true"}))
+
+print("\n=== 4б. очередь: прежняя и новая панель ===")
+m = новый(False)
+данные = json.loads(m.t_state({}))
+check("прежняя: без адресата — отдельно", any("#500" in x for x in данные.get("БЕЗ АДРЕСАТА") or []),
+      данные.get("БЕЗ АДРЕСАТА"))
+check("прежняя: снять — «после перезапуска», а не action=снять",
+      "после перезапуска" in данные.get("что с ними делать", "")
+      and "action=снять" not in данные.get("что с ними делать", ""), данные.get("что с ними делать"))
+st = copy.deepcopy(СНИМОК)
+# Срок — от «сейчас» этого вызова, с запасом в полминуты: под нагрузкой
+# (run_checks гонит восемь разом) от начала проверки проходят секунды, и
+# «2 ч» от её начала становилось «1 ч 59 мин».
+st["bus_pending"][0].update(истекает=time.time() + 7230,
+                            сменена={"переписка": ДРУГАЯ, "имя": "razrab-30"})
+st["bus_pending"][1].update(истекает=СЕЙЧАС + 86400 * 7 - 60, сменена=None)
+m = новый(True, снимок=st)
+данные = json.loads(m.t_state({}))
+строки = данные.get("в очереди") or []
+check("новая: «снимется через» по сроку", "снимется через 2 ч" in строки[0], строки)
+check("новая: «адресата сменила» с именем и началом переписки",
+      "адресата сменила razrab-30 (82924d46)" in строки[0], строки)
+check("новая: совет с action=переслать и action=снять",
+      "action=переслать" in данные.get("что с ними делать", "")
+      and "action=снять" in данные["что с ними делать"]
+      and "сменённой переписке" in данные["что с ними делать"], данные.get("что с ними делать"))
+st = copy.deepcopy(СНИМОК)
+st["bus_pending"] = [dict(st["bus_pending"][0], истекает=None, сменена=None)]
+m = новый(True, снимок=st)
+данные = json.loads(m.t_state({}))
+check("новая, ничего особого — короткий совет «снять письмо»",
+      данные.get("снять письмо") == "office_send action=снять id=…"
+      and "что с ними делать" not in данные, данные)
+st["bus_pending"] = []
+check("пустая очередь — ни строки о ней", "очеред" not in новый(True, снимок=st).t_state({}))
+
+print("\n=== 5. office_state session / memory ===")
+транскрипт = {"id": ДРУГАЯ, "engine": "claude", "size": 10, "at": 0, "shown": 3, "total": 300,
+              "partial": True, "rows": [
+                  {"role": "user", "kind": "text", "text": "сделай\nэто", "at": "2026-09-24T23:10:00.000Z"},
+                  {"role": "assistant", "kind": "tool", "text": "Bash: ls", "at": "2026-09-24T23:10:05Z"},
+                  {"role": "assistant", "kind": "text", "text": "x" * 2000, "at": "2026-09-24T23:11:00Z"}]}
+m = новый(True, {"/api/office/transcript": транскрипт})
+out = m.t_state({"session": "razrab-30", "tail": 3})
+q = ЗАПРОСЫ[-1]["path"]
+check("хвост по имени сессии — верные path/id/engine/limit", f"id={ДРУГАЯ}" in q
+      and "limit=3" in q and "engine=claude" in q
+      and "path=" + urllib.parse.quote_plus(str(RAZRAB)) in q, q)
+check("реплики строками, длинное обрезано", len(out.splitlines()) == 4
+      and len(out.splitlines()[3]) < 760 and "польз: сделай это" in out, out[:300])
+m.t_state({"session": ЕЁ_АДРЕС})
+check("короткий адрес панели → переписка", f"id={ДРУГАЯ}" in ЗАПРОСЫ[-1]["path"], ЗАПРОСЫ[-1]["path"])
+m.t_state({"session": ДРУГАЯ[:8]})
+check("начало id", f"id={ДРУГАЯ}" in ЗАПРОСЫ[-1]["path"])
+e = ошибка(m.t_state, {"session": "нет-такой-сессии"})
+check("неизвестная сессия — ошибка", "нет ни среди живых" in e, e)
+m.t_state({"session": ЗАКРЫТАЯ})
+check("архивная сессия, её движок", f"id={ЗАКРЫТАЯ}" in ЗАПРОСЫ[-1]["path"]
+      and "engine=openclaude" in ЗАПРОСЫ[-1]["path"], ЗАПРОСЫ[-1]["path"])
+память = {"file": "x.md", "engine": "claude", "size": 10, "at": СЕЙЧАС, "text": "ТЕКСТ",
+          "truncated": False}
+m = новый(True, {"/api/office/memory": память})
+out = m.t_state({"project": "razrab", "memory": "список"})
+check("оглавление памяти", out.startswith("Память проекта razrab: 2 записей"), out.splitlines()[0])
+out = m.t_state({"project": "razrab", "memory": "cc-cost-model.md"})
+q = ЗАПРОСЫ[-1]["path"]
+check("запись памяти через /api/office/memory", q.startswith("/api/office/memory?")
+      and "ТЕКСТ" in out, q)
+
+print("\n=== 6. office_delegate ===")
+jobs = {"jobs": [{"id": "abc123def456", "status": "running", "engine": "openclaude", "model": "m",
+                  "elapsed": 60, "timeout": 1200, "task": "t", "parent": "", "code": None, "log": "L"},
+                 {"id": "fff000", "status": "queued", "engine": "openclaude", "model": "m",
+                  "elapsed": 1, "timeout": 1200, "task": "t2", "parent": "", "code": None,
+                  "log": "L2"}]}
+
+
+def делегат_ручка(path, payload, method, нет):
+    if method == "GET":
+        return jobs
+    return {"id": "new1", "engine": payload["launcher"], "model": payload["model"],
+            "timeout": 1200, "log": "log", "status": "running"}
+
+
+m = новый(True, {"/api/delegate": делегат_ручка})
+out = m.t_delegate({"action": "статус"})
+check("статус — строкой на задачу", out.count("\n") == 1 and "abc123def456 · running" in out, out)
+m = новый(True, {"/api/delegate": jobs,
+                 "/api/delegate/abc123def456/log": {**jobs["jobs"][0], "text": "ХВОСТ"}})
+out = m.t_delegate({"action": "лог", "id": "abc1", "tail": 500})
+check("лог по началу id", ЗАПРОСЫ[-1]["path"] == "/api/delegate/abc123def456/log?limit=500"
+      and "ХВОСТ" in out, out)
+m = новый(True, {"/api/delegate": jobs, "/api/delegate/fff000": {"ok": False}})
+out = m.t_delegate({"action": "снять", "id": "fff000"})
+check("снять ждущую — честно", ЗАПРОСЫ[-1]["method"] == "DELETE" and "в очереди" in out, out)
+m = новый(True, {"/api/delegate": делегат_ручка})
+m.t_delegate({"task": "шаги", "model": "gemini-3.1-flash-lite", "project": "razrab",
+              "allow_web": True})
+p = ЗАПРОСЫ[-1]["payload"]
+check("allow_web уходит, reply_to по умолчанию — своя переписка", p["allow_web"] is True
+      and p["parent"] == СВОЯ and p["cwd"].lower() == str(RAZRAB).lower(), p)
+m.t_delegate({"task": "шаги", "reply_to": ""})
+p = ЗАПРОСЫ[-1]["payload"]
+check("allow_web по умолчанию запрещён, reply_to='' — без ответа", p["allow_web"] is False
+      and p["parent"] == "", p)
+
+print("\n=== 7. office_spawn prompt ===")
+m = новый(True, {"/api/sessions": {"id": "s1s1s1s1s1s1", "cwd": str(KALI), "engine": "claude",
+                                   "model": ""},
+                 "/api/bus/send": {"id": 77, "delivered": False, "queued": True}})
+out = m.t_spawn({"project": "kali", "prompt": "начни с HANDOFF.md"})
+post = [(z["path"], z["method"]) for z in ЗАПРОСЫ if z["method"] == "POST"]
+p = ЗАПРОСЫ[-1]["payload"]
+check("сначала сессия, потом письмо в очередь",
+      post == [("/api/sessions", "POST"), ("/api/bus/send", "POST")], post)
+check("письмо queue_only на короткий адрес новой", p["queue_only"] is True
+      and p["to_addr"] == "s1s1s1s1s1s1" and p["from_addr"] == СВОЯ, p)
+check("итог называет письмо", "#77" in out, out)
+
+print("\n=== 8. office_describe ===")
+m = новый()
+toc = m.t_describe({})
+check("без аргумента — оглавление", toc.startswith("Справочник офиса") and "Будильники" in toc,
+      toc.splitlines()[0])
+out = m.t_describe({"section": "будильники"})
+check("section=будильники — справочник видов, с файл/url/делегат",
+      all(f"`{в}`" in out for в in ("до-остывания", "сессия-свободна", "файл", "url", "делегат"))
+      and len(out) < 8000, f"{len(out)} симв.")
+out = m.t_describe({"section": "делегирование"})
+check("section=делегирование — советы по моделям", "allow_web" in out and "gemini" in out)
+out = m.t_describe({"section": "модель"})
+check("слово из подзаголовка ###", out.startswith("### Модель"), out[:60])
+check("section=всё — целиком", m.t_describe({"section": "всё"}) == m.DOCS.read_text(encoding="utf-8"))
+check("номер раздела", m.t_describe({"section": "0"}).startswith("# Как обустроить"))
+check("нет раздела — оглавление с пометкой", m.t_describe({"section": "ъъъ"}).startswith("Раздела «ъъъ» нет"))
+
+print("\n=== 9. office_task ===")
+офис = TMP / "задачи" / ".claude" / "office"
+офис.mkdir(parents=True)
+(офис / "tasks.json").write_text(json.dumps([
+    {"title": "Подключить хуки и statusline к коллектору", "status": "open", "weight": 3},
+    {"title": "Подключить хуки к openclaude", "status": "done", "weight": 1},
+    {"title": "Движок политик в сухом прогоне", "status": "open", "weight": 3}],
+    ensure_ascii=False), encoding="utf-8")
+m = новый()
+П = str(TMP / "задачи")
+out = m.t_task({"project": П})
+check("без аргументов — список", "открыто 2, закрыто 1" in out and "№1 [ ]" in out
+      and "№2 [x]" in out, out)
+out = m.t_task({"project": П, "action": "закрыть", "title": "хуки"})
+check("часть заголовка: из двух — та, которой закрытие что-то меняет", "коллектору → done" in out, out)
+out = m.t_task({"project": П, "action": "открыть", "title": "хуки"})
+check("неоднозначно — список кандидатов", "подходит к нескольким" in out and "№1" in out
+      and "№2" in out, out)
+out = m.t_task({"project": П, "title": "политик", "done": True})
+check("прежний вызов done=true — по части", "сухом прогоне → done" in out, out)
+out = m.t_task({"project": П, "title": "политик"})
+check("добавить — только точное совпадение", "добавлена" in out, out)
+out = m.t_task({"project": П, "action": "удалить", "n": 4})
+check("удалить по номеру", "удалена: политик" in out, out)
+out = m.t_task({"project": П, "action": "удалить", "title": "нет такой"})
+check("удалить несуществующую — ошибка", "Нет задачи" in out, out)
+задачи = json.loads((офис / "tasks.json").read_text(encoding="utf-8"))
+check("файл цел", len(задачи) == 3 and задачи[0]["status"] == "done", задачи)
+
+print("\n=== 10. адрес панели и разбор отказа ===")
+m = load()
+ep = TMP / ".endpoint"
+tok = TMP / ".token"
+tok.write_text("t0k", encoding="utf-8")
+m.ENDPOINT_FILE, m.TOKEN_FILE = ep, tok
+видели: list[str] = []
+
+
+class Ответ:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def read(self):
+        return b'{"ok": true}'
+
+
+def urlopen(req, timeout=0):
+    видели.append(req.full_url.split("?")[0])
+    return Ответ()
+
+
+настоящий = m.urllib.request.urlopen
+m.urllib.request.urlopen = urlopen
+ep.write_text("http://127.0.0.1:1111", encoding="utf-8")
+m.call_app("/api/x")
+ep.write_text("http://127.0.0.1:2222", encoding="utf-8")
+m.call_app("/api/x")
+check("адрес панели перечитан между вызовами",
+      видели == ["http://127.0.0.1:1111/api/x", "http://127.0.0.1:2222/api/x"], видели)
+
+
+def отказ_http(код, тело: bytes):
+    import io
+    import urllib.error
+
+    def urlopen_(req, timeout=0):
+        raise urllib.error.HTTPError(req.full_url, код, "x", {}, io.BytesIO(тело))
+    return urlopen_
+
+
+m.urllib.request.urlopen = отказ_http(404, b'{"detail":"Not Found"}')
+try:
+    m.call_app("/api/self?session=x")
+    exc = None
+except Exception as e:                # noqa: BLE001
+    exc = e
+check("404 без маршрута — ОтказПанели, «нет маршрута», текст прежний",
+      isinstance(exc, m.ОтказПанели) and m._нет_маршрута(exc)
+      and str(exc).startswith("приложение ответило 404"), repr(exc))
+m.urllib.request.urlopen = отказ_http(404, '{"detail":"нет такого письма"}'.encode())
+try:
+    m.call_app("/api/bus/1", None, "DELETE")
+except Exception as e:                # noqa: BLE001
+    exc = e
+check("404 нового маршрута — не «нет маршрута»", isinstance(exc, m.ОтказПанели)
+      and not m._нет_маршрута(exc) and exc.подробность == "нет такого письма", repr(exc))
+m.urllib.request.urlopen = отказ_http(500, b"Internal Server Error")
+try:
+    m.call_app("/api/x")
+except Exception as e:                # noqa: BLE001
+    exc = e
+check("не JSON в ответе — отказ без подробности, но с текстом",
+      isinstance(exc, m.ОтказПанели) and exc.подробность == "" and "500" in str(exc), repr(exc))
+m.urllib.request.urlopen = настоящий
+
+print("\n=== 11. office_self ===")
+m = новый(True)
+out = m.t_self({})
+check("новая: /api/self по RAZRAB_SESSION, без снимка",
+      пути() == ["/api/self?session=" + МОЙ_АДРЕС], пути())
+я = json.loads(out)
+check("скорость и прогноз", "расход 0.5 п.п./мин" in я["лимиты"]["5ч"]
+      and "к сбросу будет 120 %" in я["лимиты"]["5ч"], я["лимиты"])
+check("«кончится» раньше сброса", "КОНЧИТСЯ" in я["лимиты"]["5ч"]
+      and "раньше сброса" in я["лимиты"]["5ч"], я["лимиты"]["5ч"])
+check("нулевая скорость — без прогноза", "расход" not in я["лимиты"]["7д"], я["лимиты"]["7д"])
+check("почта и хук словами", "ждут 2" in я.get("почта", "") and я.get("хук", "").startswith(
+    "Notification в") and "ждёт разрешения" in я["хук"], (я.get("почта"), я.get("хук")))
+check("кэш, будильники, правила, делегаты", я["кэш"]["остынет через"] == "58 мин 20 с"
+      and я["будильники"][0]["вид"] == "файл" and я["будильники"][0].get("поднять") is True
+      and я["правила"] == ["#7 прогноз-5ч"] and "abc123 running" in я["делегаты"][0], я)
+out = m.t_self({"session": "razrab-29"})
+check("по имени", пути()[-1] == "/api/self?session=razrab-29" and "razrab-29" in out, пути())
+оболочка = {"я": {"адрес": "shell0000001", "движок": "shell", "управляемая": True, "имя": ""},
+            "контекст": {"токенов": None, "окно": 1000000, "доля окна %": None}, "кэш": None,
+            "лимиты": {"5h": {"pct": 41.0, "reset": СЕЙЧАС + 3600, "left_sec": 3600,
+                              "скорость": 1.78443, "прогноз": 147.8}},
+            "будильники": [], "правила": [], "почта": {"ждут": 0, "старшее, с": None},
+            "делегаты": [], "хук": None, "at": СЕЙЧАС}
+я = json.loads(новый(True, {"/api/self": оболочка}).t_self({}))
+check("оболочка: без пустого контекста, почты и хука; скорость до сотых",
+      "контекст" not in я and "почта" not in я and "хук" not in я and "имя" not in я["я"]
+      and я["кэш"] == "кэш ещё не создавался" and "расход 1.78 п.п./мин" in я["лимиты"]["5ч"], я)
+out = m.t_self({"session": "чужая"})
+check("новая: 404 сессии — «не найдена», без прежнего пути",
+      out == "Сессия чужая не найдена среди живых." and "/api/state" not in пути(), out)
+m = новый(False, {"/api/rules": правила_ответ})
+out = m.t_self({})
+check("прежняя: 404 Not Found → снимок", пути()[:2] == ["/api/self?session=" + МОЙ_АДРЕС,
+                                                         "/api/state"], пути())
+я = json.loads(out)
+check("прежняя: я, кэш, лимиты, будильники", я["я"]["переписка"] == СВОЯ
+      and "остынет через" in я["кэш"] and "сброс через" in я["лимиты"]["5ч"]
+      and [б["id"] for б in я["будильники"]] == [7], я)
+os.environ.pop("RAZRAB_SESSION")
+check("мимо панели — честно", "Не знаю, кто я" in новый(True).t_self({}))
+os.environ["RAZRAB_SESSION"] = МОЙ_АДРЕС
+
+# ── 12. по stdio: tools/list ───────────────────────────────────────────────
+
+print("\n=== 12. сервер по stdio: initialize → tools/list ===")
+proc = subprocess.Popen([sys.executable, str(MOD)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                        stderr=subprocess.PIPE, encoding="utf-8", cwd=str(TMP))
+try:
+    def rpc(n, method, params=None):
+        proc.stdin.write(json.dumps({"jsonrpc": "2.0", "id": n, "method": method,
+                                     "params": params or {}}, ensure_ascii=False) + "\n")
+        proc.stdin.flush()
+        return json.loads(proc.stdout.readline())
+
+    init = rpc(1, "initialize", {"protocolVersion": "2024-11-05", "capabilities": {},
+                                 "clientInfo": {"name": "check", "version": "0"}})
+    check("initialize", init["result"]["serverInfo"]["name"] == "office", init)
+    tools = rpc(2, "tools/list")["result"]["tools"]
+    check("десять инструментов", len(tools) == 10, [t["name"] for t in tools])
+    плохие = []
+    try:
+        from jsonschema import Draft7Validator
+    except ImportError:
+        Draft7Validator = None
+        print("     jsonschema нет — схемы без валидатора")
+    for t in tools:
+        схема = t["inputSchema"]
+        try:
+            if Draft7Validator is not None:
+                Draft7Validator.check_schema(схема)
+            assert схема.get("type") == "object"
+            for имя in схема.get("properties") or {}:
+                assert имя.isascii(), f"поле {имя} не латиницей"
+        except Exception as exc:          # noqa: BLE001
+            плохие.append(f"{t['name']}: {exc}")
+    check("схемы валидны, имена полей латиницей", not плохие, плохие)
+    send = next(t for t in tools if t["name"] == "office_send")
+    check("office_send: action и id в схеме, required снят (снять — без to/body)",
+          {"action", "id"} <= set(send["inputSchema"]["properties"])
+          and "required" not in send["inputSchema"], send["inputSchema"])
+    rule = next(t for t in tools if t["name"] == "office_rule")
+    check("office_rule: «Ждать вместо sleep» и новые виды в описании",
+          rule["description"].startswith("Ждать вместо sleep")
+          and all(в in rule["description"] for в in ("файл {путь", "url {адрес", "делегат {задача")),
+          rule["description"])
+    объём = len(json.dumps(tools, ensure_ascii=False))
+    print(f"     tools/list: {объём} симв.")
+    check("tools/list не распух (< 7500 симв.)", объём < 7500, объём)
+finally:
+    proc.stdin.close()
+    try:
+        proc.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+
+shutil.rmtree(TMP, ignore_errors=True)
+print(f"\n  {ok} прошло, {fail} провалено")
+sys.exit(1 if fail else 0)

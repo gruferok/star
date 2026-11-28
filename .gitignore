@@ -1,49 +1,11 @@
-# Локальный git вместо .bak-копий (аудит 2026-09-25, п. 22). Внешнего репозитория
-# нет и не будет: git здесь отвечает на «какой код крутит панель» и «что поменяла
-# волна». Поэтому в нём только код, документы и конфигурация — без секретов,
-# состояния и сборок.
-
-# Секреты. Ключи uplink в config.json вырезает фильтр redact (.gitattributes).
-.token
-.relay.pem
-*.pem
-.endpoint
-ext/*/token.*
-
-# Состояние панели и журналы — живые, меняются каждую минуту.
-state.db*
-*.db
-*.db-wal
-*.db-shm
-*.log
-shells.json
-.cache/
-.playwright-mcp/
-.claude/scheduled_tasks.lock
-# Брошенное человеком в офис (скриншоты, файлы) — данные, не код.
-**/.claude/office/dropped/
-
-# Копии .bak — то, что git и заменяет. Старые остаются на диске как были.
-*.bak
-*.bak-*
-
-# Python.
-__pycache__/
-*.pyc
-.pytest_cache/
-
-# Узлы: задачи, пакеты и скачанные колёса — рабочие данные. Замер эталона — код.
-nodes/*
-!nodes/.gitkeep
-!nodes/reference.json
-uzel/dist/
-
-# Телефон: сборка Gradle и машинный путь к SDK.
-phone/build/
-phone/app/build/
-phone/.gradle/
-phone/.kotlin/
-phone/local.properties
-llama_cuda/
-nodes/bundles/
-nodes/
+# Ignore large game files > 100MB
+/data/*.pak
+/win64/*.pak
+/llama_cuda/
+/nodes/bundles/
+*.zip
+*.7z
+*.rar
+*.cache/
+.DS_Store
+Thumbs.db

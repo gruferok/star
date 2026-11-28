@@ -1,0 +1,541 @@
+#!/usr/bin/env python3
+"""
+MCP-сервер офиса: модель обустраивает своё пространство и работает с парком.
+
+Зачем сервер, а не просто файлы. Файлы модель и так может писать, но она не
+знает ни схемы, ни того, что происходит в парке прямо сейчас, ни как достучаться
+до соседней сессии. Здесь всё это собрано и, главное, ничего из этого не висит
+в контексте: описание достаётся вызовом, а не занимает место постоянно.
+
+Инструменты умышленно немногочисленны и крупны. Каждый лишний — это строка в
+списке, которую читает каждая сессия.
+
+Оркестратору доступны те же инструменты, но с указанием чужого проекта: он
+ведёт свой офис и распоряжается остальными.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent          # C:\WORKS\razrab
+DOCS = ROOT / "docs" / "office-schema.md"
+TOKEN_FILE = ROOT / ".token"
+ENDPOINT_FILE = ROOT / ".endpoint"
+
+
+def base_url() -> str:
+    """Адрес приложения читается с диска: порт задаётся при запуске."""
+    try:
+        return ENDPOINT_FILE.read_text(encoding="utf-8").strip()
+    except OSError:
+        return os.environ.get("CONTROL_PLANE_URL", "http://127.0.0.1:8931")
+
+
+BASE = base_url()
+
+OFFICE = ".claude/office"
+
+
+def project_dir(explicit: str | None = None) -> Path:
+    """
+    Каталог проекта, чей офис правим.
+
+    Без указания — тот, в котором работает сессия. Claude Code запускает
+    MCP-серверы в каталоге проекта, но переменная надёжнее текущего каталога:
+    его мог сменить пользователь.
+    """
+    if explicit:
+        p = Path(explicit).expanduser()
+        if not p.is_dir():
+            raise ValueError(f"нет такого каталога: {p}")
+        return p.resolve()
+    env = os.environ.get("CLAUDE_PROJECT_DIR")
+    return Path(env).resolve() if env else Path.cwd().resolve()
+
+
+def call_app(path: str, payload: dict | None = None, method: str = "GET"):
+    """
+    Спросить у приложения то, чего нет в файлах: кто сейчас работает, какие
+    лимиты, что на шине. Если приложение не запущено, честно об этом говорим —
+    молча возвращать пустоту хуже, чем сказать «не знаю».
+    """
+    try:
+        token = TOKEN_FILE.read_text(encoding="utf-8").strip()
+    except OSError as exc:
+        raise RuntimeError("control plane не запущен: нет файла токена") from exc
+    sep = "&" if "?" in path else "?"
+    url = f"{BASE}{path}{sep}token={urllib.parse.quote(token)}"
+    data = json.dumps(payload).encode("utf-8") if payload is not None else None
+    req = urllib.request.Request(url, data=data, method=method,
+                                 headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError(f"приложение ответило {exc.code}: "
+                           f"{exc.read().decode('utf-8', 'replace')[:200]}") from exc
+    except OSError as exc:
+        raise RuntimeError(f"control plane недоступен по {BASE}: {exc}") from exc
+
+
+def read_json(p: Path, default):
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return default
+
+
+def write_json(p: Path, data) -> None:
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_suffix(p.suffix + ".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(p)
+
+
+# --- инструменты ---------------------------------------------------------
+
+def t_describe(_: dict) -> str:
+    """Правила обустройства офиса. Читается по требованию, в контексте не висит."""
+    try:
+        return DOCS.read_text(encoding="utf-8")
+    except OSError:
+        return "Описание схемы не найдено: " + str(DOCS)
+
+
+def t_state(args: dict) -> str:
+    st = call_app("/api/state")
+    want = (args.get("project") or "").lower()
+    всего = len(st.get("projects") or [])
+    out = {
+        "лимиты": st.get("limits"),
+        "офисов": всего,
+        # Сколько из них показано и почему: без этой строки читатель видит
+        # девять офисов там, где их шестьдесят восемь, и не знает, потерялось
+        # ли что-то. Показываются работающие и должники.
+        "показаны": "работающие и с открытыми задачами" if not want else f"по слову «{want}»",
+        "в работе": [p["name"] for p in st.get("projects") or [] if p.get("live")],
+        "шина": st.get("bus"),
+    }
+    rows = []
+    for p in st.get("projects") or []:
+        if want and want not in p["path"].lower() and want != p["name"].lower():
+            continue
+        # Без имени показываем работающие И те, у кого есть незакрытые задачи.
+        # Долги лежат как раз у спящих: проект, который сейчас никто не ведёт,
+        # своих задач не потерял, а увидеть их было нельзя, не назвав его по
+        # имени. Пустые спящие по-прежнему не показываются — их сорок пять, и
+        # это чистый шум, за который читатель платит контекстом.
+        долги = [t for t in (p.get("tasks") or []) if t.get("status") != "done"]
+        if not want and not p.get("live") and not долги:
+            continue
+        rows.append({
+            "проект": p["name"], "путь": p["path"],
+            "группа": p.get("grp") or (p.get("space") or {}).get("group") or "",
+            "задач открыто": len([t for t in p.get("tasks") or []
+                                  if t.get("status") != "done"]),
+            "память": (p.get("memory") or {}).get("count"),
+            "сессии": [{
+                "id": s["sid"], "имя": s["name"], "роль": s.get("role") or "",
+                "состояние": s["status_label"],
+                "контекст": s["stats"]["ctx_tokens"],
+                "доля окна %": s.get("ctx_pct"),
+                "субагенты": [{"id": a["id"], "состояние": a["state"],
+                               "задача": a["task"][:120]} for a in s["subagents"]],
+            } for s in p.get("sessions") or []],
+        })
+    out["проекты"] = rows
+    return json.dumps(out, ensure_ascii=False, indent=1)
+
+
+def t_set(args: dict) -> str:
+    """
+    Записать оформление офиса. Пишутся только переданные части: вызов, где
+    указано одно поле, не должен стирать всё остальное.
+    """
+    base = project_dir(args.get("project")) / OFFICE
+    changed = []
+
+    if "space" in args and isinstance(args["space"], dict):
+        cur = read_json(base / "space.json", {})
+        cur.update(args["space"])
+        write_json(base / "space.json", cur)
+        changed.append("space.json")
+    if "cells" in args and isinstance(args["cells"], list):
+        cur = read_json(base / "space.json", {})
+        cur["cells"] = args["cells"]
+        write_json(base / "space.json", cur)
+        changed.append("space.json:cells")
+    if "staff" in args and isinstance(args["staff"], list):
+        write_json(base / "staff.json", args["staff"])
+        changed.append("staff.json")
+    if "tasks" in args and isinstance(args["tasks"], list):
+        write_json(base / "tasks.json", args["tasks"])
+        changed.append("tasks.json")
+    if "roles" in args and isinstance(args["roles"], dict):
+        cur = read_json(base / "roles.json", {})
+        cur.update(args["roles"])
+        write_json(base / "roles.json", cur)
+        changed.append("roles.json")
+
+    if not changed:
+        return ("Ничего не записано: передай space, cells, staff, tasks или roles. "
+                "Схема — в office_describe.")
+    return "Записано: " + ", ".join(changed) + f"\nКаталог: {base}"
+
+
+def t_task(args: dict) -> str:
+    """Добавить или закрыть глобальную задачу проекта — в том числе чужого."""
+    base = project_dir(args.get("project")) / OFFICE
+    tasks = read_json(base / "tasks.json", [])
+    if not isinstance(tasks, list):
+        tasks = []
+    title = str(args.get("title") or "").strip()
+    if not title:
+        return "Нужен title."
+    done = bool(args.get("done"))
+    for t in tasks:
+        if isinstance(t, dict) and t.get("title") == title:
+            t["status"] = "done" if done else "open"
+            write_json(base / "tasks.json", tasks)
+            return f"Задача обновлена: {title} → {t['status']}"
+    tasks.append({"title": title, "status": "done" if done else "open",
+                  "weight": int(args.get("weight") or 1)})
+    write_json(base / "tasks.json", tasks)
+    return f"Задача добавлена в {base / 'tasks.json'}: {title}"
+
+
+def t_spawn(args: dict) -> str:
+    """
+    Поднять сессию под супервизором: с нуля, продолжением или из архива.
+
+    Такая сессия управляема — у неё есть терминал и адрес на шине, в отличие
+    от запущенной руками мимо приложения.
+    """
+    path = str(project_dir(args.get("project")))
+    extra = []
+    if args.get("resume"):
+        extra = ["--resume", str(args["resume"])]
+    elif args.get("continue_last"):
+        extra = ["--continue"]
+    body = {"project": Path(path).name, "cwd": path,
+            "launcher": str(args.get("engine") or "claude"),
+            # Добавка к ключам набора запуска, а не замена: свои ключи у набора
+            # тоже есть, и терять их из-за --resume не за что.
+            "extra": extra,
+            "model": str(args.get("model") or "")}
+    res = call_app("/api/sessions", body, "POST")
+    return (f"Сессия поднята: {res['id']} в {res['cwd']} · {res.get('engine', '')}"
+            + (f" · модель {res['model']}" if res.get("model") else ""))
+
+
+def t_send(args: dict) -> str:
+    """Написать конкретной сессии. Широковещания нет: эфир стоит контекста."""
+    to = str(args.get("to") or "").strip()
+    body = str(args.get("body") or "").strip()
+    if not to or not body:
+        return "Нужны to (идентификатор сессии) и body."
+    res = call_app("/api/bus/send", {
+        "from_addr": str(args.get("from") or "оркестратор"),
+        "to_addr": to, "subject": str(args.get("subject") or ""), "body": body,
+    }, "POST")
+    return ("Доставлено сразу в сессию." if res.get("delivered")
+            else "Поставлено в очередь: адресат не управляем, прочитает при подключении.")
+
+
+def t_command(args: dict) -> str:
+    """
+    Ввод в живую сессию, а не сообщение ей.
+
+    Разница не косметическая. `office_send` кладёт ПИСЬМО: у него есть
+    отправитель, и адресат видит «[шина от оркестратора]: …». Слэш-команда в
+    таком виде не выполняется — она приезжает текстом. `office_command` подаёт
+    ровно то, что набрали бы руками, поэтому им и только им делается `/compact`,
+    `/clear` и прочее, что понимает сам движок.
+
+    Отсюда же осторожность: это чужая клавиатура. Для разговора есть
+    `office_send`, и он должен оставаться первым выбором.
+    """
+    кому = str(args.get("session") or args.get("to") or "").strip()
+    текст = str(args.get("text") or "").strip()
+    if not кому or not текст:
+        return "Нужны session (идентификатор сессии) и text (что подать)."
+    res = call_app(f"/api/sessions/{кому}/command", {"text": текст}, "POST")
+    if res.get("ok"):
+        return f"Подано в сессию {res.get('sid', кому)}: {текст[:80]}"
+    return f"Не вышло: {res.get('detail') or res.get('error') or res}"
+
+
+def t_rule(args: dict) -> str:
+    """
+    Правила собственного пробуждения.
+
+    Условие проверяет панель, а не ты: «взглянуть» тебе стоит целого хода, а
+    ей — ничего, пока условие ложно. Письмо приходит обычным письмом на шину и
+    несёт числа НА МОМЕНТ ЗАМЕРА, чтобы ты не принял минутной давности картину
+    за свежую.
+    """
+    что = str(args.get("действие") or args.get("action") or "список").lower()
+    if что in ("список", "list"):
+        res = call_app("/api/rules")
+        return json.dumps(res, ensure_ascii=False, indent=1)
+    if что in ("убрать", "delete", "remove"):
+        id_ = args.get("id")
+        if id_ is None:
+            return "Нужен id правила (посмотри списком)."
+        res = call_app(f"/api/rules/{int(id_)}", None, "DELETE")
+        return "Убрано." if res.get("ok") else f"Не вышло: {res}"
+    if что in ("завести", "add", "create"):
+        тело = {"кому": str(args.get("кому") or ""), "вид": str(args.get("вид") or ""),
+                "настройки": args.get("настройки") or {},
+                "не_чаще": float(args.get("не_чаще") or 1800)}
+        res = call_app("/api/rules", тело, "POST")
+        return (f"Заведено правило {res.get('id')}." if res.get("ok")
+                else f"Не вышло: {res.get('detail') or res}")
+    return "действие: список | завести | убрать"
+
+
+def t_delegate(args: dict) -> str:
+    """
+    Отдать муторную задачу отдельному процессу движка.
+
+    Смысл в цене: работа вроде «переписать полсотни файлов по образцу» не
+    требует дорогой модели, но требует много ходов. В отдельном процессе она
+    не занимает ни контекста этой сессии, ни её лимита — а с закреплённой
+    моделью уходит в чужую квоту через балансировщик.
+
+    Возврат — сразу, задача идёт в фоне. Итог приедет по шине на адрес,
+    указанный в reply_to, либо его можно спросить через office_state.
+    """
+    task = str(args.get("task") or "").strip()
+    if not task:
+        return "Нужна задача: что именно делать, пошагово и с проверкой результата."
+    path = str(project_dir(args.get("project")))
+    body = {
+        "project": Path(path).name,
+        "cwd": path,
+        "launcher": str(args.get("engine") or "openclaude"),
+        "task": task,
+        "model": str(args.get("model") or ""),
+        "parent": str(args.get("reply_to") or ""),
+    }
+    if args.get("timeout"):
+        body["timeout"] = float(args["timeout"])
+    res = call_app("/api/delegate", body, "POST")
+    return (f"Задача делегирована: {res['id']} · {res['engine']}"
+            + (f" · модель {res['model']}" if res.get("model") else "")
+            + f" · таймаут {int(res['timeout'])} с\nЛог: {res['log']}\n"
+            + ("Итог приедет по шине." if body["parent"]
+               else "Адресат ответа не указан — итог смотри в логе."))
+
+
+TOOLS = [
+    {
+        "name": "office_describe",
+        "description": ("Правила обустройства офиса на карте control plane: какие "
+                        "ячейки бывают, какие файлы за что отвечают, какие блоки "
+                        "можно объявить. Читай перед первой настройкой."),
+        "inputSchema": {"type": "object", "properties": {}},
+        "fn": t_describe,
+    },
+    {
+        "name": "office_state",
+        "description": ("Что происходит в парке прямо сейчас: живые сессии с их "
+                        "ролями, состоянием и контекстом, субагенты, лимиты "
+                        "аккаунта, трафик шины. Без аргумента — только работающие."),
+        "inputSchema": {"type": "object", "properties": {
+            "project": {"type": "string",
+                        "description": "имя или путь проекта; пусто — весь парк"}}},
+        "fn": t_state,
+    },
+    {
+        "name": "office_set",
+        "description": ("Записать оформление офиса: space (имя, цвет, форма, "
+                        "группа), cells (свои ячейки), staff (штат), tasks "
+                        "(глобальные задачи), roles (роли сессий). Пишутся только "
+                        "переданные части. Схема — в office_describe."),
+        "inputSchema": {"type": "object", "properties": {
+            "project": {"type": "string"},
+            "space": {"type": "object"},
+            "cells": {"type": "array"},
+            "staff": {"type": "array"},
+            "tasks": {"type": "array"},
+            "roles": {"type": "object"},
+        }},
+        "fn": t_set,
+    },
+    {
+        "name": "office_task",
+        "description": ("Добавить или закрыть глобальную задачу проекта. Можно "
+                        "ставить задачи чужому офису — этим пользуется оркестратор."),
+        "inputSchema": {"type": "object", "properties": {
+            "project": {"type": "string"},
+            "title": {"type": "string"},
+            "done": {"type": "boolean"},
+            "weight": {"type": "integer"},
+        }, "required": ["title"]},
+        "fn": t_task,
+    },
+    {
+        "name": "office_spawn",
+        "description": ("Поднять сессию под супервизором в проекте: новую, "
+                        "продолжением последней (continue_last) или из архива "
+                        "(resume — идентификатор сессии). Для openclaude можно "
+                        "закрепить модель на всю сессию: иначе роутер меняет её "
+                        "на ходу по остатку квоты, а это рвёт историю."),
+        "inputSchema": {"type": "object", "properties": {
+            "project": {"type": "string"},
+            "resume": {"type": "string"},
+            "continue_last": {"type": "boolean"},
+            "engine": {"type": "string",
+                       "description": "claude (по умолчанию) или openclaude"},
+            "model": {"type": "string",
+                      "description": "закрепить модель; только для openclaude"},
+        }},
+        "fn": t_spawn,
+    },
+    {
+        "name": "office_send",
+        "description": ("Отправить сообщение конкретной сессии по адресной шине. "
+                        "Адресат — идентификатор сессии из office_state."),
+        "inputSchema": {"type": "object", "properties": {
+            "to": {"type": "string"}, "body": {"type": "string"},
+            "subject": {"type": "string"}, "from": {"type": "string"},
+        }, "required": ["to", "body"]},
+        "fn": t_send,
+    },
+    {
+        "name": "office_rule",
+        "description": (
+            "Правила собственного пробуждения: условие проверяет панель, письмо "
+            "приходит на шину. Виды: прогноз-5ч и прогноз-7д (окно кончится "
+            "раньше, чем сбросится: процент + скорость × минуты_до_сброса > "
+            "порог), окно-сессии (ctx_pct за порогом, можно сузить группами), "
+            "остаток-пропадает (до сброса меньше N минут, а расход ниже M). "
+            "Действия: список, завести (кому, вид, настройки, не_чаще), убрать "
+            "(id). Письмо несёт числа на момент замера, имена тех, у кого шире "
+            "всех окно, и счётчик подавленных повторов."),
+        "inputSchema": {"type": "object", "properties": {
+            "действие": {"type": "string"}, "кому": {"type": "string"},
+            "вид": {"type": "string"}, "настройки": {"type": "object"},
+            "не_чаще": {"type": "number"}, "id": {"type": "number"},
+        }, "required": []},
+        "fn": t_rule,
+    },
+    {
+        "name": "office_command",
+        "description": (
+            "Подать в живую сессию СЫРОЙ ввод — то, что набрали бы руками. "
+            "Этим и только этим делаются слэш-команды движка: /compact, /clear "
+            "и прочее. Через office_send они не работают: письмо приходит с "
+            "подписью отправителя, и команда приезжает текстом. Адрес — любой "
+            "из двух: короткий из office_state или идентификатор переписки. "
+            "Для разговора пользуйся office_send: это чужая клавиатура."),
+        "inputSchema": {"type": "object", "properties": {
+            "session": {"type": "string"}, "text": {"type": "string"},
+        }, "required": ["session", "text"]},
+        "fn": t_command,
+    },
+    {
+        "name": "office_delegate",
+        "description": (
+            "Отдать муторную, но не требующую ума задачу отдельному процессу "
+            "движка: массовые однотипные правки, разбор выгрузки, генерация по "
+            "образцу. Не занимает ни контекста этой сессии, ни её лимита. "
+            "ВАЖНО: model закрепляй всегда — у моделей за балансировщиком "
+            "разный формат ответа, подмена посреди разговора рвёт историю, а "
+            "без закрепления она случится сама: умная модель выест свои 20 "
+            "запросов в сутки за минуты. Выбирай по суточному запасу, но "
+            "только среди тех, кто берёт запрос сессии целиком (~22К токенов): "
+            "у gemma запас втрое больше всех, а минутный предел 16К — она "
+            "откажет на первом же запросе. Рабочая лошадь — "
+            "gemini-3.1-flash-lite. Остатки и пригодность покажет office_state. "
+            "Пиши задачу пошагово и с "
+            "самопроверкой: модель слабее, сырому выводу доверять нельзя. Идёт "
+            "в фоне, итог приедет по шине на reply_to."),
+        "inputSchema": {"type": "object", "properties": {
+            "task": {"type": "string",
+                     "description": "что сделать: шаги, ограничения, как проверить"},
+            "engine": {"type": "string",
+                       "description": "openclaude (по умолчанию) или claude"},
+            "model": {"type": "string",
+                      "description": "имя модели; закрепляй всегда, "
+                                     "по запасу среди берущих запрос целиком"},
+            "reply_to": {"type": "string",
+                         "description": "адрес сессии для итога, обычно своя"},
+            "project": {"type": "string"},
+            "timeout": {"type": "number", "description": "секунд, по умолчанию 1200"},
+        }, "required": ["task"]},
+        "fn": t_delegate,
+    },
+]
+
+BY_NAME = {t["name"]: t for t in TOOLS}
+
+
+# --- протокол ------------------------------------------------------------
+
+def reply(req_id, result=None, error=None) -> None:
+    msg = {"jsonrpc": "2.0", "id": req_id}
+    if error is not None:
+        msg["error"] = error
+    else:
+        msg["result"] = result
+    sys.stdout.write(json.dumps(msg, ensure_ascii=False) + "\n")
+    sys.stdout.flush()
+
+
+def main() -> None:
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", newline="")
+        sys.stdin.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            req = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        method, rid = req.get("method"), req.get("id")
+
+        if method == "initialize":
+            reply(rid, {
+                "protocolVersion": "2024-11-05",
+                "capabilities": {"tools": {}},
+                "serverInfo": {"name": "office", "version": "1.0.0"},
+            })
+        elif method == "tools/list":
+            reply(rid, {"tools": [{k: t[k] for k in
+                                   ("name", "description", "inputSchema")}
+                                  for t in TOOLS]})
+        elif method == "tools/call":
+            params = req.get("params") or {}
+            tool = BY_NAME.get(params.get("name"))
+            if tool is None:
+                reply(rid, error={"code": -32602, "message": "нет такого инструмента"})
+                continue
+            try:
+                text = tool["fn"](params.get("arguments") or {})
+                reply(rid, {"content": [{"type": "text", "text": text}]})
+            except Exception as exc:
+                # Ошибку возвращаем текстом, а не падением: модель должна
+                # прочитать причину и решить, что делать, а не остаться без ответа.
+                reply(rid, {"content": [{"type": "text",
+                                         "text": f"Не вышло: {exc}"}],
+                            "isError": True})
+        elif rid is not None:
+            reply(rid, {})
+        # уведомления без id ответа не требуют
+
+
+if __name__ == "__main__":
+    main()

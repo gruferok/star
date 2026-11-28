@@ -1,0 +1,235 @@
+// Канал к панели: WebSocket, кадры трубы, переподключение. Узел всегда
+// стучится сам — у него нет входящего адреса ни дома, ни снаружи.
+package channel
+
+import (
+	"context"
+	"crypto/sha256"
+	"crypto/tls"
+	"crypto/x509"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+
+	"github.com/coder/websocket"
+
+	"razrab/uzel/internal/config"
+	"razrab/uzel/internal/frame"
+)
+
+const chunkSize = 64 * 1024
+
+type Handler interface {
+	OnMessage(t string, body []byte)
+	OnConnected()
+	OnDisconnected(err error)
+}
+
+// ErrForgotten — панель ответила ERR «forgotten»: узел удалён из парка.
+// Стучаться дальше бессмысленно, Run возвращает эту ошибку насовсем.
+var ErrForgotten = errors.New("панель забыла узел")
+
+type Client struct {
+	id   config.Identity
+	h    Handler
+	log  func(string)
+	mu   sync.Mutex
+	wmu  sync.Mutex // seq + шифрование + запись одним куском, см. write
+	conn *websocket.Conn
+	seq  atomic.Uint32
+	up   atomic.Bool
+	last uint32 // последний принятый seq
+	// Адреса, на которые уже пожаловались: панель поднимается позже задачи
+	// при входе, и без этого каждый неудачный набор писал бы строку в
+	// неротируемый uzel.log — по четыре в минуту, пока панель не ответит.
+	complained map[string]bool
+}
+
+func New(id config.Identity, h Handler, log func(string)) *Client {
+	return &Client{id: id, h: h, log: log, complained: map[string]bool{}}
+}
+
+func (c *Client) Connected() bool { return c.up.Load() }
+
+// Run возвращает nil по отмене ctx и ErrForgotten, когда панель удалила узел.
+func (c *Client) Run(ctx context.Context) error {
+	pause := time.Second
+	for ctx.Err() == nil {
+		for _, u := range c.id.URLs {
+			if ctx.Err() != nil {
+				return nil
+			}
+			err := c.session(ctx, u)
+			if c.up.Load() {
+				// Был живой сеанс: паузы заново, обрыв стоит строки — это
+				// событие, а не фон.
+				pause = time.Second
+				if err != nil && ctx.Err() == nil {
+					c.log(fmt.Sprintf("канал %s: сеанс оборван: %v", u, err))
+				}
+			} else if err != nil && ctx.Err() == nil && !c.complained[u] {
+				c.log(fmt.Sprintf("канал %s: %v (дальше молчу до успеха)", u, err))
+				c.complained[u] = true
+			}
+			c.up.Store(false)
+			if errors.Is(err, ErrForgotten) {
+				return err
+			}
+		}
+		select {
+		case <-ctx.Done():
+			return nil
+		case <-time.After(pause):
+		}
+		pause = min(pause*2, 30*time.Second)
+	}
+	return nil
+}
+
+// Отпечаток сертификата реле сверяется руками: доверия к центрам нет
+// намеренно, как у трубы (app/uplink.py «доверие»).
+func (c *Client) httpClient(u string) *http.Client {
+	if !strings.HasPrefix(u, "wss://") || c.id.Relay.FP == "" {
+		return http.DefaultClient
+	}
+	want := strings.ToLower(strings.ReplaceAll(c.id.Relay.FP, ":", ""))
+	return &http.Client{Transport: &http.Transport{TLSClientConfig: &tls.Config{
+		InsecureSkipVerify: true,
+		VerifyPeerCertificate: func(raw [][]byte, _ [][]*x509.Certificate) error {
+			if len(raw) == 0 {
+				return errors.New("реле не прислало сертификат")
+			}
+			sum := sha256.Sum256(raw[0])
+			if hex.EncodeToString(sum[:]) != want {
+				return errors.New("отпечаток реле не совпал")
+			}
+			return nil
+		},
+	}}}
+}
+
+func (c *Client) session(ctx context.Context, u string) error {
+	dctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	conn, _, err := websocket.Dial(dctx, u+"?id="+c.id.ID, &websocket.DialOptions{HTTPClient: c.httpClient(u)})
+	cancel()
+	if err != nil {
+		return err
+	}
+	conn.SetReadLimit(8 << 20)
+	c.mu.Lock()
+	c.conn = conn
+	c.last = 0
+	c.mu.Unlock()
+	defer func() {
+		conn.Close(websocket.StatusNormalClosure, "")
+		c.mu.Lock()
+		c.conn = nil
+		c.mu.Unlock()
+	}()
+	if err := c.write(frame.Hello, 0, []byte(`{"t":"hello.link","id":"`+c.id.ID+`"}`)); err != nil {
+		return err
+	}
+	c.up.Store(true)
+	if c.complained[u] {
+		// Жаловались на этот адрес — скажем, что он ожил, и жалобы снова
+		// в силе на следующий отказ.
+		c.log(fmt.Sprintf("канал %s: связь восстановлена", u))
+		c.complained[u] = false
+	}
+	c.h.OnConnected()
+	for {
+		_, raw, err := conn.Read(ctx)
+		if err != nil {
+			c.h.OnDisconnected(err)
+			return err
+		}
+		fr, err := frame.Unpack(c.id.Key, raw)
+		if err != nil {
+			c.log("чужой кадр отброшен: " + err.Error())
+			continue
+		}
+		c.mu.Lock()
+		dup := fr.Seq <= c.last
+		if !dup {
+			c.last = fr.Seq
+		}
+		c.mu.Unlock()
+		if dup {
+			c.log(fmt.Sprintf("повтор кадра seq=%d отброшен", fr.Seq))
+			continue
+		}
+		switch fr.Kind {
+		case frame.Ping:
+			c.write(frame.Ping, 0, nil)
+		case frame.Msg:
+			var env struct {
+				T string `json:"t"`
+			}
+			if json.Unmarshal(fr.Payload, &env) == nil && env.T != "" {
+				c.h.OnMessage(env.T, fr.Payload)
+			}
+		case frame.Err:
+			if string(fr.Payload) == "forgotten" {
+				return ErrForgotten
+			}
+			return errors.New("панель отказала: " + string(fr.Payload))
+		}
+	}
+}
+
+// Номер, шифрование и запись — под одним замком: отправители работают из
+// разных горутин (сердцебиение, hello, ответ на PING, бенчмарк), и без замка
+// кадр с меньшим seq мог бы уйти в провод после большего — панель отбросила
+// бы его как повтор. Таймаут записи внутри замка: зависший сокет держит
+// очередь не дольше 15 с, потом сеанс рвётся и всё переподключается.
+func (c *Client) write(kind byte, ch uint32, body []byte) error {
+	c.wmu.Lock()
+	defer c.wmu.Unlock()
+	c.mu.Lock()
+	conn := c.conn
+	c.mu.Unlock()
+	if conn == nil {
+		return errors.New("канал не подключён")
+	}
+	raw, err := frame.Pack(c.id.Key, kind, ch, c.seq.Add(1), body, false)
+	if err != nil {
+		return err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	return conn.Write(ctx, websocket.MessageBinary, raw)
+}
+
+func (c *Client) Send(v any) error {
+	body, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	return c.write(frame.Msg, 0, body)
+}
+
+func (c *Client) SendChunks(ch uint32, r io.Reader) error {
+	buf := make([]byte, chunkSize)
+	for {
+		n, err := io.ReadFull(r, buf)
+		if n > 0 {
+			if werr := c.write(frame.Chunk, ch, buf[:n]); werr != nil {
+				return werr
+			}
+		}
+		if err == io.EOF || err == io.ErrUnexpectedEOF {
+			break
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return c.write(frame.End, ch, nil)
+}

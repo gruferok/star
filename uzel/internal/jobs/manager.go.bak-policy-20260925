@@ -1,0 +1,1153 @@
+// Жизнь задачи на узле: приём, набор, снимок, секреты, запуск под потолками,
+// лог, прогресс, потоковые артефакты, итог, вежливость, сверка после обрыва.
+// Панель — не источник истины о том, что узел делал без связи: истина здесь,
+// в jobs/<id>/state.json, и hello её пересказывает.
+package jobs
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+
+	"razrab/uzel/internal/config"
+	"razrab/uzel/internal/executor"
+	"razrab/uzel/internal/inventory"
+	"razrab/uzel/internal/politeness"
+	"razrab/uzel/internal/proto"
+)
+
+// FS — прокси файлов привязанного режима (fsproxy.Server). Интерфейс, а не
+// тип: fsproxy сам импортирует jobs ради Inbox, прямая ссылка замкнула бы
+// круг импортов.
+type FS interface {
+	URL() string
+	Token(jobID string) string
+	Revoke(jobID string)
+}
+
+type Sender interface {
+	Send(v any) error
+	SendChunks(ch uint32, r io.Reader) error
+	Connected() bool
+}
+
+type Env struct {
+	Dir        string
+	Cfg        config.Config
+	Caps       inventory.Caps
+	Target     string
+	Send       Sender
+	Log        func(string)
+	Runner     executor.Runner
+	FS         FS     // nil, если прокси файлов не поднялся
+	Inbox      *Inbox // общий с прокси файлов; nil — менеджер заведёт свой
+	DiskFreeMB func() int
+}
+
+// state.json — то, что переживает перезапуск узла.
+type State struct {
+	Status     string       `json:"status"` // preparing | running | paused | done
+	Outcome    string       `json:"outcome"`
+	RC         int          `json:"rc"`
+	Error      string       `json:"error"`
+	WallS      float64      `json:"wall_s"`
+	CPUS       float64      `json:"cpu_s"`
+	PeakMB     int          `json:"peak_mb"`
+	Dropped    int          `json:"dropped"`
+	StartedAt  float64      `json:"started_at"`
+	FinishedAt float64      `json:"finished_at"`
+	Forgotten  bool         `json:"forgotten"`
+	Limits     proto.Limits `json:"limits"`
+}
+
+type Job struct {
+	Spec Spec
+	Eff  Effective
+	St   State // под mu
+	dir  string
+	work string
+	mu   sync.Mutex
+	// секреты — только в памяти: в spec.json их нет
+	secrets   map[string]string
+	secretsCh chan struct{}
+	secretsOK bool
+	snapCh    chan error
+	handle    executor.Handle
+	pump      *logPump
+	pausedBy  map[string]bool
+	pausedAt  time.Time
+	killed    chan string // будит ожидания до запуска
+	killReq   string      // чем снята (под mu): снятие до запуска не теряется
+	fwRule    string
+	proxy     *executor.Proxy
+	streams   map[string]string
+	streaming atomic.Bool    // потоковый артефакт в пути: новый тик не начинает второй
+	streamWG  sync.WaitGroup // итог ждёт, пока потоковая отправка не закончится
+	lastCPU   float64
+	sendFail  map[string]bool // виды сообщений, чью неудачную отправку уже записали
+}
+
+type JobView struct {
+	ID, Name, Status, Outcome string
+	StartedAt, FinishedAt     float64
+}
+
+type Manager struct {
+	env    Env
+	mu     sync.Mutex
+	jobs   map[string]*Job
+	inbox  *Inbox
+	cache  *BundleCache
+	bwait  map[string][]chan error
+	chSeq  atomic.Uint32
+	avail  politeness.Avail
+	reason string
+	load   atomic.Value // float64
+}
+
+func NewManager(env Env) *Manager {
+	inbox := env.Inbox
+	if inbox == nil {
+		inbox = NewInbox()
+	}
+	if env.Log == nil {
+		env.Log = func(string) {}
+	}
+	m := &Manager{env: env, jobs: map[string]*Job{}, inbox: inbox,
+		cache: NewBundleCache(filepath.Join(env.Dir, "bundles"), env.Cfg.BundleCacheMB),
+		bwait: map[string][]chan error{}, avail: politeness.Yielding}
+	m.load.Store(float64(0))
+	m.restore()
+	return m
+}
+
+// Scan — список задач по каталогам без менеджера (uzel job ls рядом с
+// работающим узлом): только чтение, ничего не помечает.
+func Scan(dir string) []JobView {
+	var out []JobView
+	ents, _ := os.ReadDir(filepath.Join(dir, "jobs"))
+	for _, e := range ents {
+		if !e.IsDir() || !IsID(e.Name()) {
+			continue
+		}
+		var st State
+		var sp Spec
+		if raw, err := os.ReadFile(filepath.Join(dir, "jobs", e.Name(), "state.json")); err != nil || json.Unmarshal(raw, &st) != nil {
+			continue
+		}
+		if raw, err := os.ReadFile(filepath.Join(dir, "jobs", e.Name(), "spec.json")); err == nil {
+			json.Unmarshal(raw, &sp)
+		}
+		out = append(out, JobView{e.Name(), sp.Name, st.Status, st.Outcome, st.StartedAt, st.FinishedAt})
+	}
+	sort.Slice(out, func(i, k int) bool { return out[i].StartedAt > out[k].StartedAt })
+	return out
+}
+
+func (m *Manager) Inbox() *Inbox           { return m.inbox }
+func (m *Manager) Cache() *BundleCache     { return m.cache }
+func (m *Manager) OwnLoad() float64        { return m.load.Load().(float64) }
+func (m *Manager) jobDir(id string) string { return filepath.Join(m.env.Dir, "jobs", id) }
+func (m *Manager) nextCh() uint32          { return m.chSeq.Add(2) } // чётные — узел
+
+func now() float64 { return float64(time.Now().UnixNano()) / 1e9 }
+
+func (j *Job) state() State {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	return j.St
+}
+
+// restore поднимает завершённые задачи для hello и признаёт потерянными те,
+// что шли, когда узел упал: их процессы умерли вместе с заданием.
+func (m *Manager) restore() {
+	ents, _ := os.ReadDir(filepath.Join(m.env.Dir, "jobs"))
+	for _, e := range ents {
+		if !e.IsDir() || !IsID(e.Name()) {
+			continue
+		}
+		dir := m.jobDir(e.Name())
+		var st State
+		var sp Spec
+		if raw, err := os.ReadFile(filepath.Join(dir, "state.json")); err != nil || json.Unmarshal(raw, &st) != nil {
+			continue
+		}
+		if raw, err := os.ReadFile(filepath.Join(dir, "spec.json")); err == nil {
+			json.Unmarshal(raw, &sp)
+		}
+		if st.Forgotten {
+			continue
+		}
+		if st.Status != "done" {
+			st.Status, st.Outcome, st.Error = "done", "lost", "узел перезапущен во время задачи"
+			st.FinishedAt = now()
+			executor.Unblock("uzel-job-" + e.Name())
+		}
+		// Каналов у поднятой задачи нет: запоздалые секреты и снимок ей ни к
+		// чему, а закрытие nil-канала уронило бы узел.
+		j := &Job{Spec: sp, St: st, dir: dir, work: filepath.Join(dir, "work"), pausedBy: map[string]bool{},
+			secretsOK: true, sendFail: map[string]bool{}}
+		j.Spec.ID = e.Name()
+		m.saveState(j)
+		m.jobs[e.Name()] = j
+	}
+}
+
+func (m *Manager) saveState(j *Job) {
+	raw, _ := json.MarshalIndent(j.state(), "", " ")
+	os.WriteFile(filepath.Join(j.dir, "state.json"), raw, 0o644)
+}
+
+func (m *Manager) Hello() ([]proto.JobBrief, []string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	out := []proto.JobBrief{}
+	for _, j := range m.jobs {
+		st := j.state()
+		if !st.Forgotten {
+			out = append(out, proto.JobBrief{ID: j.Spec.ID, Status: st.Status, Outcome: st.Outcome})
+		}
+	}
+	sort.Slice(out, func(i, k int) bool { return out[i].ID < out[k].ID })
+	return out, m.cache.List()
+}
+
+// active — задачи, не дошедшие до done (под m.mu вызывающего).
+func (m *Manager) active() []*Job {
+	var out []*Job
+	for _, j := range m.jobs {
+		if j.state().Status != "done" {
+			out = append(out, j)
+		}
+	}
+	return out
+}
+
+func (m *Manager) Running() []Spec {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var out []Spec
+	for _, j := range m.active() {
+		out = append(out, j.Spec)
+	}
+	return out
+}
+
+func (m *Manager) List() []JobView {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var out []JobView
+	for _, j := range m.jobs {
+		st := j.state()
+		out = append(out, JobView{j.Spec.ID, j.Spec.Name, st.Status, st.Outcome, st.StartedAt, st.FinishedAt})
+	}
+	sort.Slice(out, func(i, k int) bool { return out[i].StartedAt > out[k].StartedAt })
+	return out
+}
+
+func (m *Manager) send(v any) { m.env.Send.Send(v) }
+
+// sendJob — отправка по задаче; неудача (таймаут записи, нет связи)
+// пишется в журнал раз на задачу и вид сообщения: застрявший канал должен
+// быть виден, а сверка после переподключения всё дошлёт сама.
+func (m *Manager) sendJob(j *Job, kind string, v any) {
+	if err := m.env.Send.Send(v); err != nil {
+		j.mu.Lock()
+		seen := j.sendFail[kind]
+		j.sendFail[kind] = true
+		j.mu.Unlock()
+		if !seen {
+			m.env.Log("задача " + short(j.Spec.ID) + ": " + kind + " не ушёл: " + err.Error())
+		}
+	}
+}
+
+// OnMessage разбирает сообщения задач. Синхронно: предложения передач
+// регистрируют приём в Inbox до того, как канал прочитает первый кусок.
+func (m *Manager) OnMessage(t string, body []byte) bool {
+	switch t {
+	case proto.TJobSubmit:
+		var msg struct {
+			Job Spec `json:"job"`
+		}
+		if json.Unmarshal(body, &msg) != nil {
+			return true
+		}
+		m.submit(msg.Job)
+	case proto.TJobSecrets:
+		var msg proto.JobSecrets
+		json.Unmarshal(body, &msg)
+		if j := m.get(msg.ID); j != nil {
+			j.mu.Lock()
+			if !j.secretsOK {
+				j.secrets, j.secretsOK = msg.Env, true
+				close(j.secretsCh)
+			}
+			j.mu.Unlock()
+		}
+	case proto.TJobCancel:
+		var msg proto.JobID
+		json.Unmarshal(body, &msg)
+		if j := m.get(msg.ID); j != nil {
+			m.kill(j, "cancelled")
+		}
+	case proto.TJobPause, proto.TJobResume:
+		var msg proto.JobID
+		json.Unmarshal(body, &msg)
+		if j := m.get(msg.ID); j != nil {
+			if t == proto.TJobPause {
+				m.pause(j, "panel")
+			} else {
+				m.resume(j, "panel")
+			}
+		}
+	case proto.TJobSync:
+		var msg proto.JobSync
+		json.Unmarshal(body, &msg)
+		if j := m.get(msg.ID); j != nil {
+			go m.resend(j, msg.LogPos)
+		}
+	case proto.TJobForget:
+		var msg proto.JobID
+		json.Unmarshal(body, &msg)
+		if j := m.get(msg.ID); j != nil {
+			j.mu.Lock()
+			done := j.St.Status == "done"
+			if done {
+				j.St.Forgotten = true
+			}
+			j.mu.Unlock()
+			if done {
+				m.saveState(j)
+				m.mu.Lock()
+				delete(m.jobs, j.Spec.ID)
+				m.mu.Unlock()
+			}
+		}
+	case proto.TBundleOffer:
+		var msg proto.BundleOffer
+		json.Unmarshal(body, &msg)
+		inc := m.inbox.Expect(msg.Ch, m.cache.PartPath(msg.Hash, msg.Ch), msg.Size, msg.SHA256)
+		go m.installBundle(msg.Hash, inc)
+	case proto.TBundleRefuse:
+		var msg proto.BundleOffer
+		json.Unmarshal(body, &msg)
+		m.wakeBundle(msg.Hash, errors.New("панель отказала в наборе: "+msg.Reason))
+	case proto.TSnapOffer:
+		var msg proto.SnapshotOffer
+		json.Unmarshal(body, &msg)
+		if j := m.get(msg.ID); j != nil && j.snapCh != nil && j.state().Status == "preparing" {
+			inc := m.inbox.Expect(msg.Ch, filepath.Join(j.dir, "snapshot.tar.gz"), msg.Size, msg.SHA256)
+			go func() {
+				err := <-inc.Done
+				if errors.Is(err, ErrDisconnected) {
+					// Обрыв посреди передачи — не провал задачи: файл приёма
+					// уже убран, панель при сверке предложит снимок заново
+					// (задача для неё по-прежнему preparing), а run ждёт в
+					// своём окне 30 минут. Иначе задача уходила бы в failed,
+					// панель видела бы её done, и повторное предложение
+					// никогда бы не случилось.
+					return
+				}
+				if err == nil {
+					err = Extract(inc.Path, j.work)
+					os.Remove(inc.Path)
+				}
+				select {
+				case j.snapCh <- err:
+				default: // повторное предложение: первое уже учтено
+				}
+			}()
+		}
+	default:
+		return false
+	}
+	return true
+}
+
+func (m *Manager) get(id string) *Job {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.jobs[id]
+}
+
+func (m *Manager) OnDisconnected() {
+	m.inbox.DropAll(ErrDisconnected)
+	m.mu.Lock()
+	waits := m.bwait
+	m.bwait = map[string][]chan error{}
+	m.mu.Unlock()
+	for _, chans := range waits {
+		for _, c := range chans {
+			c <- ErrDisconnected
+		}
+	}
+}
+
+// --- приём -------------------------------------------------------------
+
+func (m *Manager) submit(s Spec) {
+	m.mu.Lock()
+	if old := m.jobs[s.ID]; old != nil {
+		m.mu.Unlock()
+		// Повтор job.submit (панель переподключилась и не знает, что мы
+		// приняли): отвечаем тем же, что и в первый раз, работу не дублируем.
+		if old.state().Status == "done" {
+			go m.resend(old, s.LogPos)
+		} else {
+			m.sendJob(old, proto.TJobAccepted, proto.JobAccepted{T: proto.TJobAccepted, ID: s.ID})
+		}
+		return
+	}
+	var running []Spec
+	for _, j := range m.active() {
+		// Занято — фактический потолок, не просьба: задача, просившая
+		// больше mem_cap_mb, держит в задании ровно обрезанное.
+		sp := j.Spec
+		sp.Limits.MemMB = j.Eff.MemMB
+		running = append(running, sp)
+	}
+	m.mu.Unlock()
+	eff, err := Accept(s, m.env.Caps, m.env.Cfg.Politeness, m.env.Target, running, m.env.DiskFreeMB(), m.env.FS != nil)
+	if err != nil {
+		if serr := m.env.Send.Send(proto.JobRefused{T: proto.TJobRefused, ID: s.ID, Reason: err.Error()}); serr != nil {
+			m.env.Log("задача " + short(s.ID) + ": job.refused не ушёл: " + serr.Error())
+		}
+		return
+	}
+	dir := m.jobDir(s.ID)
+	j := &Job{Spec: s, Eff: eff, dir: dir, work: filepath.Join(dir, "work"),
+		secretsCh: make(chan struct{}), snapCh: make(chan error, 1), killed: make(chan string, 1),
+		pausedBy: map[string]bool{}, streams: map[string]string{}, sendFail: map[string]bool{}}
+	j.St.Status = "preparing"
+	os.MkdirAll(j.work, 0o755)
+	os.MkdirAll(filepath.Join(dir, "tmp"), 0o755)
+	raw, _ := json.MarshalIndent(s, "", " ") // секретов в спецификации нет — они отдельным сообщением
+	os.WriteFile(filepath.Join(dir, "spec.json"), raw, 0o644)
+	m.saveState(j)
+	m.mu.Lock()
+	m.jobs[s.ID] = j
+	m.mu.Unlock()
+	m.sendJob(j, proto.TJobAccepted, proto.JobAccepted{T: proto.TJobAccepted, ID: s.ID})
+	go m.run(j)
+}
+
+// --- набор -------------------------------------------------------------
+
+// waitBundle встаёт в очередь за набором. first — очередь была пуста, и
+// просить панель должен этот ждущий (остальные дождутся того же
+// пробуждения: две просьбы дали бы две передачи одного набора). ready —
+// набор появился, пока шли сюда: проверка и постановка в очередь под
+// одним замком с пробуждением, иначе пробуждение могло проскочить мимо.
+func (m *Manager) waitBundle(hash string) (c chan error, first, ready bool) {
+	c = make(chan error, 1)
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.cache.Has(hash) {
+		return c, false, true
+	}
+	first = len(m.bwait[hash]) == 0
+	m.bwait[hash] = append(m.bwait[hash], c)
+	return c, first, false
+}
+
+func (m *Manager) wakeBundle(hash string, err error) {
+	m.mu.Lock()
+	chans := m.bwait[hash]
+	delete(m.bwait, hash)
+	m.mu.Unlock()
+	for _, c := range chans {
+		c <- err
+	}
+}
+
+func (m *Manager) installBundle(hash string, inc *Incoming) {
+	err := <-inc.Done
+	already := err == nil && m.cache.Has(hash)
+	if already {
+		// Второе предложение того же набора (переподключение): набор уже на
+		// месте и, возможно, в работе — не переустанавливаем.
+		os.Remove(inc.Path)
+	} else if err == nil {
+		err = m.cache.Install(hash, inc.Path)
+	}
+	if err == nil {
+		m.send(proto.BundleCached{T: proto.TBundleCache, Hash: hash})
+		if !already {
+			m.env.Log("набор " + short(hash) + " установлен")
+		}
+	} else {
+		m.env.Log("набор " + short(hash) + ": " + err.Error())
+	}
+	m.wakeBundle(hash, err)
+}
+
+func short(s string) string {
+	if len(s) > 12 {
+		return s[:12]
+	}
+	return s
+}
+
+// ensureBundle просит набор у панели, пока он не окажется в кэше: обрыв
+// связи — ждём и просим снова, битый набор — ещё одна попытка, отказ
+// панели — сразу lost-bundle.
+func (m *Manager) ensureBundle(j *Job) error {
+	hash := j.Spec.Pack.Hash
+	edge := time.Now().Add(30 * time.Minute)
+	tries := 0
+	for !m.cache.Has(hash) {
+		if time.Now().After(edge) {
+			return errors.New("набор не приехал за 30 минут")
+		}
+		if tries >= 2 {
+			return errors.New("набор битый дважды")
+		}
+		if !m.env.Send.Connected() {
+			select {
+			case <-j.killed:
+				return errors.New("cancelled")
+			case <-time.After(2 * time.Second):
+			}
+			continue
+		}
+		c, first, ready := m.waitBundle(hash)
+		if ready {
+			break
+		}
+		if first {
+			if err := m.env.Send.Send(proto.BundleNeed{T: proto.TBundleNeed, Hash: hash}); err != nil {
+				// Просьба не ушла (канал упал между проверкой Connected и
+				// записью): ждать 30 минут ответа, которого не будет, нельзя
+				// — снимаем всех ждущих и заходим на новый круг; OnDisconnected
+				// сделал бы то же, но гонка с ним узкая, и полагаться на неё
+				// значило бы подвешивать задачу.
+				m.wakeBundle(hash, ErrDisconnected)
+				time.Sleep(time.Second)
+				continue
+			}
+		}
+		select {
+		case err := <-c:
+			if err != nil {
+				if strings.Contains(err.Error(), "отказала") {
+					return err
+				}
+				if strings.Contains(err.Error(), "хэш") || strings.Contains(err.Error(), "байт") {
+					tries++
+				}
+				time.Sleep(time.Second)
+			}
+		case <-j.killed:
+			return errors.New("cancelled")
+		case <-time.After(30 * time.Minute):
+		}
+	}
+	m.cache.Touch(hash)
+	return nil
+}
+
+// --- запуск ------------------------------------------------------------
+
+func (m *Manager) finish(j *Job, outcome string, rc int, errText string, st executor.Stats, wall time.Duration) {
+	j.mu.Lock()
+	j.St.Status, j.St.Outcome, j.St.RC, j.St.Error = "done", outcome, rc, errText
+	j.St.WallS, j.St.CPUS, j.St.PeakMB = wall.Seconds(), st.CPUS, st.PeakMB
+	j.St.FinishedAt = now()
+	j.mu.Unlock()
+	m.saveState(j)
+}
+
+// killedBefore — чем сняли задачу до запуска процесса ("" — не снимали).
+func (j *Job) killedBefore() string {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	return j.killReq
+}
+
+func (m *Manager) run(j *Job) {
+	s := j.Spec
+	fail := func(outcome, text string) {
+		m.finish(j, outcome, -1, text, executor.Stats{}, 0)
+		m.sendDone(j)
+		m.rebalance()
+	}
+	if s.Pack.Kind == "bundle" {
+		if err := m.ensureBundle(j); err != nil {
+			if err.Error() == "cancelled" {
+				fail(j.killedBefore(), "")
+			} else {
+				fail("lost-bundle", err.Error())
+			}
+			return
+		}
+	}
+	switch s.Workspace.Mode {
+	case "snapshot":
+		select {
+		case err := <-j.snapCh:
+			if err != nil {
+				fail("failed", "снимок: "+err.Error())
+				return
+			}
+		case <-j.killed:
+			fail(j.killedBefore(), "")
+			return
+		case <-time.After(30 * time.Minute):
+			fail("failed", "снимок не приехал за 30 минут")
+			return
+		}
+	}
+	for _, f := range s.Files {
+		p := filepath.Join(j.work, filepath.FromSlash(f.Path))
+		os.MkdirAll(filepath.Dir(p), 0o755)
+		os.WriteFile(p, []byte(f.Text), 0o644)
+	}
+	select {
+	case <-j.secretsCh:
+	case <-j.killed:
+		fail(j.killedBefore(), "")
+		return
+	case <-time.After(30 * time.Second):
+		m.env.Log("задача " + short(s.ID) + ": секреты не пришли за 30 с, идём без них")
+	}
+	if kr := j.killedBefore(); kr != "" {
+		fail(kr, "")
+		return
+	}
+
+	env := os.Environ()
+	set := func(k, v string) {
+		for i, e := range env {
+			if strings.HasPrefix(strings.ToUpper(e), strings.ToUpper(k)+"=") {
+				env[i] = k + "=" + v
+				return
+			}
+		}
+		env = append(env, k+"="+v)
+	}
+	tmp := filepath.Join(j.dir, "tmp")
+	set("TEMP", tmp)
+	set("TMP", tmp)
+	set("UZEL_JOB", s.ID)
+	set("UZEL_WORK", j.work)
+	var argv []string
+	isolate := false
+	exe := ""
+	if s.Pack.Kind == "bundle" {
+		bdir := m.cache.Path(s.Pack.Hash)
+		exe = filepath.Join(bdir, m.cache.Entry(s.Pack.Hash))
+		set("PATH", bdir+string(os.PathListSeparator)+filepath.Join(bdir, "Scripts")+string(os.PathListSeparator)+os.Getenv("PATH"))
+		set("PYTHONDONTWRITEBYTECODE", "1")
+		set("PYTHONIOENCODING", "utf-8")
+		set("PYTHONUTF8", "1")
+		set("PYTHONUNBUFFERED", "1")
+		argv = append([]string{}, s.Run.Cmd...)
+		if argv[0] == "python" || argv[0] == "python3" || argv[0] == "python.exe" {
+			argv[0] = exe
+		} else if !filepath.IsAbs(argv[0]) {
+			if _, err := os.Stat(filepath.Join(bdir, argv[0])); err == nil {
+				argv[0] = filepath.Join(bdir, argv[0])
+			}
+		}
+		// Изоляция — только та, что объявлена: самопроверка могла показать,
+		// что метка или маркер на этой машине не работают, и тогда набор
+		// идёт без них, как панель и знает из caps.
+		isolate, _ = m.env.Caps.Isolation["fs_write_isolated"].(bool)
+	} else {
+		argv = executor.ShellArgv(s.Run.Cmd[0])
+	}
+	shell := s.Pack.Kind == "shell"
+	if ext := strings.ToLower(filepath.Ext(argv[0])); ext == ".cmd" || ext == ".bat" {
+		// CreateProcess не запускает командные файлы напрямую — только через
+		// cmd.exe. Настоящие наборы несут python.exe; это путь для проб.
+		argv, shell = executor.ShellArgv(quoteJoin(argv)), true
+	}
+	for k, v := range s.Run.Env {
+		set(k, v)
+	}
+	j.mu.Lock()
+	for k, v := range j.secrets {
+		set(k, v)
+	}
+	j.mu.Unlock()
+	if s.Workspace.Mode == "attached" && m.env.FS != nil {
+		set("UZEL_FS", m.env.FS.URL())
+		set("UZEL_FS_TOKEN", m.env.FS.Token(s.ID))
+		set("UZEL_FS_CACHE", filepath.Join(j.work, ".uzel_fs"))
+	}
+	switch s.Network.Mode {
+	case "none", "allow":
+		if exe != "" {
+			j.fwRule = "uzel-job-" + s.ID
+			if err := executor.Block(j.fwRule, exe); err != nil {
+				j.fwRule = ""
+				fail("failed", "сеть: "+err.Error())
+				return
+			}
+		}
+		if s.Network.Mode == "allow" {
+			p, err := executor.StartProxy(s.Network.Allow)
+			if err != nil {
+				m.cleanupNet(j)
+				fail("failed", "прокси: "+err.Error())
+				return
+			}
+			j.proxy = p
+			for _, kv := range executor.ProxyEnv(p.Addr()) {
+				k, v, _ := strings.Cut(kv, "=")
+				set(k, v)
+			}
+		}
+	}
+	workdir := j.work
+	if s.Run.Cwd != "" && s.Run.Cwd != "." {
+		if filepath.IsAbs(s.Run.Cwd) {
+			workdir = s.Run.Cwd
+		} else {
+			workdir = filepath.Join(j.work, filepath.FromSlash(s.Run.Cwd))
+		}
+	}
+	pump, err := newLogPump(filepath.Join(j.dir, "log.jsonl"), func(st, text string, pos, next int64) {
+		if m.env.Send.Connected() {
+			m.send(proto.JobLog{T: proto.TJobLog, ID: s.ID, S: st, Text: text, Pos: pos, Next: next})
+		}
+	})
+	if err != nil {
+		m.cleanupNet(j)
+		fail("failed", "лог: "+err.Error())
+		return
+	}
+	j.pump = pump
+	h, err := m.env.Runner.Start(executor.Request{Dir: j.dir, WorkDir: workdir, Argv: argv, Shell: shell,
+		Env: env, CPUPercent: j.Eff.CPUPercent, MemMB: j.Eff.MemMB, Timeout: time.Duration(j.Eff.TimeoutS) * time.Second,
+		Isolate: isolate, Stdout: pump.Writer("out"), Stderr: pump.Writer("err")})
+	if err != nil {
+		pump.Close()
+		m.cleanupNet(j)
+		fail("failed", "запуск: "+err.Error())
+		return
+	}
+	j.mu.Lock()
+	j.handle = h
+	j.St.Status = "running"
+	j.St.StartedAt = now()
+	j.St.Limits = proto.Limits{CPUPercent: j.Eff.CPUPercent, MemMB: j.Eff.MemMB, TimeoutS: j.Eff.TimeoutS}
+	kr := j.killReq
+	j.mu.Unlock()
+	if kr != "" {
+		// Снятие пришло между проверкой и запуском — процесс уже есть, снимаем его.
+		h.Kill(kr)
+	}
+	m.saveState(j)
+	m.sendJob(j, proto.TJobStarted, proto.JobStarted{T: proto.TJobStarted, ID: s.ID,
+		Limits: proto.Limits{CPUPercent: j.Eff.CPUPercent, MemMB: j.Eff.MemMB, TimeoutS: j.Eff.TimeoutS}, Storage: "disk"})
+	m.rebalance()
+	m.mu.Lock()
+	busy := m.avail == politeness.Busy && m.env.Cfg.Politeness.PauseOnBusy
+	m.mu.Unlock()
+	if busy {
+		m.pause(j, "busy")
+	}
+
+	done := make(chan executor.Result, 1)
+	go func() { done <- h.Wait() }()
+	tick := time.NewTicker(5 * time.Second)
+	defer tick.Stop()
+	var res executor.Result
+loop:
+	for {
+		select {
+		case res = <-done:
+			break loop
+		case <-tick.C:
+			m.progress(j)
+		}
+	}
+	pump.Close()
+	m.cleanupNet(j)
+	if m.env.FS != nil {
+		m.env.FS.Revoke(s.ID)
+	}
+	j.streamWG.Wait() // итог — после потоковых артефактов, не вперемешку
+	dropped := m.collect(j)
+	j.mu.Lock()
+	j.St.Dropped = dropped
+	j.mu.Unlock()
+	m.finish(j, res.Outcome, res.RC, res.Err, res.Stats, res.Wall)
+	m.rebalance()
+	m.sendArtifacts(j)
+	m.sendDone(j)
+	if res.Outcome == "ok" {
+		os.RemoveAll(j.work) // на провалах work/ живёт до прополки: там улики
+	}
+}
+
+func quoteJoin(argv []string) string {
+	parts := make([]string, 0, len(argv))
+	for _, a := range argv {
+		if strings.ContainsAny(a, " \t\"") {
+			a = `"` + strings.ReplaceAll(a, `"`, `\"`) + `"`
+		}
+		parts = append(parts, a)
+	}
+	return strings.Join(parts, " ")
+}
+
+func (m *Manager) cleanupNet(j *Job) {
+	if j.fwRule != "" {
+		executor.Unblock(j.fwRule)
+		j.fwRule = ""
+	}
+	if j.proxy != nil {
+		j.proxy.Close()
+		j.proxy = nil
+	}
+}
+
+func (m *Manager) sendDone(j *Job) {
+	st := j.state()
+	m.sendJob(j, proto.TJobDone, proto.JobDone{T: proto.TJobDone, ID: j.Spec.ID, Outcome: st.Outcome, RC: st.RC, WallS: st.WallS,
+		CPUS: st.CPUS, PeakMB: st.PeakMB, Error: st.Error, Dropped: st.Dropped, Limits: st.Limits})
+}
+
+// progress — раз в 5 с: цифры задания и потоковые артефакты; заодно сторож
+// паузы: preemptible-задача, простоявшая дольше kill_after_paused_s, снимается.
+func (m *Manager) progress(j *Job) {
+	j.mu.Lock()
+	h := j.handle
+	pausedBusy := j.pausedBy["busy"]
+	pausedAt := j.pausedAt
+	j.mu.Unlock()
+	if h == nil {
+		return
+	}
+	st := h.Stats()
+	m.sendJob(j, proto.TJobProgress, proto.JobProgress{T: proto.TJobProgress, ID: j.Spec.ID, CPUS: st.CPUS, PeakMB: st.PeakMB,
+		OutMB: float64(dirBytes(filepath.Join(j.work, "out"))) / (1 << 20)})
+	m.streamArtifacts(j)
+	if pausedBusy && j.Spec.Politeness.Preemptible && m.env.Cfg.Politeness.KillAfterPausedS > 0 &&
+		time.Since(pausedAt) > time.Duration(m.env.Cfg.Politeness.KillAfterPausedS)*time.Second {
+		m.env.Log("задача " + short(j.Spec.ID) + ": хозяин занят дольше kill_after_paused_s — снята, планировщик переставит")
+		m.kill(j, "evicted")
+	}
+}
+
+// streamArtifacts отправляет изменившиеся файлы artifacts.stream в
+// горутине: большой файл иначе держал бы цикл задачи и итог на время своей
+// отправки. В пути — одна отправка на задачу; тик при занятой — пропуск
+// (подписи не трогаем, так что изменение не потеряется).
+func (m *Manager) streamArtifacts(j *Job) {
+	if len(j.Spec.Artifacts.Stream) == 0 || !j.streaming.CompareAndSwap(false, true) {
+		return
+	}
+	type item struct{ path, rel string }
+	var items []item
+	for _, rel := range j.Spec.Artifacts.Stream {
+		p := filepath.Join(j.work, filepath.FromSlash(rel))
+		fi, err := os.Stat(p)
+		if err != nil {
+			continue
+		}
+		sig := fmt.Sprintf("%d:%d", fi.Size(), fi.ModTime().UnixNano())
+		if j.streams[rel] == sig {
+			continue
+		}
+		j.streams[rel] = sig
+		items = append(items, item{p, rel})
+	}
+	if len(items) == 0 {
+		j.streaming.Store(false)
+		return
+	}
+	j.streamWG.Add(1)
+	go func() {
+		defer j.streamWG.Done()
+		defer j.streaming.Store(false)
+		for _, it := range items {
+			m.sendFile(j, it.path, it.rel, false)
+		}
+	}()
+}
+
+func (m *Manager) sendFile(j *Job, path, name string, final bool) bool {
+	sum, size, err := SHA256File(path)
+	if err != nil {
+		return false
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	ch := m.nextCh()
+	if err := m.env.Send.Send(proto.JobArtifact{T: proto.TJobArtifact, ID: j.Spec.ID, Name: name, Size: size, SHA256: sum, Ch: ch, Final: final}); err != nil {
+		return false
+	}
+	return m.env.Send.SendChunks(ch, f) == nil
+}
+
+// collect складывает artifacts.globs из work/ в out.tar.gz под потолком
+// max_mb; лишнее отбрасывается с числом в итоге.
+func (m *Manager) collect(j *Job) int {
+	globs := j.Spec.Artifacts.Globs
+	if len(globs) == 0 {
+		return 0
+	}
+	files, _ := Glob(j.work, globs)
+	limit := int64(j.Spec.Artifacts.MaxMB) << 20
+	var kept []string
+	var total int64
+	dropped := 0
+	for _, rel := range files {
+		fi, err := os.Stat(filepath.Join(j.work, filepath.FromSlash(rel)))
+		if err != nil {
+			continue
+		}
+		if limit > 0 && total+fi.Size() > limit {
+			dropped++
+			continue
+		}
+		total += fi.Size()
+		kept = append(kept, rel)
+	}
+	if len(kept) == 0 {
+		return dropped
+	}
+	if _, err := TarGz(filepath.Join(j.dir, "out.tar.gz"), j.work, kept); err != nil {
+		m.env.Log("артефакты " + short(j.Spec.ID) + ": " + err.Error())
+	}
+	return dropped
+}
+
+func (m *Manager) sendArtifacts(j *Job) {
+	p := filepath.Join(j.dir, "out.tar.gz")
+	if _, err := os.Stat(p); err == nil && m.env.Send.Connected() {
+		m.sendFile(j, p, "out.tar.gz", true)
+	}
+}
+
+// resend — сверка: лог с позиции, завершённой задаче — артефакты и итог.
+func (m *Manager) resend(j *Job, from int64) {
+	for _, e := range ReadLogFrom(filepath.Join(j.dir, "log.jsonl"), from) {
+		m.send(proto.JobLog{T: proto.TJobLog, ID: j.Spec.ID, S: e.S, Text: e.T, Pos: e.Pos, Next: e.Next})
+	}
+	st := j.state()
+	switch st.Status {
+	case "done":
+		m.sendArtifacts(j)
+		m.sendDone(j)
+	case "running", "paused":
+		m.send(proto.JobStarted{T: proto.TJobStarted, ID: j.Spec.ID, Limits: st.Limits, Storage: "disk"})
+		if st.Status == "paused" {
+			m.send(proto.JobPaused{T: proto.TJobPaused, ID: j.Spec.ID, Reason: j.pauseReason()})
+		}
+	}
+}
+
+func (j *Job) pauseReason() string {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.pausedBy["busy"] {
+		return "busy"
+	}
+	return "panel"
+}
+
+// --- пауза, снятие, вежливость ---------------------------------------
+
+func (m *Manager) pause(j *Job, reason string) {
+	j.mu.Lock()
+	if j.handle == nil || j.St.Status == "done" || j.pausedBy[reason] {
+		j.mu.Unlock()
+		return
+	}
+	if len(j.pausedBy) == 0 {
+		if err := j.handle.Pause(); err != nil {
+			j.mu.Unlock()
+			m.env.Log("пауза " + short(j.Spec.ID) + ": " + err.Error())
+			return
+		}
+		j.pausedAt = time.Now()
+		j.St.Status = "paused"
+	}
+	j.pausedBy[reason] = true
+	j.mu.Unlock()
+	m.saveState(j)
+	m.sendJob(j, proto.TJobPaused, proto.JobPaused{T: proto.TJobPaused, ID: j.Spec.ID, Reason: reason})
+}
+
+func (m *Manager) resume(j *Job, reason string) {
+	j.mu.Lock()
+	if !j.pausedBy[reason] {
+		j.mu.Unlock()
+		return
+	}
+	delete(j.pausedBy, reason)
+	resumed := false
+	if len(j.pausedBy) == 0 && j.handle != nil && j.St.Status == "paused" {
+		j.handle.Resume()
+		j.St.Status = "running"
+		resumed = true
+	}
+	j.mu.Unlock()
+	if resumed {
+		m.saveState(j)
+		m.sendJob(j, proto.TJobResumed, proto.JobResumed{T: proto.TJobResumed, ID: j.Spec.ID})
+	}
+}
+
+func (m *Manager) kill(j *Job, outcome string) {
+	j.mu.Lock()
+	if j.killReq == "" {
+		j.killReq = outcome
+	}
+	h := j.handle
+	j.mu.Unlock()
+	select {
+	case j.killed <- outcome:
+	default:
+	}
+	if h != nil {
+		h.Resume() // замороженное не умирает
+		h.Kill(outcome)
+	}
+}
+
+// SetAvail — вежливость из агента: занят → пауза всех, свободен →
+// продолжение, уступает → потолок CPU вдвое, нет памяти → самая большая
+// задача снимается сразу (заморозка память не отдаёт).
+func (m *Manager) SetAvail(a politeness.Avail, reason string) {
+	m.mu.Lock()
+	m.avail, m.reason = a, reason
+	jobs := m.active()
+	m.mu.Unlock()
+	switch a {
+	case politeness.Busy:
+		if m.env.Cfg.Politeness.PauseOnBusy {
+			for _, j := range jobs {
+				m.pause(j, "busy")
+			}
+		}
+	case politeness.Free, politeness.Yielding:
+		for _, j := range jobs {
+			m.resume(j, "busy")
+		}
+	case politeness.Unavailable:
+		if reason == "memory" && len(jobs) > 0 {
+			sort.Slice(jobs, func(i, k int) bool { return jobs[i].Eff.MemMB > jobs[k].Eff.MemMB })
+			m.env.Log("хозяину не хватает памяти: задача " + short(jobs[0].Spec.ID) + " снята")
+			m.kill(jobs[0], "evicted")
+		}
+	}
+	m.rebalance()
+}
+
+// rebalance делит потолок CPU между идущими задачами: cpu_cap_percent — на
+// все задачи разом, при «уступает» — вдвое меньше.
+func (m *Manager) rebalance() {
+	m.mu.Lock()
+	capPct := m.env.Cfg.Politeness.CpuCapPercent
+	if m.avail == politeness.Yielding {
+		capPct /= 2
+	}
+	var running []*Job
+	for _, j := range m.jobs {
+		if st := j.state().Status; st == "running" || st == "paused" {
+			running = append(running, j)
+		}
+	}
+	m.mu.Unlock()
+	if len(running) == 0 {
+		return
+	}
+	share := max(capPct/len(running), 1)
+	for _, j := range running {
+		j.mu.Lock()
+		h := j.handle
+		want := min(j.Eff.CPUPercent, share)
+		j.mu.Unlock()
+		if h != nil {
+			h.SetCPU(want)
+		}
+	}
+}
+
+// Tick зовётся агентом раз в 5 с вместе с сигналами: считает свою долю
+// нагрузки, чтобы вежливость не принимала задачи узла за хозяина.
+func (m *Manager) Tick(threads int, dt time.Duration) {
+	m.mu.Lock()
+	var jobs []*Job
+	for _, j := range m.jobs {
+		if st := j.state().Status; st == "running" || st == "paused" {
+			jobs = append(jobs, j)
+		}
+	}
+	m.mu.Unlock()
+	var used float64
+	for _, j := range jobs {
+		j.mu.Lock()
+		h, prev := j.handle, j.lastCPU
+		j.mu.Unlock()
+		if h == nil {
+			continue
+		}
+		cur := h.Stats().CPUS
+		if cur > prev {
+			used += cur - prev
+		}
+		j.mu.Lock()
+		j.lastCPU = cur
+		j.mu.Unlock()
+	}
+	if threads > 0 && dt > 0 {
+		m.load.Store(min(1.0, used/dt.Seconds()/float64(threads)))
+	}
+}
+
+// Prune убирает каталоги завершённых задач старше keepDays и вытесняет
+// наборы, которыми никто не пользуется, сверх bundle_cache_mb.
+func (m *Manager) Prune(keepDays int) int {
+	edge := now() - float64(keepDays)*24*3600
+	n := 0
+	m.mu.Lock()
+	keep := map[string]bool{}
+	var old []*Job
+	for _, j := range m.jobs {
+		st := j.state()
+		if st.Status == "done" && st.FinishedAt <= edge {
+			old = append(old, j)
+		} else if j.Spec.Pack.Kind == "bundle" {
+			keep[j.Spec.Pack.Hash] = true
+		}
+	}
+	for _, j := range old {
+		delete(m.jobs, j.Spec.ID)
+	}
+	m.mu.Unlock()
+	for _, j := range old {
+		os.RemoveAll(j.dir)
+		n++
+	}
+	// Забытые панелью каталоги (их нет в m.jobs) — тоже по дате.
+	ents, _ := os.ReadDir(filepath.Join(m.env.Dir, "jobs"))
+	for _, e := range ents {
+		if !e.IsDir() || !IsID(e.Name()) || m.get(e.Name()) != nil {
+			continue
+		}
+		if fi, err := os.Stat(filepath.Join(m.jobDir(e.Name()), "state.json")); err == nil && float64(fi.ModTime().UnixNano())/1e9 <= edge {
+			os.RemoveAll(m.jobDir(e.Name()))
+			n++
+		}
+	}
+	m.cache.Evict(keep)
+	return n
+}
