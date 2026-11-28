@@ -1,0 +1,164 @@
+package ru.razrab.pult
+
+import android.annotation.SuppressLint
+import android.content.pm.ApplicationInfo
+import android.util.Base64
+import android.webkit.ConsoleMessage
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
+import android.webkit.WebSettings
+import android.webkit.WebView
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.viewinterop.AndroidView
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import org.json.JSONObject
+
+/**
+ * Терминал сессии — тем же движком, что и на ПК.
+ *
+ * Раньше здесь стояла «Времянка»: она снимала управляющие последовательности и
+ * показывала остаток. Читать вывод так было можно, работать — нет. Движок
+ * перерисовывает кадр, возвращая каретку и переписывая строки; времянка про
+ * перерисовку не знала и **дописывала** их. На экране копились все кадры
+ * разом — отсюда «каждый кадр съезжает» и «анимации плывут».
+ *
+ * Разбирать это по-настоящему значит написать эмулятор терминала. Он уже
+ * написан и уже используется — тот самый xterm, которым панель рисует
+ * терминал на ПК. Он приезжает по трубе (`/static/vendor/xterm.js`) вместе со
+ * своей темой, и вид сессии на телефоне совпадает с настольным по построению,
+ * а не по старанию.
+ */
+
+/** Ручки терминала для кнопок снаружи. */
+class ТермПульт {
+    internal var веб: WebView? = null
+
+    private val _готов = MutableStateFlow(false)
+
+    /** Страница поднялась и приняла первый размер. */
+    val готов: StateFlow<Boolean> = _готов
+
+    private val _размер = MutableStateFlow(0 to 0)
+
+    /** Сколько строк и столбцов сейчас на экране. */
+    val размер: StateFlow<Pair<Int, Int>> = _размер
+
+    internal fun готовность() { _готов.value = true }
+    internal fun размерСтал(строк: Int, столбцов: Int) { _размер.value = строк to столбцов }
+
+    private fun зов(js: String) {
+        val в = веб ?: return
+        в.post {
+            в.evaluateJavascript(
+                "try{$js}catch(e){console.error('пульт: '+e.message)}", null)
+        }
+    }
+
+    /**
+     * Отдать байты в терминал.
+     *
+     * base64, а не строка: поток двоичный, и всё, что не UTF-8, при переводе в
+     * строку потерялось бы — то есть ровно управляющие последовательности,
+     * ради которых движок и заведён.
+     */
+    fun писать(байты: ByteArray) =
+        зов("пульт.писать('" + Base64.encodeToString(байты, Base64.NO_WRAP) + "')")
+
+    fun вконец() = зов("пульт.вконец()")
+
+    /**
+     * Назвать размер экрана заново.
+     *
+     * Панель помнит размер за подключением, а не за телефоном: очередь
+     * смотрящего живёт ровно столько, сколько труба. После переподключения
+     * новая труба про наш размер ничего не знает, и окно достаётся тому, чей
+     * размер известен, — то есть ПК. На телефоне это видно сразу: строки,
+     * свёрнутые по чужой ширине.
+     */
+    fun размерЗаново() = зов("пульт.размер()")
+    fun очистить() = зов("пульт.очистить()")
+    fun кегль(на: Int) = зов("пульт.кегль($на)")
+    fun сказать(текст: String) = зов("пульт.сказать(${JSONObject.quote(текст)})")
+}
+
+/**
+ * Мост в другой язык.
+ *
+ * Имена латиницей, как и у графа: вебвью ищет их отражением по имени, через
+ * границу двух сред. Кириллица в таком месте либо работает, либо молча не
+ * работает.
+ */
+private class ТермМост(
+    private val пульт: ТермПульт,
+    private val ввод: (String) -> Unit,
+    private val размер: (Int, Int) -> Unit,
+) {
+    @JavascriptInterface
+    fun input(данные: String) = ввод(данные)
+
+    @JavascriptInterface
+    fun size(строк: Int, столбцов: Int) {
+        пульт.размерСтал(строк, столбцов)
+        размер(строк, столбцов)
+    }
+
+    @JavascriptInterface
+    fun ready() = пульт.готовность()
+}
+
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+fun ТерминалВеб(
+    труба: Труба,
+    пульт: ТермПульт,
+    ввод: (String) -> Unit,
+    размер: (Int, Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    AndroidView(
+        modifier = modifier,
+        factory = { ctx ->
+            WebView(ctx).apply {
+                setBackgroundColor(android.graphics.Color.BLACK)
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
+                settings.allowFileAccess = false
+                settings.allowContentAccess = false
+                settings.blockNetworkLoads = true
+                settings.cacheMode = WebSettings.LOAD_NO_CACHE
+                settings.useWideViewPort = false
+                settings.builtInZoomControls = false
+
+                if (ctx.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0)
+                    WebView.setWebContentsDebuggingEnabled(true)
+
+                addJavascriptInterface(ТермМост(пульт, ввод, размер), "ПК")
+
+                webChromeClient = object : WebChromeClient() {
+                    override fun onConsoleMessage(m: ConsoleMessage): Boolean {
+                        // Иначе беда в терминале не видна ниоткуда: экран
+                        // просто остаётся чёрным, и это выглядит как молчание
+                        // трубы, хотя труба цела.
+                        Срыв.веха(ctx, "терминал[${m.messageLevel()}]: ${m.message()}" +
+                                       " (строка ${m.lineNumber()})")
+                        return true
+                    }
+                }
+                webViewClient = Перехват(ctx, труба, "term-shell.html", "терминал")
+                loadUrl(КОРЕНЬ)
+                пульт.веб = this
+            }
+        },
+        onRelease = { в ->
+            пульт.веб = null
+            в.destroy()
+        },
+    )
+
+    DisposableEffect(Unit) {
+        onDispose { пульт.веб?.onPause() }
+    }
+}

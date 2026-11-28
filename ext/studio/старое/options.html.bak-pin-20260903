@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Мост к AI Studio</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; padding: 28px; background: #0b0b10; color: #e8e8ee;
+         font: 14px/1.55 'Segoe UI', system-ui, sans-serif; }
+  h1 { font-size: 17px; letter-spacing: .12em; text-transform: uppercase;
+       color: #ff3d7f; margin: 0 0 4px; }
+  .sub { color: #8a8a99; margin: 0 0 24px; }
+  fieldset { border: 1px solid #23232e; border-radius: 8px; padding: 16px 18px;
+             margin: 0 0 18px; }
+  legend { color: #8a8a99; font-size: 11px; letter-spacing: .18em;
+           text-transform: uppercase; padding: 0 6px; }
+  label { display: block; margin: 10px 0 4px; color: #8a8a99; font-size: 12px; }
+  input { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 5px;
+          border: 1px solid #23232e; background: #14141c; color: #e8e8ee;
+          font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  input:focus { outline: none; border-color: #ff3d7f; }
+  button { margin: 14px 8px 0 0; padding: 8px 16px; border-radius: 5px; cursor: pointer;
+           border: 1px solid #33333f; background: #1a1a24; color: #e8e8ee;
+           font-size: 13px; }
+  button:hover { border-color: #ff3d7f; }
+  button.main { background: #ff3d7f; border-color: #ff3d7f; color: #12121a; font-weight: 600; }
+  .state { display: flex; align-items: center; gap: 9px; margin-bottom: 14px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #55556a; }
+  .dot.on { background: #33d17a; box-shadow: 0 0 10px #33d17a88; }
+  pre { background: #14141c; border: 1px solid #23232e; border-radius: 6px;
+        padding: 12px; overflow: auto; max-height: 320px; font-size: 12px;
+        white-space: pre-wrap; word-break: break-word; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  td { padding: 3px 10px 3px 0; }
+  td.k, .k { color: #8a8a99; }
+  td:first-child { width: 210px; }
+  .yes { color: #33d17a; } .no { color: #ff5d5d; }
+  .hint { color: #6a6a7a; font-size: 12px; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<h1>Мост к AI Studio</h1>
+<p class="sub">Отдаёт модели, живущие на сайте, роутеру ULTRAAPI. Работает только на aistudio.google.com.</p>
+
+<div class="state"><span class="dot" id="dot"></span><span id="stateText">проверяю…</span></div>
+
+<fieldset>
+  <legend>Связь с роутером</legend>
+  <label for="url">Адрес провода</label>
+  <input id="url" spellcheck="false">
+  <label for="token">Токен</label>
+  <input id="token" spellcheck="false" placeholder="из studio.token в C:\ULTRAAPI\config.json">
+  <p class="hint">Токен обязателен: эта точка даёт управление вашим браузером, и открывать её всему, что работает на машине, нельзя.</p>
+  <button class="main" id="save">Сохранить и подключиться</button>
+</fieldset>
+
+<fieldset>
+  <legend>Рабочие вкладки</legend>
+  <p class="sub" style="margin:0 0 6px">Вкладки открываете вы сами — по одной на аккаунт, в рабочем окне. Расширение подхватывает их оттуда и следит за изменениями: открыли ещё одну — она появится в списке сама.</p>
+  <button id="window">Открыть рабочее окно</button>
+  <button id="refresh">Пересчитать</button>
+  <table id="tabs"><tbody></tbody></table>
+  <div id="tabsNote" class="hint"></div>
+</fieldset>
+
+<fieldset>
+  <legend>Разведка устройства страницы</legend>
+  <p class="sub" style="margin:0">Снимет с открытых вкладок, как устроена страница Студии — поля, кнопки, выбор модели. По этому снимку пишется драйвер. Вкладка должна быть полностью загружена.</p>
+  <button id="probe">Снять устройство страницы</button>
+  <button id="selftest">Проверить драйвер</button>
+  <button id="dump">Прислать код страницы</button>
+  <label for="sel" style="margin-top:12px">Часть страницы (необязательно; пусто — вся)</label>
+  <input id="sel" spellcheck="false" placeholder="например: main, footer, [role=&quot;log&quot;]">
+  <div id="probeState" class="hint"></div>
+  <pre id="testOut" style="display:none"></pre>
+</fieldset>
+
+<fieldset>
+  <legend>Что умеет этот браузер</legend>
+  <table id="caps"><tbody></tbody></table>
+</fieldset>
+
+<fieldset>
+  <legend>Журнал</legend>
+  <pre id="log">—</pre>
+</fieldset>
+
+<script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>факты</title>
+<!--
+  Окна «факты» и «расход» на телефоне.
+
+  Код окон не повторяется, а берётся: `app/static/facts-ui.js` едет с ПК по
+  трубе, как `graph.js` у графа, и рисует то же, что панель на ПК: плитки,
+  проводник с теплом, горячие пути, модели и карту активности с приближением.
+  Здесь только окружение: как ходить в ручки (перехватчик вебвью ведёт
+  `/api/*` через трубу, GET) и куда рисовать. Шапку раздела рисует Compose,
+  поэтому своя шапка здесь — только подпись под ней.
+-->
+<style>
+  @font-face { font-family:'Bebas Neue'; src:url('/fonts/bebas.ttf'); }
+  @font-face { font-family:'IBM Plex Mono'; src:url('/fonts/plex.ttf'); }
+  :root { --mono:'IBM Plex Mono', monospace; }
+  html, body { margin:0; background:#030304; color:#f5f0f0; font:13px/1.45 var(--mono); }
+  body { padding:0 12px 24px; }
+  #sub { color:#7a7a8a; font-size:10px; letter-spacing:.12em; text-transform:uppercase; margin:6px 0 2px; }
+  .empty { color:#7a7a8a; font-size:11px; margin:10px 0; }
+  .empty code { color:#f5f0f0; word-break:break-all; }
+  .note { line-height:1.5; }
+  button { background:#101014; color:#f5f0f0; border:1px solid #1e1e28; border-radius:4px;
+           font:11px var(--mono); padding:6px 9px; }
+  #беда { color:#eab308; margin:12px 0; }
+  /* Узкий экран: колонки строк проводника ужимаются, имя получает остаток. */
+  .fx-row { grid-template-columns:1fr 70px 48px 64px !important; font-size:10px !important; }
+  .fx-bar { grid-template-columns:96px 1fr 108px !important; font-size:10px !important; }
+  .fx-tiles { grid-template-columns:repeat(2,1fr) !important; }
+  .fx-tile b { font-size:20px !important; }
+  #fx-chart { height:180px !important; }
+</style>
+</head>
+<body>
+<div id="sub"></div>
+<div id="тело"><div class="empty">// беру с ПК…</div></div>
+<div id="беда"></div>
+<script type="module">
+const q = new URLSearchParams(location.search);
+const вид = q.get('kind') || 'facts', путь = q.get('path') || '', имя = q.get('name') || путь;
+const тело = document.getElementById('тело');
+(async () => {
+  let FX;
+  try {
+    FX = await import('/static/facts-ui.js');
+  } catch (e) {
+    тело.innerHTML = '';
+    document.getElementById('беда').textContent = 'не удалось взять окно с ПК: ' + (e && e.message || e);
+    return;
+  }
+  const esc = s => String(s ?? '').replace(/[&<>"']/g,
+    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  FX.настроить({
+    // Токен не нужен: ручки ходят через трубу, а она сама с ключом.
+    api: (p, o = {}) => fetch(p, o),
+    esc,
+    nothing: (what, where) => `<div class="empty">// ${what}<br><code>${esc(where)}</code></div>`,
+    paint: ({ sub, html }) => {
+      document.getElementById('sub').textContent = sub || '';
+      тело.innerHTML = html;
+    },
+  });
+  const ячейка = { path: путь };
+  if (вид === 'spend') await FX.openSpend(ячейка, имя);
+  else await FX.openFacts(ячейка, имя);
+})();
+</script>
+</body>
+</html>

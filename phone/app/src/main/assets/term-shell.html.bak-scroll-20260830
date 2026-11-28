@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>терминал</title>
+
+<!--
+  Оправа для настоящего xterm.
+
+  До этого здесь была «Времянка» — она снимала управляющие последовательности и
+  показывала то, что осталось. Для чтения вывода этого хватало, а для работы —
+  нет: движок перерисовывает кадр, возвращая каретку и переписывая строки, а
+  времянка про перерисовку не знала и **дописывала** их. Отсюда и «каждый кадр
+  съезжает», и «анимации плывут»: на экране копились все кадры сразу.
+
+  Разбирать это самому значит написать свой эмулятор терминала. Он уже есть —
+  тот же, что рисует терминал в панели, — и приезжает по трубе вместе со своей
+  темой. Совпадение с ПК выходит не достигнутым, а данным по построению.
+-->
+
+<link rel="stylesheet" href="/static/vendor/xterm.css">
+<style>
+  html, body {
+    margin:0; padding:0; height:100%; background:#000; overflow:hidden;
+    overscroll-behavior:none; -webkit-tap-highlight-color:transparent;
+  }
+  #сцена { position:fixed; inset:0; padding:2px }
+  #беда {
+    position:absolute; left:8px; right:8px; bottom:8px; display:none; z-index:6;
+    background:#16161c; border:1px solid #f43f5e; border-radius:6px; padding:8px 10px;
+    color:#f5f0f0; font:400 12px/1.45 monospace;
+  }
+  #ждём {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    color:#7a7a8a; font:400 13px monospace; z-index:4;
+  }
+</style>
+</head>
+<body>
+<div id="сцена"></div>
+<div id="ждём">// беру терминал с ПК…</div>
+<div id="беда"></div>
+
+<script src="/static/vendor/xterm.js"></script>
+<script src="/static/vendor/addon-fit.js"></script>
+<script>
+const сказать = т => {
+  const el = document.getElementById('беда');
+  el.textContent = т;
+  el.style.display = т ? 'block' : 'none';
+};
+
+(function () {
+  if (typeof Terminal !== 'function') {
+    document.getElementById('ждём').style.display = 'none';
+    сказать('терминал не приехал с ПК: связи нет или панель не отвечает');
+    return;
+  }
+  document.getElementById('ждём').style.display = 'none';
+
+  /*
+   * Тема и шрифт — те же, что в панели (`app/static/index.html`). Это не
+   * украшение: Claude Code с темой dark-ansi рисует ровно шестнадцатью цветами
+   * ANSI, и своя палитра поменяла бы вид сессии.
+   */
+  const терм = new Terminal({
+    fontFamily: "'Cascadia Mono','Cascadia Code',Consolas,ui-monospace,monospace",
+    fontSize: 11, lineHeight: 1.2, letterSpacing: 0,
+    cursorBlink: true, cursorStyle: 'block', scrollback: 20000,
+    // Пальцем прокручивают, а не колесом: без этого прокрутка на телефоне
+    // работает рывками по три строки.
+    fastScrollModifier: 'none',
+    theme: {
+      background: '#000000', foreground: '#FFFFFF',
+      cursor: '#00FF00', cursorAccent: '#000000',
+      selectionBackground: 'rgba(0,255,0,.25)',
+      black: '#000000', red: '#FF3333', green: '#33FF33', yellow: '#FFFF33',
+      blue: '#3366FF', magenta: '#FF33FF', cyan: '#33FFFF', white: '#E0E0E0',
+      brightBlack: '#666666', brightRed: '#FF0000', brightGreen: '#00FF00',
+      brightYellow: '#FFFF00', brightBlue: '#0066FF', brightMagenta: '#FF00FF',
+      brightCyan: '#00FFFF', brightWhite: '#FFFFFF',
+    },
+  });
+  const подгон = new FitAddon.FitAddon();
+  терм.loadAddon(подгон);
+  терм.open(document.getElementById('сцена'));
+  подгон.fit();
+  window.терм = терм;
+
+  /*
+   * Размер сообщаем на ПК: без этого движок рисует в свои сто двадцать
+   * колонок, а на телефоне их вдвое меньше, и каждая строка переносится
+   * посреди слова. Сообщаем и при повороте экрана.
+   */
+  const сказатьРазмер = () => ПК.size(терм.rows, терм.cols);
+  new ResizeObserver(() => {
+    try { подгон.fit(); } catch (e) { /* сцена ещё без размеров */ }
+    сказатьРазмер();
+  }).observe(document.getElementById('сцена'));
+
+  // Набранное в самом терминале уходит в сессию: так работают ответы «да/нет»
+  // и сочетания вроде Ctrl+C, которых в поле ввода не наберёшь.
+  терм.onData(d => ПК.input(d));
+
+  let первое = true;
+  window.пульт = {
+    /*
+     * Байты приходят в base64: поток двоичный, а через мост в другой язык
+     * ходит только строка. Прогонять его как текст значило бы потерять всё,
+     * что не UTF-8, — а это ровно управляющие последовательности.
+     */
+    писать: b64 => {
+      const bin = atob(b64);
+      const buf = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      терм.write(buf, () => {
+        // Первым куском приходит вся накопленная лента. Прокручиваем в конец,
+        // когда она разобрана: xterm разбирает написанное не мгновенно.
+        if (первое) { первое = false; терм.scrollToBottom(); }
+      });
+      сказать('');
+    },
+    вконец: () => терм.scrollToBottom(),
+    очистить: () => { терм.reset(); первое = true; },
+    сказать: т => сказать(т),
+    кегль: на => {
+      терм.options.fontSize = Math.max(6, Math.min(24, терм.options.fontSize + на));
+      try { подгон.fit(); } catch (e) { /* пусто */ }
+      сказатьРазмер();
+    },
+  };
+
+  сказатьРазмер();
+  ПК.ready();
+})();
+</script>
+</body>
+</html>

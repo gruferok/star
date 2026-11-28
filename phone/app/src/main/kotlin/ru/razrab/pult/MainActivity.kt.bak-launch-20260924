@@ -1,0 +1,2040 @@
+package ru.razrab.pult
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import android.util.Base64
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import org.json.JSONObject
+
+// Палитра перенесена значениями из панели, а не подобрана на глаз: панель и
+// телефон должны выглядеть одним изделием.
+val ПУСТОТА = Color(0xFF030304)
+val РОЗОВЫЙ = Color(0xFFFF3D7F)
+val ЖЁЛТЫЙ = Color(0xFFEAB308)
+val ЖИВОЙ = Color(0xFF22C55E)
+val СЕРЫЙ = Color(0xFF8A8A94)
+val ТУСКЛЫЙ = Color(0xFF6A6A7A)
+val ПОЛОТНО = Color(0xFF0B0B0F)
+val ГРАНЬ = Color(0xFF1E1E28)
+val БЕЛЫЙ = Color(0xFFF5F0F0)
+// Таймер кэша в шапке терминала: те же пороги и цвета, что у таймера на ПК.
+val ЗЕЛЁНЫЙ_КЭШ = Color(0xFF22C55E)
+val КРАСНЫЙ_КЭШ = Color(0xFFF43F5E)
+
+/** Цвет состояния — те же значения, что у `STCOL` в панели. */
+private val ЦВЕТ_СОСТОЯНИЯ = mapOf(
+    "busy" to Color(0xFFEAB308),
+    "shell" to Color(0xFF2DD4BF),
+    "idle" to Color(0xFF7A7A8A),
+    "waiting" to Color(0xFF38BDF8),
+)
+
+/** Цвет офиса приезжает строкой: считает его панель, чтобы правило было одно. */
+private fun цветИз(строка: String, иначе: Color): Color =
+    if (строка.isEmpty()) иначе
+    else runCatching { Color(android.graphics.Color.parseColor(строка)) }.getOrDefault(иначе)
+
+/** Столько же знаков, сколько показывает панель: 34.5M, 12k, 900. */
+private fun числом(n: Long): String = when {
+    n >= 1_000_000 -> String.format("%.1fM", n / 1e6)
+    n >= 1_000 -> "${Math.round(n / 1000.0)}k"
+    else -> n.toString()
+}
+
+/**
+ * Те же два шрифта, что и в панели: витринный на имена, машинка на всё
+ * служебное. Лежат в приложении — они нужны с первого кадра, а первый кадр
+ * бывает и до того, как поднимется труба.
+ *
+ * Поднимаются один раз при запуске: собирать `FontFamily` в составлении экрана
+ * значит перечитывать шрифт из активов на каждую перерисовку списка.
+ */
+object Шрифты {
+    lateinit var витрина: FontFamily
+        private set
+    lateinit var машинка: FontFamily
+        private set
+
+    fun поднять(ctx: android.content.Context) {
+        if (::витрина.isInitialized) return
+        витрина = runCatching {
+            FontFamily(Font("fonts/bebas.ttf", ctx.assets))
+        }.getOrDefault(FontFamily.SansSerif)
+        машинка = runCatching {
+            FontFamily(Font("fonts/plex.ttf", ctx.assets))
+        }.getOrDefault(FontFamily.Monospace)
+    }
+}
+
+/**
+ * Витринный шрифт держит только латиницу.
+ *
+ * Bebas Neue — заглавные латинские и ничего больше. В браузере недостающий знак
+ * подменяется соседним шрифтом сам, на Android — нет: вместо кириллицы вышли бы
+ * пустые прямоугольники. Поэтому русское имя (единственное такое — «оболочка»)
+ * рисуется обычным шрифтом, а латинское заглавными, как на ПК.
+ */
+private fun поВитрине(имя: String) = имя.all { it.code in 32..126 }
+
+/** Куда смотрит человек. */
+private sealed interface Где {
+    object Граф : Где
+    data class Терминал(val id: String) : Где
+    /**
+     * Запуск сессий — всегда в конкретном офисе.
+     *
+     * Путь здесь не «уже введённое значение поля», а сам предмет экрана:
+     * человек ткнул в офис на графе, и разговор идёт про него. Пустой путь
+     * остаётся законным ровно для одного входа — из ящика, где офис ещё не
+     * выбран.
+     */
+    data class Запуск(val путь: String = "", val подпись: String = "") : Где
+    object Сырое : Где
+}
+
+class MainActivity : ComponentActivity() {
+
+    private var труба: Труба? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Ставим до всего остального: без записи от падения остаётся одно
+        // «упало через семь секунд», а по такому описанию не чинится ничего.
+        Срыв.ловить(this)
+        Шрифты.поднять(this)
+        Срыв.веха(this, "запуск, Android ${android.os.Build.VERSION.SDK_INT}, " +
+                        "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
+        setContent {
+            MaterialTheme(colorScheme = darkColorScheme(background = ПУСТОТА,
+                                                        surface = ПОЛОТНО,
+                                                        primary = РОЗОВЫЙ)) {
+                Surface(Modifier.fillMaxSize(), color = ПУСТОТА) { Пульт() }
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        труба?.закрыть()
+        труба = null
+        super.onDestroy()
+    }
+
+    @Composable
+    private fun Пульт() {
+        var связка by remember { mutableStateOf(Связка.прочитать(this)) }
+        // К записи о срыве подшиваем дневник вех: он говорит, докуда дошли, и
+        // выручает как раз тогда, когда самой записи нет.
+        var срыв by remember {
+            mutableStateOf(Срыв.прочитать(this)?.let {
+                it + "\n\n— дневник —\n" + Срыв.дневникТекст(this)
+            })
+        }
+        val текущая = связка
+
+        val запись = срыв
+        if (запись != null) {
+            ЭкранСрыва(запись, закрыть = { Срыв.забыть(this); срыв = null })
+            return
+        }
+
+        if (текущая == null) {
+            ЭкранСвязки(принять = { новая ->
+                новая.сохранить(this)
+                Срыв.веха(this, "связка принята и записана")
+                связка = новая
+            })
+            return
+        }
+
+        val т = remember(текущая) {
+            Срыв.веха(this, "строю трубу")
+            Труба(this, текущая).also { труба = it }
+        }
+        // Подключаемся не в составлении экрана, а отдельным действием: побочные
+        // дела в составлении Compose вправе выполнить дважды.
+        LaunchedEffect(т) { т.открыть() }
+
+        var где by remember { mutableStateOf<Где>(Где.Граф) }
+        BackHandler(enabled = где != Где.Граф) { где = Где.Граф }
+
+        when (val г = где) {
+            is Где.Граф -> Главный(
+                т,
+                открыть = { где = Где.Терминал(it) },
+                новая = { путь, подпись -> где = Где.Запуск(путь, подпись) },
+                сырое = { где = Где.Сырое },
+                забыть = {
+                    т.закрыть()
+                    Связка.забыть(this)
+                    связка = null
+                })
+            is Где.Терминал -> ЭкранТерминала(т, г.id, назад = { где = Где.Граф })
+            is Где.Запуск -> ЭкранЗапуска(т, г.путь, г.подпись,
+                                          назад = { где = Где.Граф },
+                                          открыть = { где = Где.Терминал(it) })
+            is Где.Сырое -> ЭкранСырого(т, назад = { где = Где.Граф })
+        }
+    }
+}
+
+/* ── главный экран: граф с двумя ящиками ────────────────────────────────── */
+
+/**
+ * Граф во весь экран, список выезжает слева, управление графом справа.
+ *
+ * Порядок описан человеком и отличается от настольного намеренно: на шести
+ * дюймах постоянные панели съедают то самое место, ради которого граф и рисуют.
+ * Поэтому ящики выезжают по нажатию и уезжают обратно, а холст остаётся целым.
+ */
+@Composable
+private fun Главный(т: Труба, открыть: (String) -> Unit,
+                    новая: (String, String) -> Unit,
+                    сырое: () -> Unit, забыть: () -> Unit) {
+    val состояние by т.состояние.collectAsState()
+    val парк by т.парк.collectAsState()
+    val беда by т.беда.collectAsState()
+
+    var слева by remember { mutableStateOf(false) }
+    var справа by remember { mutableStateOf(false) }
+    // Сессиями, а не проектами: список сессий отвечает на первый вопрос, с
+    // которым сюда заходят, — «что сейчас идёт», — и каждая строка сама
+    // называет свой офис, так что проекты из него всё равно видны.
+    var сессиями by remember { mutableStateOf(true) }
+    var замечание by remember { mutableStateOf("") }
+    var яркость by remember { mutableFloatStateOf(1f) }
+    // Открытый раздел ячейки — см. `ПанельРаздела`.
+    var раздел by remember { mutableStateOf<Раздел?>(null) }
+    val пульт = remember { ГрафПульт() }
+    val уровень by пульт.уровень.collectAsState()
+
+    BackHandler(enabled = слева || справа || раздел != null) {
+        слева = false; справа = false; раздел = null
+    }
+
+    // Ящики открываются поодиночке. Два разом на телефон не помещаются: они
+    // сходятся посередине, накрывают друг друга и закрывать приходится наугад.
+    val переключитьЛевый = { слева = !слева; справа = false }
+    val переключитьПравый = { справа = !справа; слева = false }
+
+    /**
+     * Нажатие по строке списка.
+     *
+     * Наблюдаемую сессию открыть нечем: у неё нет tty, панель отдаёт по ней
+     * отказ. Молча ничего не делать нельзя — строка выглядела бы сломанной, —
+     * поэтому говорим вслух, чем она отличается.
+     */
+    val открытьСессию: (Парк.Сессия) -> Unit = { с ->
+        замечание = ""
+        if (с.подУправлением) {
+            слева = false
+            открыть(с.управляемый)
+        } else {
+            замечание = "«${с.имя}» запущена не панелью — её видно, но терминала у неё нет"
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        ГрафВеб(т, пульт, наЗону = { зона ->
+            when (зона.вид) {
+                // Нажатие по сессии открывает терминал — но подключиться можно
+                // только к управляемой, а граф зовёт её транскриптным именем.
+                "session" -> {
+                    val d = runCatching { JSONObject(зона.данные) }.getOrNull()
+                    val с = d?.let { парк.поГрафу(it.optString("sid"), it.optInt("pid")) }
+                    if (с != null && с.подУправлением) открыть(с.управляемый)
+                    else { сессиями = true; слева = true }
+                }
+                // Ячейка запуска и разделы офиса — окном поверх графа, как
+                // на ПК. Раньше запуск уводил на отдельный экран, а остальные
+                // ячейки — в ящик со списком проектов, то есть на другую
+                // страницу; к графу возвращались через «назад», а ткнуть в
+                // соседнюю ячейку сразу было нельзя. Путь офиса граф приносит
+                // вместе с нажатием, и раздел открывается на уже выбранном
+                // офисе — искать его в списке заново не приходится.
+                "launch", "office", "tasks", "store", "journal", "memory",
+                "facts", "spend" -> {
+                    слева = false; справа = false
+                    раздел = Раздел(зона.вид, зона.путь,
+                                    runCatching { JSONObject(зона.ячейка) }
+                                        .getOrDefault(JSONObject()))
+                }
+                // У своих ячеек офиса и у субагента раздела нет и на ПК;
+                // показать список честнее, чем выдумывать им поведение.
+                else -> { сессиями = false; слева = true }
+            }
+        }, modifier = Modifier.fillMaxSize())
+
+        // Затемнение под открытым ящиком. Это главный способ его убрать: по
+        // холсту рядом человек попадает не глядя, а искать ту же кнопку, что
+        // открыла, приходится глазами.
+        if (слева || справа) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Color(0x99000000))
+                    .clickable(indication = null,
+                               interactionSource = remember { MutableInteractionSource() }) {
+                        слева = false; справа = false
+                    }
+            )
+        }
+
+        val снизу = замечание.ifEmpty { беда }
+        if (снизу.isNotEmpty()) {
+            Text(снизу, color = ЖЁЛТЫЙ, fontSize = 11.sp, maxLines = 2,
+                 overflow = TextOverflow.Ellipsis,
+                 modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp))
+        }
+
+        AnimatedVisibility(
+            visible = слева,
+            enter = slideInHorizontally { -it },
+            exit = slideOutHorizontally { -it },
+            modifier = Modifier.align(Alignment.CenterStart),
+        ) {
+            ЛевыйЯщик(парк, сессиями, переключить = { сессиями = !сессиями },
+                      открыть = открытьСессию,
+                      новая = { путь, подпись -> слева = false; новая(путь, подпись) },
+                      сырое = { слева = false; сырое() },
+                      забыть = забыть)
+        }
+
+        AnimatedVisibility(
+            visible = справа,
+            enter = slideInHorizontally { it },
+            exit = slideOutHorizontally { it },
+            modifier = Modifier.align(Alignment.CenterEnd),
+        ) {
+            ПравыйЯщик(
+                уровень, яркость, пульт,
+                яркостью = { яркость = it; пульт.яркость(it) },
+                сколько = "${парк.проекты.size} проектов, ${парк.сессии.size} сессий")
+        }
+
+        // Раздел ячейки — поверх графа, снизу, как настольный раздел справа от
+        // карты. Не отдельный экран: закрыл — и граф на месте, ткнуть в
+        // соседнюю ячейку можно сразу.
+        раздел?.let { р ->
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Color(0x99000000))
+                    .clickable(indication = null,
+                               interactionSource = remember { MutableInteractionSource() }) {
+                        раздел = null
+                    }
+            )
+            Box(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .fillMaxHeight(0.74f)
+                    .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp))
+                    .background(ПОЛОТНО)
+                    // Нажатия по самому разделу не должны проваливаться в
+                    // затемнение и закрывать его.
+                    .clickable(indication = null,
+                               interactionSource = remember { MutableInteractionSource() }) {}
+            ) {
+                ПанельРаздела(т, парк, р, закрыть = { раздел = null }, открыть = открыть,
+                              обновить = { пульт.обновить() })
+            }
+        }
+
+        // Шапка рисуется последней и потому лежит поверх ящиков. Раньше она
+        // была первой, ящик её накрывал — и кнопка, которой он открыт, переставала
+        // нажиматься. Закрыть его было нечем, кроме системного «назад».
+        Row(Modifier.fillMaxWidth().padding(10.dp, 12.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Кнопка(if (слева) "✕" else "☰", переключитьЛевый)
+            Spacer(Modifier.width(10.dp))
+            Text(when (состояние) {
+                Труба.Состояние.ЕСТЬ -> "на связи"
+                Труба.Состояние.ЗВОНИМ -> "звоним…"
+                Труба.Состояние.НЕТ -> "связи нет"
+            }, color = if (состояние == Труба.Состояние.ЕСТЬ) ЖИВОЙ else ЖЁЛТЫЙ,
+               fontSize = 12.sp)
+            Spacer(Modifier.weight(1f))
+            Кнопка(if (справа) "✕" else "⚙", переключитьПравый)
+        }
+    }
+}
+
+/**
+ * Три полоски расхода: пятичасовое окно, недельное и помодельное Fable.
+ *
+ * То же, что стоит сверху панели на ПК, и по той же причине: процент аккаунта
+ * — единственное, что отвечает на вопрос «сколько ещё можно работать», а
+ * узнавать об упоре по отказу поздно. Цвет меняется на восьмидесяти процентах
+ * и на девяноста пяти: до восьмидесяти смотреть не на что.
+ *
+ * Нет лимитов — нет и полосок: пустая рамка на их месте говорила бы «расход
+ * ноль», а правда в том, что панель ещё ничего не сообщила. По той же причине
+ * пропускается целиком окно без `pct` — см. `естьДоля`.
+ *
+ * Окна `fable` может не быть вовсе: понедельный расход по моделям зависит от
+ * подписки и от того, отдал ли сервер помодельное окно. Отсутствие ключа —
+ * обычное состояние, а не сбой: полосок тогда остаётся две.
+ */
+@Composable
+private fun ПолоскиЛимитов(лимиты: JSONObject?) {
+    if (лимиты == null) return
+    // Порядок тот же, что в панели на ПК: короткое окно сверху.
+    val окна = listOf("5 часов" to лимиты.optJSONObject("5h"),
+                      "7 дней" to лимиты.optJSONObject("7d"),
+                      "Fable" to лимиты.optJSONObject("fable"))
+        .filter { естьДоля(it.second) }
+    if (окна.isEmpty()) return
+    Column(Modifier.padding(top = 2.dp, bottom = 2.dp)) {
+        окна.forEachIndexed { н, (имя, окно) ->
+            // Просвет ставится перед следующей полоской, а не после текущей:
+            // иначе от ненарисованного окна оставалась бы дыра на его месте.
+            if (н > 0) Spacer(Modifier.height(4.dp))
+            Полоска(имя, окно)
+        }
+        ВозрастПоказаний(лимиты)
+    }
+}
+
+/**
+ * Есть ли в окне доля расхода.
+ *
+ * `optDouble("pct", 0.0)` на `JSONObject.NULL` не бросает, а тихо отдаёт
+ * подставку — то есть «панель ничего не сообщила» нарисовалось бы зелёным
+ * нулём, самым спокойным из возможных видов. Отличать отсутствие данных от
+ * настоящего нуля приходится до разбора.
+ */
+private fun естьДоля(окно: JSONObject?): Boolean =
+    окно != null && !окно.isNull("pct")
+
+/**
+ * Возраст показаний — но только когда он уже о чём-то говорит.
+ *
+ * Движок шлёт строку состояния, когда рисует, а не по часам: у замолчавшей
+ * сессии проценты застывают и продолжают выглядеть свежими. До двух минут
+ * молчим — это обычное дыхание работы; порог и слова те же, что в настольной
+ * панели (`app/static/index.html`, `renderLimits`).
+ */
+@Composable
+private fun ВозрастПоказаний(лимиты: JSONObject) {
+    // Та же ловушка, что и с `pct`: без проверки на пустоту подставка сделала
+    // бы из «неизвестно когда» бодрое «только что».
+    if (лимиты.isNull("свежесть")) return
+    val возраст = лимиты.optDouble("свежесть", -1.0)
+    if (возраст <= 120) return
+    Text("данные ${черезСколько(возраст)} назад", color = ТУСКЛЫЙ, fontSize = 9.sp,
+         modifier = Modifier.padding(top = 3.dp))
+}
+
+@Composable
+private fun Полоска(имя: String, окно: JSONObject?) {
+    if (окно == null || !естьДоля(окно)) return
+    val доля = окно.optDouble("pct", 0.0).coerceIn(0.0, 100.0)
+    val цвет = when {
+        доля >= 95 -> РОЗОВЫЙ
+        доля >= 80 -> ЖЁЛТЫЙ
+        else -> ЖИВОЙ
+    }
+    // `left_sec` приходит пустым, когда сроку сброса неоткуда взяться. Здесь
+    // подставка безобидна: на нуле `черезСколько` отдаёт пустую строку и срок
+    // просто не пишется — в отличие от `pct`, где ноль читался бы как «расход
+    // ноль».
+    val осталось = if (окно.isNull("left_sec")) 0.0 else окно.optDouble("left_sec", 0.0)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(имя, color = ТУСКЛЫЙ, fontSize = 10.sp, modifier = Modifier.width(52.dp))
+        Box(
+            Modifier
+                .weight(1f)
+                .height(5.dp)
+                .background(ГРАНЬ, RoundedCornerShape(3.dp))
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth((доля / 100.0).toFloat())
+                    .height(5.dp)
+                    .background(цвет, RoundedCornerShape(3.dp))
+            )
+        }
+        Spacer(Modifier.width(6.dp))
+        Text("${доля.toInt()}%", color = цвет, fontSize = 10.sp,
+             modifier = Modifier.width(34.dp))
+        // Срок до сброса: без него процент не говорит ничего. «61 % за семь
+        // часов до сброса» спокойно, «61 % за пять дней» — уже беда.
+        Text(черезСколько(осталось), color = ТУСКЛЫЙ, fontSize = 10.sp)
+    }
+}
+
+/** Сколько осталось до сброса, словами: секунды в таком масштабе не читаются. */
+private fun черезСколько(секунд: Double): String = when {
+    секунд <= 0 -> ""
+    секунд < 3600 -> "${(секунд / 60).toInt()} мин"
+    секунд < 86400 -> "${(секунд / 3600).toInt()} ч"
+    else -> "${(секунд / 86400).toInt()} дн"
+}
+
+@Composable
+private fun Вкладка(имя: String, выбрана: Boolean, нажали: () -> Unit) {
+    Box(
+        Modifier
+            .background(if (выбрана) Color(0x33FF3D7F) else Color.Transparent,
+                        RoundedCornerShape(8.dp))
+            .clickable(onClick = нажали)
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+    ) {
+        Text(имя, color = if (выбрана) РОЗОВЫЙ else СЕРЫЙ, fontSize = 14.sp)
+    }
+}
+
+@Composable
+private fun Кнопка(знак: String, нажали: () -> Unit) {
+    Box(
+        Modifier
+            .background(Color(0xE60B0B0F), RoundedCornerShape(10.dp))
+            .clickable(onClick = нажали)
+            .padding(horizontal = 14.dp, vertical = 8.dp)
+    ) { Text(знак, color = РОЗОВЫЙ, fontSize = 16.sp) }
+}
+
+/**
+ * Кнопка в один знак и без запаса ширины.
+ *
+ * `TextButton` держит наименьшую ширину в 58 dp — шесть таких кнопок съедают
+ * весь экран телефона, и шапка терминала выезжала за край. Здесь ширина ровно
+ * по знаку с полями; область нажатия при этом остаётся высотой в шапку, то есть
+ * пальцем попадаешь.
+ */
+@Composable
+private fun Значок(знак: String, цвет: Color, нажали: () -> Unit) {
+    Box(
+        Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClick = нажали)
+            .padding(horizontal = 9.dp, vertical = 8.dp)
+    ) { Text(знак, color = цвет, fontSize = 15.sp) }
+}
+
+/**
+ * Спросить, прежде чем убивать.
+ *
+ * Кнопка стоит рядом с изменением кегля, и промах по ней стоил бы работы
+ * сессии. На ПК то же самое спрашивается подтверждением.
+ */
+@Composable
+private fun ПодтвердитьУбийство(имя: String, отмена: () -> Unit, убить: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = отмена,
+        containerColor = ПОЛОТНО,
+        title = { Text("Закрыть «$имя»?", color = БЕЛЫЙ, fontSize = 17.sp) },
+        text = {
+            Text("Процесс сессии будет завершён. Переписка останется в " +
+                 "транскрипте — её можно продолжить через --resume.",
+                 color = СЕРЫЙ, fontSize = 13.sp)
+        },
+        confirmButton = {
+            TextButton(onClick = убить) { Text("закрыть", color = РОЗОВЫЙ) }
+        },
+        dismissButton = {
+            TextButton(onClick = отмена) { Text("отмена", color = СЕРЫЙ) }
+        },
+    )
+}
+
+/** Волосяная черта между строками — та же, что разделяет полосы на ПК. */
+@Composable
+private fun Разделитель() {
+    Box(Modifier.fillMaxWidth().height(1.dp).background(ГРАНЬ))
+}
+
+/**
+ * Заголовок офиса в списке проектов.
+ *
+ * Написан в том же ключе, что и строка сессии, — цветная грань, имя витриной,
+ * служебное машинкой, — чтобы одно не выглядело чужим среди другого: это по
+ * жалобе «понять, что от чего, невозможно».
+ */
+@Composable
+private fun ЗаголовокПроекта(п: Парк.Проект, сессий: Int, раскрыт: Boolean,
+                             нажали: () -> Unit, запустить: () -> Unit) {
+    val цвет = цветИз(п.цвет, ГРАНЬ)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .clickable(onClick = нажали),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.width(3.dp).fillMaxHeight().background(if (п.живой) цвет else ГРАНЬ))
+        Row(
+            Modifier.weight(1f).padding(start = 9.dp, end = 6.dp,
+                                        top = 9.dp, bottom = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(7.dp)
+                    .background(if (п.живой) ЖИВОЙ else Color(0xFF3A3A4A),
+                                RoundedCornerShape(4.dp)))
+            Spacer(Modifier.width(9.dp))
+            val витринное = поВитрине(п.подпись)
+            Text(if (витринное) п.подпись.uppercase() else п.подпись,
+                 color = if (п.живой) БЕЛЫЙ else СЕРЫЙ, fontSize = 16.sp,
+                 fontFamily = if (витринное) Шрифты.витрина else FontFamily.SansSerif,
+                 letterSpacing = 0.04.em, maxLines = 1,
+                 overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            if (п.задач > 0) {
+                Spacer(Modifier.width(6.dp))
+                Text("◫${п.задач}", color = ЖЁЛТЫЙ, fontSize = 11.sp,
+                     fontFamily = Шрифты.машинка)
+            }
+            Spacer(Modifier.width(8.dp))
+            Text(if (сессий > 0) "$сессий ${if (раскрыт) "▾" else "▸"}" else "—",
+                 color = if (сессий > 0) цвет else ГРАНЬ, fontSize = 11.sp,
+                 fontFamily = Шрифты.машинка)
+        }
+        // Запуск прямо отсюда — второй вход в тот же экран, что и с графа.
+        // Строка проекта уже занята раскрытием списка сессий, поэтому кнопка
+        // своя: одно нажатие не может значить и «покажи», и «запусти».
+        TextButton(onClick = запустить,
+                   modifier = Modifier.padding(end = 2.dp)) {
+            Text("▶", color = РОЗОВЫЙ, fontSize = 13.sp)
+        }
+    }
+}
+
+/** Как офис подписан в парке: по пути с графа. Не нашёлся — сойдёт и путь. */
+private fun подписьОфиса(парк: Парк, путь: String): String =
+    парк.проекты.firstOrNull { it.путь.equals(путь, ignoreCase = true) }?.подпись
+        ?: путь.substringAfterLast('\\').ifEmpty { путь }
+
+@Composable
+private fun ЛевыйЯщик(парк: Парк, сессиями: Boolean, переключить: () -> Unit,
+                      открыть: (Парк.Сессия) -> Unit,
+                      новая: (String, String) -> Unit,
+                      сырое: () -> Unit, забыть: () -> Unit) {
+    // Раскрыт один проект за раз: список остаётся списком проектов, а не
+    // разворачивается во всё сразу.
+    var раскрытый by remember { mutableStateOf<String?>(null) }
+
+    Column(
+        Modifier
+            .fillMaxHeight()
+            // Доля ширины, а не жёсткие 310 dp: на узком телефоне столько
+            // занимало весь экран, холста рядом не оставалось, и промахнуться
+            // мимо ящика — то есть закрыть его — было негде.
+            .fillMaxWidth(0.86f)
+            .widthIn(max = 340.dp)
+            // Непрозрачный намеренно: сквозь полупрозрачный ящик просвечивают
+            // подписи графа, и читать список становится трудно ровно там, где
+            // он и нужен.
+            .background(ПОЛОТНО)
+            // Сверху — место под шапку: она лежит поверх ящика, иначе накрыла бы
+            // его первую строку.
+            .padding(start = 12.dp, end = 12.dp, top = 58.dp, bottom = 12.dp)
+    ) {
+        // Две вкладки вместо одной кнопки-перевёртыша: по единственной надписи
+        // «проекты» нельзя было понять, это нынешний список или тот, куда
+        // нажатие переведёт.
+        val сессии = парк.сессии
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Вкладка("сессии", сессиями) { if (!сессиями) переключить() }
+            Spacer(Modifier.width(6.dp))
+            Вкладка("проекты", !сессиями) { if (сессиями) переключить() }
+            Spacer(Modifier.weight(1f))
+            Text(if (сессиями) "${сессии.size}" else "${парк.проекты.size}",
+                 color = СЕРЫЙ, fontSize = 12.sp)
+        }
+        // Лимиты — только над сессиями: в списке проектов они не при чём, а
+        // место наверху дорогое.
+        if (сессиями) ПолоскиЛимитов(парк.лимиты)
+        Spacer(Modifier.height(6.dp))
+
+        LazyColumn(Modifier.weight(1f)) {
+            if (сессиями) {
+                if (сессии.isEmpty()) {
+                    item {
+                        Text("// живых сессий нет", color = СЕРЫЙ, fontSize = 12.sp,
+                             fontFamily = Шрифты.машинка,
+                             modifier = Modifier.padding(vertical = 10.dp))
+                    }
+                }
+                // Ключ составной: `m:`-часть у двух сессий совпадёт, если их
+                // транскрипты попали в одно дерево процессов. На ПК это всего
+                // лишь две строки с одним `data-key`, здесь — падение списка,
+                // а список падать не имеет права.
+                items(сессии, key = { it.ключ + "|" + it.sid }) { с ->
+                    Полоса(с) { открыть(с) }
+                    Разделитель()
+                }
+            } else {
+                items(парк.проекты, key = { it.путь }) { п ->
+                    val свои = сессии.filter { it.путь.equals(п.путь, ignoreCase = true) }
+                    val раскрыт = п.путь == раскрытый
+                    Column(Modifier.fillMaxWidth()) {
+                        ЗаголовокПроекта(п, свои.size, раскрыт,
+                            нажали = { раскрытый = if (раскрыт) null else п.путь },
+                            запустить = { новая(п.путь, п.подпись) })
+                        // Сессии видны только у раскрытого проекта и с отступом.
+                        // Прежде они шли следом за каждым заголовком сплошной
+                        // лентой: на десятке проектов список превращался в кашу,
+                        // где не отличить проект от сессии.
+                        if (раскрыт) {
+                            for (с in свои) Полоса(с, отступ = true) { открыть(с) }
+                            if (свои.isEmpty()) {
+                                Text("// сессий нет", color = СЕРЫЙ, fontSize = 11.sp,
+                                     fontFamily = Шрифты.машинка,
+                                     modifier = Modifier.padding(start = 26.dp,
+                                                                 bottom = 8.dp))
+                            }
+                        }
+                        Разделитель()
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(6.dp))
+        // Без офиса: экран запуска сам покажет парк и спросит каталог. Это
+        // запасной вход — обычный лежит на графе и на строке проекта.
+        TextButton(onClick = { новая("", "") }, modifier = Modifier.fillMaxWidth()) {
+            Text("+ новая сессия", color = РОЗОВЫЙ, fontSize = 14.sp)
+        }
+        TextButton(onClick = сырое, modifier = Modifier.fillMaxWidth()) {
+            Text("сырой доступ к панели", color = СЕРЫЙ, fontSize = 13.sp)
+        }
+        TextButton(onClick = забыть, modifier = Modifier.fillMaxWidth()) {
+            Text("забыть связку", color = СЕРЫЙ, fontSize = 12.sp)
+        }
+    }
+}
+
+/**
+ * Управление графом.
+ *
+ * Кнопки те же, что в настольной панели, потому что и граф тот же: вписать,
+ * приблизить, разложить, снять закрепление, яркость связей. Уровень
+ * подробности не переключается кнопкой — он следует за приближением, как на
+ * ПК, и показан здесь, чтобы было видно, чего ждать от щипка.
+ */
+@Composable
+private fun ПравыйЯщик(уровень: Int, яркость: Float, пульт: ГрафПульт,
+                       яркостью: (Float) -> Unit, сколько: String) {
+    Column(
+        Modifier
+            .fillMaxHeight()
+            .width(220.dp)
+            // Непрозрачный намеренно: сквозь полупрозрачный ящик просвечивает
+            // граф, и читать управление становится трудно ровно там, где оно и
+            // нужно.
+            .background(ПОЛОТНО)
+            .padding(start = 12.dp, end = 12.dp, top = 58.dp, bottom = 12.dp),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text("граф", color = РОЗОВЫЙ, fontSize = 15.sp)
+        Spacer(Modifier.height(4.dp))
+        Text(сколько, color = СЕРЫЙ, fontSize = 11.sp)
+        Spacer(Modifier.height(14.dp))
+
+        Text("⚙ " + listOf("ОБЗОР", "ГРУППЫ", "ЯЧЕЙКА").getOrElse(уровень) { "?" },
+             color = ЖЁЛТЫЙ, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+        Text("подробность растёт с приближением", color = СЕРЫЙ, fontSize = 10.sp)
+        Spacer(Modifier.height(10.dp))
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { пульт.отдалить() }) {
+                Text("−", color = РОЗОВЫЙ, fontSize = 22.sp)
+            }
+            TextButton(onClick = { пульт.вписать() }) {
+                Text("вписать", color = СЕРЫЙ, fontSize = 13.sp)
+            }
+            TextButton(onClick = { пульт.приблизить() }) {
+                Text("+", color = РОЗОВЫЙ, fontSize = 22.sp)
+            }
+        }
+
+        Spacer(Modifier.height(6.dp))
+        Text("яркость связей ${(яркость * 100).toInt()}%", color = СЕРЫЙ, fontSize = 12.sp)
+        Slider(value = яркость, onValueChange = яркостью, valueRange = 0f..2f,
+               colors = SliderDefaults.colors(thumbColor = РОЗОВЫЙ,
+                                              activeTrackColor = РОЗОВЫЙ))
+
+        Spacer(Modifier.height(6.dp))
+        TextButton(onClick = { пульт.разложить() }, modifier = Modifier.fillMaxWidth()) {
+            Text("разложить парк", color = РОЗОВЫЙ, fontSize = 13.sp)
+        }
+        TextButton(onClick = { пульт.открепить() }, modifier = Modifier.fillMaxWidth()) {
+            Text("снять закрепление", color = СЕРЫЙ, fontSize = 12.sp)
+        }
+        TextButton(onClick = { пульт.обновить() }, modifier = Modifier.fillMaxWidth()) {
+            Text("обновить сейчас", color = СЕРЫЙ, fontSize = 12.sp)
+        }
+    }
+}
+
+/**
+ * Строка сессии — та же, что в полосе настольной панели.
+ *
+ * Три яруса, и каждый отвечает на свой вопрос: **что** это (имя), **чьё** оно
+ * (офис и признак управления) и **как оно сейчас** (состояние, доля контекста,
+ * цена, помощники). Раньше здесь были движок, восемь знаков ключа и слово
+ * `running` — по такой строке нельзя было сказать ни от какого она проекта, ни
+ * чем занята, и «понять, что от чего» действительно было невозможно.
+ *
+ * Слева цветная грань офиса — тот же цвет, каким офис нарисован на графе:
+ * связь списка с графом держится на нём.
+ */
+@Composable
+private fun Полоса(с: Парк.Сессия, отступ: Boolean = false, нажали: () -> Unit) {
+    val цвет = цветИз(с.цвет, ГРАНЬ)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .clickable(onClick = нажали)
+            .padding(start = if (отступ) 14.dp else 0.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.width(3.dp).fillMaxHeight().background(цвет))
+        Row(
+            Modifier.weight(1f).padding(start = 9.dp, end = 6.dp,
+                                        top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(7.dp)
+                    .background(ЦВЕТ_СОСТОЯНИЯ[с.состояние] ?: СЕРЫЙ,
+                                RoundedCornerShape(4.dp)))
+            Spacer(Modifier.width(9.dp))
+            Column(Modifier.weight(1f)) {
+                val витринное = поВитрине(с.имя)
+                Text(if (витринное) с.имя.uppercase() else с.имя,
+                     color = БЕЛЫЙ, fontSize = 17.sp,
+                     fontFamily = if (витринное) Шрифты.витрина else FontFamily.SansSerif,
+                     letterSpacing = 0.04.em, maxLines = 1,
+                     overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(2.dp))
+                Text(с.офис.uppercase() + if (с.подУправлением) " · УПР" else "",
+                     color = цвет, fontSize = 10.sp, fontFamily = Шрифты.машинка,
+                     letterSpacing = 0.18.em, maxLines = 1,
+                     overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(2.dp))
+                Text(состояниеСловами(с), color = ТУСКЛЫЙ, fontSize = 11.sp,
+                     fontFamily = Шрифты.машинка, maxLines = 1,
+                     overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+/**
+ * Нижняя строка: состояние, доля контекста, цена, помощники.
+ *
+ * Доля и цена стоят рядом потому, что говорят о разном: доля — сколько
+ * осталось места, цена — сколько уже потрачено. Пока была одна доля, дорогая
+ * сессия и дешёвая выглядели одинаково.
+ */
+private fun состояниеСловами(с: Парк.Сессия): String = buildString {
+    append(с.подпись.ifEmpty { с.состояние.ifEmpty { "—" } })
+    с.ctx?.let { append(" · ctx ${Math.round(it)}%") }
+    if (с.цена > 0) append(" · ¤ ${числом(с.цена)}")
+    if (с.помощников > 0) append(" · ⑂${с.помощников}")
+}
+
+/* ── связка и срыв ──────────────────────────────────────────────────────── */
+
+/**
+ * Что случилось в прошлый раз.
+ *
+ * Показывается вместо всего остального и до всего остального: пока запись не
+ * прочитана, работать дальше незачем — именно она и объясняет, почему работать
+ * не получалось.
+ */
+@Composable
+private fun ЭкранСрыва(запись: String, закрыть: () -> Unit) {
+    val прокрутка = rememberScrollState()
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        Text("Прошлый запуск сорвался", color = РОЗОВЫЙ, fontSize = 20.sp)
+        Spacer(Modifier.height(4.dp))
+        Text("Покажите это на ПК — по такой записи беда чинится, " +
+             "по словам «упало через семь секунд» нет.",
+             color = СЕРЫЙ, fontSize = 13.sp)
+        Spacer(Modifier.height(12.dp))
+        SelectionContainer(Modifier.weight(1f)) {
+            Text(запись, color = Color(0xFFD8D8DE), fontSize = 11.sp,
+                 fontFamily = FontFamily.Monospace,
+                 modifier = Modifier.fillMaxWidth().verticalScroll(прокрутка))
+        }
+        Spacer(Modifier.height(12.dp))
+        Button(onClick = закрыть,
+               colors = ButtonDefaults.buttonColors(containerColor = РОЗОВЫЙ),
+               modifier = Modifier.fillMaxWidth()) { Text("прочитал, дальше") }
+    }
+}
+
+@Composable
+private fun ЭкранСвязки(принять: (Связка) -> Unit) {
+    var текст by remember { mutableStateOf("") }
+    var беда by remember { mutableStateOf("") }
+
+    Column(Modifier.fillMaxSize().padding(20.dp), Arrangement.Center) {
+        Text("Связка с ПК", color = РОЗОВЫЙ, fontSize = 24.sp)
+        Spacer(Modifier.height(12.dp))
+        Text("На ПК откройте панель и возьмите связку: /api/uplink/qr?raw=1 — " +
+             "она отдаёт ту же строку, что и картинка. Вставьте её сюда.",
+             color = СЕРЫЙ, fontSize = 14.sp)
+        Spacer(Modifier.height(20.dp))
+        OutlinedTextField(
+            value = текст,
+            onValueChange = { текст = it; беда = "" },
+            label = { Text("строка связки") },
+            modifier = Modifier.fillMaxWidth().height(180.dp),
+            textStyle = MaterialTheme.typography.bodySmall.copy(
+                fontFamily = FontFamily.Monospace),
+        )
+        if (беда.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            Text(беда, color = РОЗОВЫЙ, fontSize = 13.sp)
+        }
+        Spacer(Modifier.height(16.dp))
+        Button(
+            onClick = {
+                try {
+                    принять(Связка.разобрать(текст))
+                } catch (e: Exception) {
+                    беда = e.message ?: "не разобрано"
+                }
+            },
+            colors = ButtonDefaults.buttonColors(containerColor = РОЗОВЫЙ),
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text("связать") }
+    }
+}
+
+/* ── запуск сессий ──────────────────────────────────────────────────────── */
+
+/**
+ * Запуск сессий в конкретном офисе — то же, что ячейка «запуск сессий» на ПК.
+ *
+ * Экран открывается по нажатию на эту ячейку в графе и уже знает, о каком
+ * офисе речь. Раньше здесь был общий «новая сессия»: список всех проектов
+ * парка и поле пути. Человек, ткнув на графе в нужный проект, попадал в
+ * каталог и искал в нём тот же проект заново — то есть выбирал дважды. Теперь
+ * каталог показан, а не спрошен, и меняется только по отдельной просьбе.
+ *
+ * Способов начать работу два, как и на ПК: с нуля и продолжить последнюю
+ * (`--continue`). Оболочке продолжать нечего — у неё нет переписки, — поэтому
+ * у неё одна кнопка.
+ */
+@Composable
+private fun ЭкранЗапуска(т: Труба, проект: String, подпись: String,
+                         назад: () -> Unit, открыть: (String) -> Unit) {
+    // Набор запуска — пара «имя, движок»: движок решает, показывать ли выбор
+    // модели и есть ли что продолжать. Держать здесь свой список движков
+    // значило бы иметь вторую правду о них: на ПК движок добавляют четырьмя
+    // строками в config.json.
+    var наборы by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+    var набор by remember { mutableStateOf("") }
+    var путь by remember { mutableStateOf(проект) }
+    var модели by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+    var модель by remember { mutableStateOf("") }
+    var показатьПарк by remember { mutableStateOf(проект.isEmpty()) }
+    var беда by remember { mutableStateOf("") }
+    var занят by remember { mutableStateOf(false) }
+    val парк by т.парк.collectAsState()
+    val область = rememberCoroutineScope()
+    val движок = наборы.firstOrNull { it.first == набор }?.second.orEmpty()
+
+    LaunchedEffect(Unit) {
+        val о = т.запрос("GET", "/api/state")
+        if (о.status == 200) {
+            val л = JSONObject(String(о.body)).optJSONObject("launchers")
+            наборы = buildList {
+                л?.keys()?.forEach { имя ->
+                    add(имя to (л.optJSONObject(имя)?.optString("engine").orEmpty()))
+                }
+            }
+            if (наборы.isNotEmpty() && наборы.none { it.first == набор })
+                набор = наборы.first().first
+        } else {
+            беда = о.отказ.ifEmpty { "панель ответила ${о.status}" }
+        }
+        модели = моделиРоутера(т)
+    }
+
+    /** Поднять сессию: `дальше` — ключи движка сверх обычных. */
+    val поднять: (List<String>) -> Unit = { дальше ->
+        занят = true
+        беда = ""
+        область.launch {
+            // create: панель заводит каталог, если его нет, — но только
+            // внутри объявленных корней парка.
+            val тело = JSONObject()
+                .put("launcher", набор)
+                .put("cwd", путь)
+                .put("project", подпись)
+                .put("model", модель)
+                .put("extra", org.json.JSONArray(дальше))
+                .put("create", true)
+                .toString()
+            val о = т.запрос("POST", "/api/sessions", тело)
+            занят = false
+            if (о.status == 200) {
+                открыть(JSONObject(String(о.body)).optString("id"))
+            } else {
+                беда = о.отказ.ifEmpty {
+                    "панель ответила ${о.status}: ${String(о.body).take(160)}"
+                }
+            }
+        }
+    }
+
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = назад) { Text("← граф", color = РОЗОВЫЙ, fontSize = 14.sp) }
+            Spacer(Modifier.width(8.dp))
+            Text("запуск сессий", color = Color.White, fontSize = 16.sp)
+        }
+
+        // Про какой офис речь. Путь машинкой и в одну строку: он нужен, чтобы
+        // убедиться, что это тот самый каталог, а не чтобы его читать целиком.
+        if (путь.isNotEmpty()) {
+            Text(подпись.ifEmpty { путь }, color = БЕЛЫЙ, fontSize = 15.sp,
+                 maxLines = 1, overflow = TextOverflow.Ellipsis,
+                 modifier = Modifier.padding(top = 6.dp))
+            Text(путь, color = ТУСКЛЫЙ, fontSize = 11.sp,
+                 fontFamily = FontFamily.Monospace, maxLines = 1,
+                 overflow = TextOverflow.Ellipsis)
+            val свои = парк.сессии.filter { it.путь.equals(путь, ignoreCase = true) }
+            Text(if (свои.isEmpty()) "сессий сейчас нет"
+                 else "${свои.size} сейчас работает",
+                 color = СЕРЫЙ, fontSize = 11.sp, fontFamily = Шрифты.машинка,
+                 modifier = Modifier.padding(top = 2.dp))
+        }
+
+        Spacer(Modifier.height(10.dp))
+        Text("чем", color = СЕРЫЙ, fontSize = 12.sp)
+        Row(Modifier.fillMaxWidth()
+                .horizontalScroll(androidx.compose.foundation.rememberScrollState())) {
+            for ((имя, _) in наборы) {
+                TextButton(onClick = { набор = имя }) {
+                    Text(имя, color = if (имя == набор) РОЗОВЫЙ else СЕРЫЙ, fontSize = 14.sp)
+                }
+            }
+        }
+
+        // Выбор модели — только там, где он что-то значит. За openclaude стоит
+        // балансировщик; закреплённая модель держится всю сессию, а без
+        // закрепления роутер меняет её на ходу и рвёт историю: подписи
+        // размышлений у моделей разные.
+        if (движок == "openclaude" && модели.isNotEmpty()) {
+            Text("модель", color = СЕРЫЙ, fontSize = 12.sp,
+                 modifier = Modifier.padding(top = 6.dp))
+            Row(Modifier.fillMaxWidth()
+                    .horizontalScroll(androidx.compose.foundation.rememberScrollState())) {
+                TextButton(onClick = { модель = "" }) {
+                    Text("по приоритету", color = if (модель.isEmpty()) РОЗОВЫЙ else СЕРЫЙ,
+                         fontSize = 13.sp)
+                }
+                for ((имя, подписьМодели) in модели) {
+                    TextButton(onClick = { модель = имя }) {
+                        Column {
+                            Text(имя, color = if (имя == модель) РОЗОВЫЙ else СЕРЫЙ,
+                                 fontSize = 13.sp)
+                            Text(подписьМодели, color = ТУСКЛЫЙ, fontSize = 9.sp,
+                                 fontFamily = Шрифты.машинка)
+                        }
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(10.dp))
+        if (беда.isNotEmpty()) {
+            Text(беда, color = ЖЁЛТЫЙ, fontSize = 12.sp)
+            Spacer(Modifier.height(6.dp))
+        }
+
+        Row(Modifier.fillMaxWidth()) {
+            Button(
+                enabled = !занят && набор.isNotEmpty(),
+                onClick = { поднять(emptyList()) },
+                colors = ButtonDefaults.buttonColors(containerColor = РОЗОВЫЙ),
+                modifier = Modifier.weight(1f),
+            ) { Text(if (занят) "поднимаю…" else "▶ новая") }
+            if (движок != "shell") {
+                Spacer(Modifier.width(8.dp))
+                Button(
+                    enabled = !занят && набор.isNotEmpty(),
+                    onClick = { поднять(listOf("--continue")) },
+                    colors = ButtonDefaults.buttonColors(containerColor = ПОЛОТНО),
+                    modifier = Modifier.weight(1f),
+                ) { Text("⏵ продолжить", color = БЕЛЫЙ) }
+            }
+        }
+
+        TextButton(onClick = { показатьПарк = !показатьПарк }) {
+            Text(if (показатьПарк) "скрыть парк" else "сменить каталог",
+                 color = СЕРЫЙ, fontSize = 12.sp)
+        }
+
+        if (показатьПарк) {
+            OutlinedTextField(
+                value = путь,
+                onValueChange = { путь = it },
+                label = { Text("каталог (пусто — первый корень парка)") },
+                modifier = Modifier.fillMaxWidth(),
+                textStyle = MaterialTheme.typography.bodySmall.copy(
+                    fontFamily = FontFamily.Monospace),
+            )
+            Text("из парка", color = СЕРЫЙ, fontSize = 12.sp,
+                 modifier = Modifier.padding(top = 10.dp, bottom = 2.dp))
+            LazyColumn(Modifier.weight(1f)) {
+                items(парк.проекты, key = { it.путь }) { п ->
+                    TextButton(onClick = { путь = п.путь },
+                               modifier = Modifier.fillMaxWidth()) {
+                        Text(п.путь, color = if (путь == п.путь) РОЗОВЫЙ else СЕРЫЙ,
+                             fontSize = 12.sp, fontFamily = FontFamily.Monospace,
+                             maxLines = 1, overflow = TextOverflow.Ellipsis,
+                             modifier = Modifier.fillMaxWidth())
+                    }
+                }
+            }
+        } else {
+            // Живые сессии этого офиса: подключиться к своей — это тоже способ
+            // продолжить работу, и он дешевле любого запуска.
+            val свои = парк.сессии.filter { it.путь.equals(путь, ignoreCase = true) }
+            LazyColumn(Modifier.weight(1f)) {
+                items(свои, key = { it.ключ + "|" + it.sid }) { с ->
+                    TextButton(
+                        onClick = { if (с.подУправлением) открыть(с.управляемый)
+                                    else беда = "«${с.имя}» запущена не панелью — " +
+                                                "её видно, но терминала у неё нет" },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("◉ ${с.имя} · ${с.движок}",
+                             color = if (с.подУправлением) БЕЛЫЙ else ТУСКЛЫЙ,
+                             fontSize = 12.sp, fontFamily = Шрифты.машинка,
+                             maxLines = 1, overflow = TextOverflow.Ellipsis,
+                             modifier = Modifier.fillMaxWidth())
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+/* ── раздел ячейки ──────────────────────────────────────────────────────── */
+
+/**
+ * Раздел ячейки графа — то же окно, что открывает настольная панель по
+ * нажатию на ячейку: выезжает поверх графа и закрывается, оставляя человека
+ * там же, где он был.
+ *
+ * Раньше ячейка запуска уводила на отдельный экран, а остальные ячейки — в
+ * левый ящик со списком проектов, то есть на другую страницу: вернуться к
+ * графу приходилось через «назад», а ткнуть в соседнюю ячейку сразу было
+ * нельзя. На ПК так никогда не было — там раздел открывается рядом с картой.
+ *
+ * Содержимое — слепок `openZone()` из `app/static/index.html`: шапка (вид,
+ * имя офиса, подпись) и строки «заголовок — пояснение — мелкая справка», как
+ * `.row` там. Данные приезжают с самим нажатием (`Зона.ячейка`): граф на
+ * телефоне и так держит `/api/state` целиком, и дёргать панель заново ради
+ * того, что уже на руках, незачем.
+ *
+ * Чего здесь нет намеренно: чтения файлов хранилища и памяти, чистки памяти,
+ * делегирования, группы и стирания офиса. Первые три — отдельные экраны, их
+ * пока нет; последние два с телефона нажимаются промахом, а отменить их нельзя.
+ */
+private data class Раздел(val вид: String, val путь: String, val ячейка: JSONObject)
+
+private fun JSONObject.список(имя: String): List<JSONObject> {
+    val a = optJSONArray(имя) ?: return emptyList()
+    return (0 until a.length()).mapNotNull { a.optJSONObject(it) }
+}
+
+private fun JSONObject.имена(): List<String> = keys().asSequence().toList()
+
+/** Тот же размер, что `size()` на ПК: 1.2 МБ, 34 КБ, 900 Б. */
+private fun размером(n: Long): String = when {
+    n >= 1_000_000 -> String.format("%.1f МБ", n / 1e6)
+    n >= 1_000 -> "${Math.round(n / 1000.0)} КБ"
+    else -> "$n Б"
+}
+
+/** Тот же возраст, что `ago()` на ПК: сейчас, 5 мин, 3 ч, 2 дн. */
+private fun давностью(t: Double): String {
+    if (t <= 0) return "—"
+    val s = System.currentTimeMillis() / 1000.0 - t
+    return when {
+        s < 60 -> "сейчас"
+        s < 3600 -> "${Math.round(s / 60)} мин"
+        s < 86400 -> "${Math.round(s / 3600)} ч"
+        else -> "${Math.round(s / 86400)} дн"
+    }
+}
+
+/**
+ * Каким набором запуска поднимать сессию этого движка — `launcherFor()` с ПК.
+ * Обычно набор назван как движок, но набор бывает и свой: тогда движок объявлен
+ * в настройках, и искать надо по нему, а не по имени.
+ */
+private fun наборДля(наборы: JSONObject, движок: String): String =
+    наборы.имена().firstOrNull { движокНабора(наборы, it) == движок } ?: движок
+
+private fun движокНабора(наборы: JSONObject, набор: String): String =
+    наборы.optJSONObject(набор)?.optString("engine").orEmpty().ifEmpty { набор }
+
+/**
+ * Модели роутера с остатком суточной квоты — выбор перед запуском openclaude.
+ *
+ * Остаток здесь не украшение. У полных flash его 20 на ключ против 500 у
+ * flash-lite, выбирается он за час работы, и закреплённая на выбранной модели
+ * сессия после этого не отвечает до полуночи по тихоокеанскому. С телефона
+ * это единственное место, где такое видно до запуска, а не после.
+ */
+private suspend fun моделиРоутера(т: Труба): List<Pair<String, String>> {
+    val м = т.запрос("GET", "/api/ultraapi/health")
+    if (м.status != 200) return emptyList()
+    val сп = JSONObject(String(м.body)).optJSONArray("models") ?: return emptyList()
+    return buildList {
+        for (i in 0 until сп.length()) {
+            val m = сп.optJSONObject(i) ?: continue
+            if (!m.optBoolean("enabled") || m.optString("kind") != "текст") continue
+            if (m.optInt("keys_free") <= 0) continue
+            val остаток = if (m.isNull("rpd_left")) -1 else m.optInt("rpd_left", -1)
+            add(m.optString("model") to when {
+                !m.optBoolean("fits_session", true) -> "не берёт запрос сессии"
+                остаток >= 0 -> "на сегодня $остаток"
+                else -> "предел неизвестен"
+            })
+        }
+    }
+}
+
+/**
+ * Поднять сессию под супервизором — тем же письмом, что `spawn()` на ПК:
+ * набор, каталог, подпись офиса, модель и ключи движка сверх обычных
+ * (`--continue`, `--resume <id>`). `create` — панель заведёт каталог, если
+ * его нет, но только внутри объявленных корней парка.
+ */
+private suspend fun поднятьСессию(т: Труба, набор: String, путь: String, подпись: String,
+                                  модель: String, дальше: List<String>): Result<String> {
+    val тело = JSONObject()
+        .put("launcher", набор).put("cwd", путь).put("project", подпись)
+        .put("model", модель).put("extra", org.json.JSONArray(дальше))
+        .put("create", true).toString()
+    val о = т.запрос("POST", "/api/sessions", тело)
+    return if (о.status == 200) Result.success(JSONObject(String(о.body)).optString("id"))
+    else Result.failure(Exception(о.отказ.ifEmpty {
+        "панель ответила ${о.status}: ${String(о.body).take(160)}" }))
+}
+
+/** Строка раздела — `.row` с ПК: заголовок витриной, пояснение и справка машинкой. */
+@Composable
+private fun Строка(заголовок: String, текст: String = "", справка: String = "",
+                   зачёркнут: Boolean = false, нажали: (() -> Unit)? = null,
+                   внутри: (@Composable () -> Unit)? = null,
+                   действия: (@Composable () -> Unit)? = null) {
+    val основа = if (нажали != null) Modifier.clickable(onClick = нажали) else Modifier
+    Column(основа.fillMaxWidth().padding(horizontal = 15.dp, vertical = 10.dp)) {
+        val витринное = поВитрине(заголовок)
+        Text(if (витринное) заголовок.uppercase() else заголовок,
+             color = if (зачёркнут) ТУСКЛЫЙ else БЕЛЫЙ, fontSize = 16.sp,
+             fontFamily = if (витринное) Шрифты.витрина else FontFamily.SansSerif,
+             letterSpacing = 0.04.em,
+             textDecoration = if (зачёркнут) TextDecoration.LineThrough else null)
+        if (текст.isNotEmpty()) {
+            Text(текст, color = СЕРЫЙ, fontSize = 11.sp, fontFamily = Шрифты.машинка,
+                 lineHeight = 16.sp, modifier = Modifier.padding(top = 3.dp))
+        }
+        if (справка.isNotEmpty()) {
+            Text(справка.uppercase(), color = ТУСКЛЫЙ, fontSize = 9.sp,
+                 fontFamily = Шрифты.машинка, letterSpacing = 0.14.em,
+                 maxLines = 2, overflow = TextOverflow.Ellipsis,
+                 modifier = Modifier.padding(top = 4.dp))
+        }
+        внутри?.invoke()
+        if (действия != null) {
+            Row(Modifier.padding(top = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(7.dp)) { действия() }
+        }
+    }
+    Разделитель()
+}
+
+/** Подпись пустого раздела — `.empty` с ПК: что пусто и где это лежит. */
+@Composable
+private fun Пусто(что: String, где: String = "") {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 12.dp)) {
+        Text("// $что", color = СЕРЫЙ, fontSize = 11.sp, fontFamily = Шрифты.машинка,
+             lineHeight = 16.sp)
+        if (где.isNotEmpty()) {
+            Text(где, color = ТУСКЛЫЙ, fontSize = 10.sp, fontFamily = Шрифты.машинка,
+                 modifier = Modifier.padding(top = 3.dp))
+        }
+    }
+}
+
+/** Кнопка действия в разделе — `.p-acts button` с ПК. */
+@Composable
+private fun Кнопочка(подпись: String, включена: Boolean = true, нажали: () -> Unit) {
+    Box(
+        Modifier
+            .background(if (включена) Color(0x33FF3D7F) else Color(0x14FFFFFF),
+                        RoundedCornerShape(6.dp))
+            .clickable(enabled = включена, onClick = нажали)
+            .padding(horizontal = 11.dp, vertical = 6.dp)
+    ) {
+        Text(подпись, color = if (включена) РОЗОВЫЙ else ТУСКЛЫЙ, fontSize = 11.sp,
+             fontFamily = Шрифты.машинка)
+    }
+}
+
+/**
+ * Выбор модели — только там, где он что-то значит. За openclaude стоит
+ * балансировщик; закреплённая модель держится всю сессию, а без закрепления
+ * роутер меняет её на ходу и рвёт историю: подписи размышлений у моделей
+ * разные.
+ */
+@Composable
+private fun ВыборМодели(модели: List<Pair<String, String>>, модель: String,
+                        выбрать: (String) -> Unit) {
+    if (модели.isEmpty()) return
+    Text("модель", color = СЕРЫЙ, fontSize = 11.sp, fontFamily = Шрифты.машинка,
+         modifier = Modifier.padding(top = 8.dp))
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+        TextButton(onClick = { выбрать("") }) {
+            Text("по приоритету", color = if (модель.isEmpty()) РОЗОВЫЙ else СЕРЫЙ,
+                 fontSize = 12.sp)
+        }
+        for ((имя, подписьМодели) in модели) {
+            TextButton(onClick = { выбрать(имя) }) {
+                Column {
+                    Text(имя, color = if (имя == модель) РОЗОВЫЙ else СЕРЫЙ, fontSize = 12.sp)
+                    Text(подписьМодели, color = ТУСКЛЫЙ, fontSize = 9.sp,
+                         fontFamily = Шрифты.машинка)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ПанельРаздела(т: Труба, парк: Парк, р: Раздел, закрыть: () -> Unit,
+                          открыть: (String) -> Unit, обновить: () -> Unit) {
+    val я = р.ячейка
+    val имя = я.optString("label").ifEmpty { я.optString("name") }.ifEmpty { р.путь }
+    val сессии = я.список("sessions")
+    val наборы = я.optJSONObject("launchers") ?: JSONObject()
+    val штат = я.список("staff")
+    val задачи = я.список("tasks")
+    val разделы = я.список("knowledge")
+    val архив = я.optJSONObject("archive") ?: JSONObject()
+    val записи = я.список("journal")
+    val память = я.optJSONObject("memory") ?: JSONObject()
+    val область = rememberCoroutineScope()
+    var беда by remember(р) { mutableStateOf("") }
+    var занят by remember(р) { mutableStateOf(false) }
+    var модель by remember(р) { mutableStateOf("") }
+    var модели by remember(р) { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+
+    // Модели спрашиваются только когда есть кому их закреплять.
+    val нуженВыбор = when (р.вид) {
+        "launch" -> наборы.имена().any { движокНабора(наборы, it) == "openclaude" }
+        "journal" -> записи.any { it.optString("engine") == "openclaude" }
+        else -> false
+    }
+    LaunchedEffect(р, нуженВыбор) { if (нуженВыбор) модели = моделиРоутера(т) }
+
+    val поднять: (String, List<String>) -> Unit = { набор, дальше ->
+        занят = true
+        беда = ""
+        область.launch {
+            val своя = if (движокНабора(наборы, набор) == "openclaude") модель else ""
+            поднятьСессию(т, набор, р.путь, имя, своя, дальше)
+                .onSuccess { закрыть(); обновить(); открыть(it) }
+                .onFailure { беда = it.message ?: "не удалось" }
+            занят = false
+        }
+    }
+
+    val живых = записи.count { it.optBoolean("live") }
+    val поДвижкам = записи.groupingBy { it.optString("engine") }.eachCount()
+    val (вид, подпись) = when (р.вид) {
+        "launch" -> "запуск сессий" to
+            (if (сессии.isEmpty()) "сессий нет" else "${сессии.size} сейчас работает")
+        "office" -> "офис" to "${сессии.size} сессий сейчас · ${штат.size} в штате"
+        "tasks" -> "глобальные задачи" to
+            "${задачи.count { it.optString("status") != "done" }} в работе · ${задачи.size} всего"
+        "store" -> "хранилище знаний" to
+            ("${разделы.size} разделов · активные " +
+             "${размером(разделы.sumOf { it.optLong("size") })} · в архиве " +
+             размером(архив.optLong("packed")))
+        "journal" -> "архив сессий" to
+            ("${записи.size} записей · $живых живых · " +
+             поДвижкам.entries.joinToString(" · ") { "${it.key} ${it.value}" }.ifEmpty { "пусто" })
+        "facts" -> "факты о проекте" to "вес, тепло моделей, изменения"
+        "spend" -> "расход" to "токены и сколько это стоило бы по API"
+        "memory" -> "память каталога" to
+            ("${память.optInt("count")} записей · ${размером(память.optLong("bytes"))}" +
+             " · оглавление ${память.optInt("index_lines")} строк")
+        else -> р.вид to ""
+    }
+    val офис = р.путь + "\\.claude\\office\\"
+
+    Column(Modifier.fillMaxSize()) {
+        // Шапка — `.p-head`: вид раздела мелко, имя офиса витриной, подпись машинкой.
+        Row(Modifier.fillMaxWidth().padding(start = 15.dp, end = 6.dp, top = 12.dp, bottom = 9.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("// $вид", color = РОЗОВЫЙ, fontSize = 9.sp, fontFamily = Шрифты.машинка,
+                     letterSpacing = 0.18.em)
+                val витринное = поВитрине(имя)
+                Text(if (витринное) имя.uppercase() else имя, color = БЕЛЫЙ, fontSize = 20.sp,
+                     fontFamily = if (витринное) Шрифты.витрина else FontFamily.SansSerif,
+                     letterSpacing = 0.04.em, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (подпись.isNotEmpty()) {
+                    Text(подпись.uppercase(), color = СЕРЫЙ, fontSize = 9.sp,
+                         fontFamily = Шрифты.машинка, letterSpacing = 0.14.em,
+                         maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            Значок("✕", РОЗОВЫЙ, закрыть)
+        }
+        Разделитель()
+        if (беда.isNotEmpty()) {
+            Text(беда, color = ЖЁЛТЫЙ, fontSize = 12.sp,
+                 modifier = Modifier.padding(horizontal = 15.dp, vertical = 6.dp))
+        }
+
+        // Факты и расход — вебвью с кодом панели (`FactsWeb.kt`): проводник с
+        // теплом и карта активности интерактивны, и второй копии на Compose
+        // держать вровень с ПК было бы некому.
+        if (р.вид == "facts" || р.вид == "spend") {
+            ФактыВеб(т, р.вид, р.путь, имя, Modifier.weight(1f).fillMaxWidth())
+            return@Column
+        }
+
+        LazyColumn(Modifier.weight(1f)) {
+            when (р.вид) {
+                "launch" -> {
+                    if (наборы.length() == 0) item {
+                        Пусто("наборы запуска не настроены", "config.json панели, ключ launchers")
+                    }
+                    items(наборы.имена()) { набор ->
+                        val cfg = наборы.optJSONObject(набор) ?: JSONObject()
+                        val движок = движокНабора(наборы, набор)
+                        val ключи = cfg.optJSONArray("args")?.let { a ->
+                            (0 until a.length()).joinToString(" ") { a.optString(it) }
+                        }.orEmpty().ifEmpty { "— без ключей" }
+                        val выборМодели: @Composable () -> Unit = {
+                            ВыборМодели(модели, модель) { модель = it }
+                        }
+                        val выбор = if (движок == "openclaude") выборМодели else null
+                        Строка("Запустить $набор",
+                            if (движок == "shell")
+                                "Обычная оболочка под тем же присмотром: свой терминал, шина, " +
+                                "снятие. История команд и подсказки по набранному — в ней же."
+                            else
+                                "Пойдёт под супервизором: свой терминал, команды, шина, снятие. " +
+                                "Плагины, MCP и настройки движок берёт из своего корня сам.",
+                            "${cfg.optString("command")} $ключи",
+                            внутри = выбор,
+                            действия = {
+                                Кнопочка(if (занят) "поднимаю…" else "▶ новая", !занят) {
+                                    поднять(набор, emptyList())
+                                }
+                                if (движок != "shell") {
+                                    Кнопочка("⏵ продолжить последнюю", !занят) {
+                                        поднять(набор, listOf("--continue"))
+                                    }
+                                }
+                            })
+                    }
+                    items(сессии) { с ->
+                        val имяСессии = с.optString("name")
+                        Строка("◉ $имяСессии",
+                            с.optString("engine").ifEmpty { "claude" } + " · " +
+                                с.optString("status_label"),
+                            "нажатие — терминал",
+                            нажали = {
+                                val моя = парк.поГрафу(с.optString("sid"), с.optInt("pid"))
+                                if (моя != null && моя.подУправлением) {
+                                    закрыть(); открыть(моя.управляемый)
+                                } else {
+                                    беда = "«$имяСессии» запущена не панелью — её видно, " +
+                                           "но терминала у неё нет"
+                                }
+                            })
+                    }
+                    item {
+                        Пусто("возобновление прошлых сессий — в архиве. Подключиться к чужой " +
+                              "сессии нельзя: её терминал принадлежит другому процессу. " +
+                              "Управлять можно только тем, что запущено отсюда.")
+                    }
+                }
+                "office" -> {
+                    item {
+                        Строка(р.путь,
+                            if (сессии.isEmpty()) "сессий нет"
+                            else сессии.joinToString("\n") {
+                                "${it.optString("name")} — ${it.optString("status_label")}"
+                            },
+                            я.optString("branch").let { if (it.isEmpty()) "" else "ветка $it" })
+                    }
+                    if (штат.isEmpty()) item { Пусто("штат не описан", офис + "staff.json") }
+                    items(штат) { s ->
+                        Строка(s.optString("name"), s.optString("role"),
+                               s.optString("agent").let { if (it.isEmpty()) "" else "агент $it" })
+                    }
+                    item {
+                        Пусто("группа, «убрать с карты» и «стереть данные» — с ПК: с телефона " +
+                              "такое нажимается промахом, а отменить нельзя")
+                    }
+                }
+                "tasks" -> {
+                    if (задачи.isEmpty()) item { Пусто("задач нет", офис + "tasks.json") }
+                    items(задачи) { t ->
+                        val готова = t.optString("status") == "done"
+                        Строка((if (готова) "◼ " else "◻ ") + t.optString("title"),
+                               справка = t.optString("status"), зачёркнут = готова)
+                    }
+                }
+                "store" -> {
+                    items(разделы) { k ->
+                        Строка(k.optString("title"),
+                               справка = "${k.optString("file")} · ${размером(k.optLong("size"))}")
+                    }
+                    if (архив.optInt("count") > 0) item {
+                        Строка("◱ архив · ${архив.optInt("count")}",
+                            "исходно ${размером(архив.optLong("size"))}, " +
+                                "упаковано ${размером(архив.optLong("packed"))}",
+                            "сжатие −${Math.round(архив.optDouble("ratio", 0.0) * 100)}% · " +
+                                "сэкономлено ${размером(архив.optLong("saved"))}")
+                    }
+                    if (разделы.isEmpty() && архив.optInt("count") == 0) {
+                        item { Пусто("хранилище пусто", офис + "knowledge\\*.md") }
+                    } else {
+                        item { Пусто("содержимое разделов читается с ПК") }
+                    }
+                }
+                "journal" -> {
+                    val выборМодели: @Composable () -> Unit = {
+                        ВыборМодели(модели, модель) { модель = it }
+                    }
+                    val выбор = if (нуженВыбор) выборМодели else null
+                    item {
+                        Строка("Прошлые переписки",
+                            "Сессия продолжится с того места, где её оставили. Поднимается тем " +
+                            "же движком, каким была заведена: идентификатор переписки принадлежит " +
+                            "его корню, и чужой движок про него не знает.",
+                            внутри = выбор)
+                    }
+                    if (записи.isEmpty()) item {
+                        Пусто("транскриптов нет", "~\\.claude\\projects и ~\\.openclaude\\projects")
+                    }
+                    items(записи) { j ->
+                        val живая = j.optBoolean("live")
+                        val движок = j.optString("engine")
+                        Строка((if (живая) "◉ " else "") + j.optString("id"),
+                            справка = "$движок · ${давностью(j.optDouble("at"))} · " +
+                                      размером(j.optLong("size")),
+                            действия = {
+                                Кнопочка(if (живая) "уже работает" else "↺ поднять из архива",
+                                         !занят && !живая) {
+                                    поднять(наборДля(наборы, движок),
+                                            listOf("--resume", j.optString("full_id")))
+                                }
+                            })
+                    }
+                }
+                "memory" -> {
+                    val виды = память.optJSONObject("types")?.let { т ->
+                        т.имена().joinToString(" · ") { "$it ${т.opt(it)}" }
+                    }.orEmpty()
+                    item {
+                        Строка("Общая на все сессии проекта",
+                            "Подтягивается в каждую сессию этого каталога и переживает compact " +
+                            "и clear. Её объём — постоянная надбавка к контексту, поэтому здесь " +
+                            "её видно.",
+                            виды.ifEmpty { "записей нет" })
+                    }
+                    val файлы = память.список("files")
+                    if (файлы.isEmpty()) item {
+                        Пусто("память пуста", "~\\.claude|.openclaude\\projects\\<проект>\\memory")
+                    }
+                    items(файлы) { f ->
+                        Строка(f.optString("title"),
+                            справка = "${f.optString("engine")} · ${f.optString("type")} · " +
+                                      "${размером(f.optLong("size"))} · ${давностью(f.optDouble("at"))}")
+                    }
+                    if (файлы.isNotEmpty()) item { Пусто("чтение и чистка записей — с ПК") }
+                }
+                else -> item { Пусто("у этой ячейки нет раздела") }
+            }
+        }
+    }
+}
+
+
+/* ── сырой доступ ───────────────────────────────────────────────────────── */
+
+/**
+ * Любая ручка панели напрямую.
+ *
+ * Труба прозрачна: всё, что умеет панель, доступно с телефона уже сегодня.
+ * Пока не нарисован свой экран под очередное дело, оно достаётся отсюда — и
+ * значит недоступного нет ничего. Затычка честная, но затычка.
+ */
+@Composable
+private fun ЭкранСырого(т: Труба, назад: () -> Unit) {
+    var метод by remember { mutableStateOf("GET") }
+    var путь by remember { mutableStateOf("/api/state") }
+    var тело by remember { mutableStateOf("") }
+    var ответ by remember { mutableStateOf("") }
+    var занят by remember { mutableStateOf(false) }
+    val прокрутка = rememberScrollState()
+    val область = rememberCoroutineScope()
+
+    Column(Modifier.fillMaxSize().padding(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = назад) { Text("← граф", color = РОЗОВЫЙ, fontSize = 14.sp) }
+            for (м in listOf("GET", "POST", "DELETE")) {
+                TextButton(onClick = { метод = м }) {
+                    Text(м, color = if (м == метод) РОЗОВЫЙ else СЕРЫЙ, fontSize = 12.sp)
+                }
+            }
+        }
+        OutlinedTextField(
+            value = путь, onValueChange = { путь = it },
+            label = { Text("путь") }, modifier = Modifier.fillMaxWidth(),
+            textStyle = MaterialTheme.typography.bodySmall.copy(
+                fontFamily = FontFamily.Monospace),
+        )
+        if (метод != "GET") {
+            OutlinedTextField(
+                value = тело, onValueChange = { тело = it },
+                label = { Text("тело (JSON)") }, modifier = Modifier.fillMaxWidth(),
+                textStyle = MaterialTheme.typography.bodySmall.copy(
+                    fontFamily = FontFamily.Monospace),
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        Button(
+            enabled = !занят,
+            onClick = {
+                занят = true
+                область.launch {
+                    val о = т.запрос(метод, путь, тело)
+                    занят = false
+                    ответ = if (о.отказ.isNotEmpty()) "отказ: ${о.отказ}"
+                            else "${о.status}\n\n${String(о.body)}"
+                }
+            },
+            colors = ButtonDefaults.buttonColors(containerColor = РОЗОВЫЙ),
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text(if (занят) "жду…" else "спросить") }
+        Spacer(Modifier.height(8.dp))
+        SelectionContainer(Modifier.weight(1f)) {
+            Text(ответ, color = Color(0xFFD8D8DE), fontSize = 10.sp,
+                 fontFamily = FontFamily.Monospace,
+                 modifier = Modifier.fillMaxWidth().verticalScroll(прокрутка))
+        }
+    }
+}
+
+/* ── терминал ───────────────────────────────────────────────────────────── */
+
+/** Путь в кавычках, если в нём есть пробел: иначе сессия прочтёт его как два. */
+private fun вКавычках(путь: String) = if (путь.contains(' ')) "\"$путь\"" else путь
+
+/**
+ * Имя выбранного файла.
+ *
+ * Спрашиваем у поставщика содержимого: у `content://`-ссылки имени в самом
+ * адресе нет, а по нему панель называет сохранённый файл. Не вышло — даём
+ * своё со временем, лишь бы с расширением: по нему сессия поймёт, что это
+ * картинка.
+ */
+private fun имяКартинки(ctx: android.content.Context, куда: android.net.Uri): String {
+    val своё = runCatching {
+        ctx.contentResolver.query(куда, null, null, null, null)?.use { к ->
+            val столбец = к.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+            if (столбец >= 0 && к.moveToFirst()) к.getString(столбец) else null
+        }
+    }.getOrNull()
+    if (!своё.isNullOrBlank()) return своё
+    val вид = ctx.contentResolver.getType(куда) ?: "image/png"
+    val расш = вид.substringAfter('/', "png").replace("jpeg", "jpg")
+    return "снимок-${System.currentTimeMillis()}.$расш"
+}
+
+@Composable
+private fun ЭкранТерминала(т: Труба, id: String, назад: () -> Unit) {
+    var ввод by remember(id) { mutableStateOf("") }
+    var беда by remember(id) { mutableStateOf("") }
+    var грузим by remember(id) { mutableStateOf(false) }
+    var убиваем by remember(id) { mutableStateOf(false) }
+    val область = rememberCoroutineScope()
+    val пульт = remember(id) { ТермПульт() }
+    val размер by пульт.размер.collectAsState()
+    val где = LocalContext.current
+    val парк by т.парк.collectAsState()
+    // Имя, а не ключ: ключ ничего не говорит, а место в шапке одно. Считаем
+    // при смене парка, а не на каждую перерисовку: парк приходит раз в пять
+    // секунд, а перерисовок у терминала на порядок больше.
+    val имя = remember(парк, id) {
+        парк.сессии.firstOrNull { it.управляемый == id }?.имя ?: id.take(8)
+    }
+    // Таймер остывания кэша: момент истечения приходит в проекции, отсчёт —
+    // здесь, раз в секунду. Кэш продлевает каждый ход, поэтому момент
+    // сдвигается сам с каждым новым снимком парка.
+    val истекает = remember(парк, id) {
+        парк.сессии.firstOrNull { it.управляемый == id }?.кэшИстекает
+    }
+    val ведро = remember(парк, id) {
+        парк.сессии.firstOrNull { it.управляемый == id }?.кэшСрок ?: 0
+    }
+    var сейчасС by remember { mutableStateOf(System.currentTimeMillis() / 1000.0) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.delay(1000)
+            сейчасС = System.currentTimeMillis() / 1000.0
+        }
+    }
+
+    /*
+     * Поток открывается заново на каждое новое соединение.
+     *
+     * Реле рвёт связь, труба поднимается сама — но каналы, открытые в прошлой
+     * жизни трубы, вместе с ней и умирают. Пока поток не переоткрывался,
+     * терминал после первого же обрыва показывал «поток закрыт» и оставался
+     * пустым, пока экран не откроют руками; со стороны это и есть «отвалилось».
+     */
+    val поколение by т.поколение.collectAsState()
+    val пара = remember(id, поколение) { т.открытьПоток("/ws/$id") }
+    var клавиши by remember(id) { mutableStateOf(false) }
+
+    // Тот же канал, которым терминал отдаёт нажатия: сырые байты в поток. Панель
+    // их не толкует, поэтому сочетание доходит до движка ровно таким, каким его
+    // ждёт tmux или оболочка.
+    val послать: (String) -> Unit = { д ->
+        пара?.отправить(JSONObject().put("t", "in").put("d", д).toString())
+        Unit
+    }
+
+    /*
+     * Картинка с телефона.
+     *
+     * В tty картинку не вставить, поэтому идём тем же путём, что панель на ПК:
+     * файл уезжает на ПК, ложится рядом с проектом, а в строку подставляется
+     * его путь. Дальше сессия читает его сама — она умеет смотреть файлы.
+     *
+     * Путь дописывается в поле ввода, а не отправляется сразу: снимок почти
+     * всегда показывают с вопросом, и отправить его одному, без слов, значит
+     * заставить писать второе письмо.
+     */
+    val выбратьКартинку = rememberLauncherForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { куда ->
+        if (куда == null) return@rememberLauncherForActivityResult
+        грузим = true
+        область.launch {
+            беда = ""
+            val байты = withContext(Dispatchers.IO) {
+                runCatching {
+                    где.contentResolver.openInputStream(куда)?.use { it.readBytes() }
+                }.getOrNull()
+            }
+            if (байты == null || байты.isEmpty()) {
+                беда = "картинку не прочитать"
+                грузим = false
+                return@launch
+            }
+            val имя = имяКартинки(где, куда)
+            val о = т.запрос("POST", "/api/sessions/$id/drop",
+                             JSONObject()
+                                 .put("name", имя)
+                                 .put("data", Base64.encodeToString(байты, Base64.NO_WRAP))
+                                 .toString())
+            грузим = false
+            if (о.status != 200) {
+                беда = о.отказ.ifEmpty { "панель ответила ${о.status}: ${String(о.body).take(120)}" }
+                return@launch
+            }
+            val путь = JSONObject(String(о.body)).optString("path")
+            if (путь.isEmpty()) { беда = "панель не вернула путь"; return@launch }
+            ввод = (ввод.trimEnd() + " " + вКавычках(путь) + " ").trimStart()
+        }
+    }
+
+    /*
+     * Байты отдаём движку как есть, не трогая ни одного.
+     *
+     * Раньше их разбирала «Времянка» и отдавала текст — от неё и шли съезжающие
+     * кадры: перерисовку она не понимала и дописывала строки вместо того, чтобы
+     * переписывать. Теперь разбирает xterm, тот же, что на ПК, и любая чистка
+     * по дороге сломала бы ему разбор.
+     */
+    LaunchedEffect(id, поколение) {
+        val п = пара
+        if (п == null) {
+            беда = "поток не открылся, жду связи"
+            return@LaunchedEffect
+        }
+        беда = ""
+        // Ждём страницу: куски, отданные до неё, ушли бы в никуда.
+        пульт.готов.first { it }
+        // Размер называем на каждую трубу заново: панель помнит его за
+        // подключением, и переподключённый телефон иначе остаётся без своего
+        // размера — окно достаётся ПК, а на телефоне строки рвутся по чужой
+        // ширине. Страница сама об этом не узнает: вебвью при переподключении
+        // не пересобирается, наблюдатель за размером молчит.
+        пульт.размерЗаново()
+        for (кусок in п.приход) пульт.писать(кусок)
+        беда = "поток закрыт, восстанавливаю"
+    }
+
+    androidx.compose.runtime.DisposableEffect(id, поколение) {
+        onDispose { пара?.закрыть() }
+    }
+
+    if (убиваем) {
+        ПодтвердитьУбийство(имя, отмена = { убиваем = false }) {
+            убиваем = false
+            область.launch {
+                val о = т.запрос("DELETE", "/api/sessions/$id")
+                if (о.status == 200) назад()
+                else беда = о.отказ.ifEmpty { "панель ответила ${о.status}" }
+            }
+        }
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        /*
+         * Шапка обязана влезать в ширину телефона.
+         *
+         * Раньше имя сессии стояло здесь без ограничения ширины, и Row просто
+         * выезжал за экран: правые кнопки — приближение шрифта и всё, что за
+         * ним, — оказывались за краем и не нажимались вовсе. Теперь свободное
+         * место отдано имени (`weight`), а не кнопкам: имя ужимается многоточием,
+         * кнопки остаются на месте при любой ширине.
+         */
+        Row(Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp,
+                                            top = 8.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Значок("←", РОЗОВЫЙ, назад)
+            Text(имя, color = СЕРЫЙ, fontSize = 12.sp, fontFamily = Шрифты.машинка,
+                 maxLines = 1, overflow = TextOverflow.Ellipsis,
+                 modifier = Modifier.weight(1f).padding(horizontal = 4.dp))
+            if (истекает != null) {
+                val ост = (истекает - сейчасС).toLong()
+                val (текст, цвет) = when {
+                    ост <= 0 -> "❄ остыл" to КРАСНЫЙ_КЭШ
+                    else -> {
+                        val м = ост / 60
+                        val с = ост % 60
+                        val ч = if (м >= 60) "${м / 60}:%02d".format(м % 60) else "$м:%02d".format(с)
+                        "❄ $ч" to when {
+                            ост < 60 -> КРАСНЫЙ_КЭШ
+                            ост < 300 -> ЖЁЛТЫЙ
+                            else -> ЗЕЛЁНЫЙ_КЭШ
+                        }
+                    }
+                }
+                Text(текст + if (ведро >= 3600) "·1ч" else if (ведро > 0) "·5м" else "",
+                     color = цвет, fontSize = 11.sp, fontFamily = Шрифты.машинка,
+                     modifier = Modifier.padding(horizontal = 3.dp))
+            }
+            if (размер.first > 0) {
+                Text("${размер.second}×${размер.first}", color = ГРАНЬ, fontSize = 10.sp,
+                     fontFamily = Шрифты.машинка)
+            }
+            Значок("⌨", if (клавиши) РОЗОВЫЙ else СЕРЫЙ) { клавиши = !клавиши }
+            Значок("A−", СЕРЫЙ) { пульт.кегль(-1) }
+            Значок("A+", РОЗОВЫЙ) { пульт.кегль(1) }
+            // Убить сессию можно было только с ПК: кнопки здесь не было вовсе.
+            Значок("✕", РОЗОВЫЙ) { убиваем = true }
+        }
+        if (беда.isNotEmpty()) {
+            Text(беда, color = ЖЁЛТЫЙ, fontSize = 12.sp,
+                 modifier = Modifier.padding(horizontal = 12.dp))
+        }
+        ТерминалВеб(
+            т, пульт,
+            // Набранное прямо в терминале уходит байтами: так работают ответы
+            // «да/нет» и сочетания вроде Ctrl+C, которых в поле ввода не
+            // наберёшь.
+            ввод = { д ->
+                пара?.отправить(JSONObject().put("t", "in").put("d", д).toString())
+            },
+            // Размер сообщаем панели, иначе движок рисует в свои сто двадцать
+            // колонок и каждая строка переносится посреди слова. Тем же
+            // протоколом, что и ввод: поток `/ws/{sid}` принимает JSON, а не
+            // сырые байты, и отдельной ручки для этого не нужно.
+            размер = { строк, столбцов ->
+                пара?.отправить(JSONObject().put("t", "resize")
+                                    .put("rows", строк).put("cols", столбцов).toString())
+            },
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+        )
+        if (клавиши) Клавиатура(послать)
+        Row(Modifier.fillMaxWidth().padding(8.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { выбратьКартинку.launch("image/*") },
+                       enabled = !грузим) {
+                Text(if (грузим) "…" else "📎", fontSize = 18.sp)
+            }
+            OutlinedTextField(
+                value = ввод,
+                onValueChange = { ввод = it },
+                modifier = Modifier.weight(1f),
+                textStyle = MaterialTheme.typography.bodyMedium.copy(
+                    fontFamily = FontFamily.Monospace),
+                label = { Text("в сессию") },
+            )
+            Spacer(Modifier.width(8.dp))
+            Button(
+                onClick = {
+                    val текст = ввод
+                    ввод = ""
+                    область.launch {
+                        // Печатаем через панель, а не байтами в поток: панель
+                        // умеет вставку в скобках и отдельный Enter, а без них
+                        // движок глотает перевод строки и письмо повисает
+                        // набранным. На этом уже наступили на ПК.
+                        val о = т.запрос("POST", "/api/sessions/$id/command",
+                                         JSONObject().put("text", текст).toString())
+                        if (о.status != 200) {
+                            беда = о.отказ.ifEmpty { "панель ответила ${о.status}" }
+                        }
+                    }
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = РОЗОВЫЙ),
+            ) { Text("→") }
+        }
+    }
+}
+
+/**
+ * Дополнительная клавиатура: то, чего нет на экранной.
+ *
+ * Без неё управляющих клавиш на телефоне не набрать вовсе. Экранная клавиатура
+ * Android не имеет ни Esc, ни Ctrl, а через поле ввода они ушли бы текстом:
+ * панель отправляет содержимое поля как письмо, и «^C» доехало бы двумя
+ * печатными знаками вместо прерывания.
+ *
+ * Поэтому нажатия идут мимо поля — сырыми байтами в поток, тем же путём, каким
+ * их шлёт сам терминал. Ряды прокручиваются вбок: на узкий экран всё не встаёт,
+ * а прятать редкое за переключателем значит заводить второй уровень там, где
+ * хватает движения пальцем.
+ */
+@Composable
+private fun Клавиатура(послать: (String) -> Unit) {
+    // Первый ряд — чем прерывают и переключают, второй — движение и правка
+    // строки. Внутри ряда порядок по частоте: слева то, за чем тянутся чаще.
+    // ^B первым из редких намеренно — это приставка tmux, без неё к панелям не
+    // подступиться.
+    val прерывание = listOf(
+        "Esc" to "\u001B", "^C" to "\u0003", "^B" to "\u0002", "Tab" to "\t",
+        "^D" to "\u0004", "^Z" to "\u001A", "^L" to "\u000C", "⏎" to "\r",
+    )
+    val движение = listOf(
+        "←" to "\u001B[D", "↓" to "\u001B[B",
+        "↑" to "\u001B[A", "→" to "\u001B[C",
+        "^R" to "\u0012", "^A" to "\u0001", "^E" to "\u0005", "^U" to "\u0015",
+        "^W" to "\u0017", "^K" to "\u000B",
+    )
+    Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp)) {
+        for (ряд in listOf(прерывание, движение)) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(vertical = 3.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                for ((подпись, байты) in ряд) {
+                    Клавиша(подпись) { послать(байты) }
+                    Spacer(Modifier.width(6.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Клавиша(подпись: String, нажали: () -> Unit) {
+    Box(
+        Modifier
+            .background(Color(0xFF15151C), RoundedCornerShape(8.dp))
+            .clickable(onClick = нажали)
+            .padding(horizontal = 14.dp, vertical = 9.dp)
+    ) {
+        Text(подпись, color = Color.White, fontSize = 14.sp,
+             fontFamily = FontFamily.Monospace)
+    }
+}

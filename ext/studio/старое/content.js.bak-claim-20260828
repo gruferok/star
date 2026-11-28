@@ -1,0 +1,798 @@
+const BUILD = 'CS-21:24:51';   // метка сборки: без неё не отличить новый код от застрявшего старого
+
+/*
+ * Скрипт страницы AI Studio.
+ *
+ * Пока умеет одно — разведку: рассказать, кто вошёл в этот аккаунт и как
+ * устроена страница. Драйвер (вставить вопрос, нажать, дождаться ответа)
+ * пишется следующим шагом и по этим самым данным, а не по догадкам о вёрстке
+ * чужого приложения.
+ *
+ * Признаки собираются устойчивые — роль, `aria-label`, тип поля, — а не
+ * сгенерированные имена классов: последние меняются при каждой пересборке
+ * сайта, и драйвер на них жил бы до ближайшего вторника.
+ */
+
+const MAX_ITEMS = 40;
+const MAX_TEXT = 120;
+
+function short(s) {
+  if (!s) return '';
+  const t = String(s).replace(/\s+/g, ' ').trim();
+  return t.length > MAX_TEXT ? t.slice(0, MAX_TEXT) + '…' : t;
+}
+
+function describe(el) {
+  return {
+    tag: el.tagName.toLowerCase(),
+    type: el.getAttribute('type') || '',
+    role: el.getAttribute('role') || '',
+    label: short(el.getAttribute('aria-label')),
+    placeholder: short(el.getAttribute('placeholder')),
+    title: short(el.getAttribute('title')),
+    testid: el.getAttribute('data-test-id') || el.getAttribute('data-testid') || '',
+    id: el.id || '',
+    name: el.getAttribute('name') || '',
+    editable: el.isContentEditable || false,
+    disabled: el.disabled === true || el.getAttribute('aria-disabled') === 'true',
+    text: short(el.textContent),
+    visible: !!(el.offsetParent || el.getClientRects().length),
+  };
+}
+
+/* Куда вводят вопрос. Кандидатов может быть несколько — выбор делает драйвер,
+   здесь мы только показываем, из чего выбирать. */
+function inputs() {
+  const found = [...document.querySelectorAll(
+    'textarea, [contenteditable="true"], [role="textbox"], input[type="text"]')];
+  return found.slice(0, MAX_ITEMS).map(describe);
+}
+
+/* Кнопки: среди них отправка и остановка — по ним драйвер будет понимать,
+   что ответ начался и что он закончился. */
+function buttons() {
+  const found = [...document.querySelectorAll('button, [role="button"]')];
+  return found
+    .filter((b) => b.offsetParent || b.getClientRects().length)
+    .slice(0, MAX_ITEMS)
+    .map(describe);
+}
+
+/* Выбор модели: обычно отдельный список или кнопка с текущим названием. */
+function modelPickers() {
+  const found = [...document.querySelectorAll(
+    '[role="combobox"], select, [aria-haspopup="listbox"], [aria-haspopup="menu"]')];
+  return found.slice(0, MAX_ITEMS).map(describe);
+}
+
+/*
+ * Кто вошёл. Ищем почту по всей странице, а не в конкретном месте: место у
+ * Google меняется, а вид почты — нет. Берём немного и только уникальные.
+ */
+function accounts() {
+  const re = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+  const hay = [];
+  document.querySelectorAll('[aria-label], [title], img[alt]').forEach((el) => {
+    hay.push(el.getAttribute('aria-label') || '', el.getAttribute('title') || '',
+             el.getAttribute('alt') || '');
+  });
+  hay.push(document.body ? document.body.innerText.slice(0, 20000) : '');
+  const all = (hay.join(' ').match(re) || [])
+    .filter((m) => !/\.(png|jpg|svg|gif|webp)$/i.test(m));
+  return [...new Set(all)].slice(0, 5);
+}
+
+/* Вошли ли мы вообще. Признак «увели на страницу входа» надёжнее, чем
+   отсутствие почты: почту могли просто не показать. */
+function signedIn() {
+  const u = location.href;
+  if (/accounts\.google\.com|ServiceLogin|signin/i.test(u)) return false;
+  return /aistudio\.google\.com/.test(u);
+}
+
+/*
+ * Дорисовалось ли приложение.
+ *
+ * Скрипт получает управление на `document_idle` — это задолго до того, как
+ * Angular покажет поле вопроса. Первый снимок из-за этого показывал одну
+ * верхнюю панель сайта: `role="main"` пустой, полей ввода ноль, текста на весь
+ * документ триста символов. Поэтому готовность проверяется по содержимому, а
+ * не по событию загрузки: появилось поле ввода или в главной области возник
+ * текст — значит есть что снимать.
+ */
+function rendered() {
+  if (document.querySelector('textarea, [contenteditable="true"], [role="textbox"]')) return true;
+  const main = document.querySelector('main, [role="main"]');
+  return !!(main && (main.innerText || '').trim().length > 40);
+}
+
+async function waitRendered(ms = 25000) {
+  const until = Date.now() + ms;
+  while (Date.now() < until) {
+    if (rendered()) {
+      // Дать досесть остальному: кнопка отправки появляется чуть позже поля.
+      await new Promise((r) => setTimeout(r, 1200));
+      return true;
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  return false;
+}
+
+function recon() {
+  return {
+    url: location.href,
+    rendered: rendered(),
+    /* Начало текста главной области: по нему сразу видно, дорисовалось ли
+       приложение, или снят опять один каркас. */
+    mainText: short((document.querySelector('main, [role="main"]') || {}).innerText || '')
+      .slice(0, MAX_TEXT),
+    title: short(document.title),
+    signedIn: signedIn(),
+    account: accounts()[0] || '',
+    accountsSeen: accounts(),
+    inputs: inputs(),
+    buttons: buttons(),
+    modelPickers: modelPickers(),
+    /* Заголовки и ориентиры — по ним видно, дорисовалось ли приложение
+       вообще: у Angular-приложений пустой каркас появляется задолго до
+       готовности, и разведка по нему солгала бы. */
+    landmarks: [...document.querySelectorAll('main, [role="main"], [role="log"], [role="feed"]')]
+      .slice(0, 10).map(describe),
+    bodyChars: document.body ? document.body.innerText.length : 0,
+  };
+}
+
+/* ── драйвер: спросить и дождаться ──────────────────────────────────────── */
+/*
+ * Признаки берутся устойчивые. Поле вопроса опознаётся по `aria-label` и по
+ * `formcontrolname` — это имена, заданные разработчиками сайта осмысленно.
+ * Классы вроде `cdk-textarea-autosize` и метки `_ngcontent-ng-c4064488184`
+ * генерируются при сборке и меняются от версии к версии, поэтому в опоры не
+ * годятся.
+ */
+function promptBox() {
+  return document.querySelector('textarea[aria-label="Enter a prompt" i]')
+      || document.querySelector('textarea[formcontrolname="promptText"]')
+      || document.querySelector('textarea[placeholder*="prompt" i]')
+      || document.querySelector('textarea');
+}
+
+/*
+ * Записать текст так, чтобы Angular его увидел.
+ *
+ * Простое `el.value = text` форма не заметит: она слушает событие `input`, а
+ * присваивание свойства его не порождает. Значение ставим через родной сеттер
+ * прототипа — иначе перехватчик фреймворка может проглотить запись, — и потом
+ * сами объявляем событие.
+ */
+function setPrompt(text) {
+  const el = promptBox();
+  if (!el) throw new Error('поле вопроса не найдено');
+  const setter = Object.getOwnPropertyDescriptor(
+    window.HTMLTextAreaElement.prototype, 'value').set;
+  setter.call(el, text);
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+  return el;
+}
+
+const isRun = (el) => {
+  const s = `${el.getAttribute('aria-label') || ''} ${el.textContent || ''}`.toLowerCase();
+  return /\brun\b/.test(s) && !/\bstop\b/.test(s);
+};
+const isStop = (el) => {
+  const s = `${el.getAttribute('aria-label') || ''} ${el.textContent || ''}`.toLowerCase();
+  return /\bstop\b/.test(s);
+};
+
+function buttonsAll() {
+  return [...document.querySelectorAll('button, [role="button"]')]
+    .filter((b) => b.offsetParent || b.getClientRects().length);
+}
+
+function runButton() { return buttonsAll().find(isRun) || null; }
+function stopButton() { return buttonsAll().find(isStop) || null; }
+
+/* Область, где появляется ответ. Ориентир — главная область страницы: там же
+   живут и вопрос, и ответ, и её текст удобно сравнивать до и после. */
+function mainArea() {
+  return document.querySelector('main, [role="main"]') || document.body;
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/* ── прокрутка: без неё ответ не начинает грузиться ─────────────────────── */
+/*
+ * Студия рисует переписку виртуальным списком, и это значит больше, чем
+ * «содержимого нет в разметке». Пока конец переписки не в поле зрения, страница
+ * его **не начинает загружать вовсе** — не отстаёт, а не берётся. Поэтому мало
+ * сделать вкладку видимой: надо ещё и долистать до низа, и продолжать
+ * долистывать, пока ответ пишется, иначе он снова уедет за край.
+ *
+ * Прокручиваемый узел ищется от самой реплики вверх по родителям, а не по
+ * угаданному имени: имена классов у Angular-сборки меняются от версии к версии,
+ * а вот «предок, у которого содержимое выше окна и разрешена прокрутка» —
+ * свойство устройства, а не разметки.
+ */
+function scroller() {
+  const turns = document.querySelectorAll('ms-chat-turn');
+  let el = turns.length ? turns[turns.length - 1].parentElement : null;
+  while (el && el !== document.body) {
+    const st = getComputedStyle(el);
+    if (/(auto|scroll)/.test(st.overflowY) && el.scrollHeight > el.clientHeight + 20) return el;
+    el = el.parentElement;
+  }
+  // Запасной путь: самый длинный прокручиваемый узел страницы.
+  let best = null;
+  for (const n of document.querySelectorAll('div, main, section')) {
+    if (n.scrollHeight <= n.clientHeight + 40) continue;
+    if (!/(auto|scroll)/.test(getComputedStyle(n).overflowY)) continue;
+    if (!best || n.scrollHeight > best.scrollHeight) best = n;
+  }
+  return best;
+}
+
+/* Долистать до конца переписки. Два способа сразу: сдвиг прокрутки у
+   контейнера и наведение на последнюю реплику. Первый не работает, когда
+   прокрутку держит не тот узел; второй — когда реплик ещё нет. */
+function toBottom() {
+  let moved = false;
+  const box = scroller();
+  if (box && box.scrollTop + box.clientHeight < box.scrollHeight - 4) {
+    box.scrollTop = box.scrollHeight;
+    moved = true;
+  }
+  const turns = document.querySelectorAll('ms-chat-turn');
+  if (turns.length) {
+    try { turns[turns.length - 1].scrollIntoView({ block: 'end' }); } catch { /* ничего */ }
+  }
+  return moved;
+}
+
+/*
+ * Занята ли страница ответом. Признака два, и второй важен не меньше первого:
+ * пока модель думает, ответа нет и не будет, а думать она может минутами —
+ * обрывать это по тишине нельзя.
+ */
+/* ── предел аккаунта ────────────────────────────────────────────────────── */
+/*
+ * Сколько ответов даёт Студия одному аккаунту — неизвестно, и узнавать это
+ * счётом нельзя: число своё у каждой модели, меняется без объявления, а
+ * ошибиться в меньшую сторону значит зря не пользоваться аккаунтом, в
+ * большую — ронять запросы.
+ *
+ * Поэтому предел ловится не счётом, а сообщением самой Студии. Точной надписи
+ * никто не видел, так что признак нарочно широкий, а сам текст сообщения
+ * всегда уезжает наверх и попадает в журнал: с первого же попадания надпись
+ * станет известна дословно, и признак можно будет сузить до неё.
+ */
+const LIMIT_RE = /quota|limit|exceed|exhaust|too many|rate.?limit|out of|лимит|квот|исчерпан|превыш|слишком много/i;
+/* Отдельно — намёк на суточный сброс: от него зависит, на сколько уводить
+   аккаунт с очереди. «Завтра» и «полчаса» — разные сроки. */
+const DAILY_RE = /tomorrow|24\s*hours|next day|daily|per day|завтра|сутк|в день/i;
+
+/*
+ * Где Студия показывает сообщения: всплывающая полоса, диалог, поле ошибки.
+ * Ищем по ролям и по именам её собственных элементов, а не по классам сборки —
+ * те меняются от версии к версии.
+ */
+function noticeText() {
+  const sel = '[role="alert"], [role="alertdialog"], [role="status"],'
+            + ' mat-dialog-container, .mat-mdc-snack-bar-label, ms-error,'
+            + ' .error-message, [class*="quota"], [class*="limit-"]';
+  const seen = new Set();
+  for (const el of document.querySelectorAll(sel)) {
+    const t = (el.innerText || '').trim();
+    if (t && t.length < 600) seen.add(t);
+  }
+  return [...seen].join(' | ').slice(0, 600);
+}
+
+function limitHit() {
+  const notice = noticeText();
+  if (notice && LIMIT_RE.test(notice)) {
+    return { notice, daily: DAILY_RE.test(notice) };
+  }
+  // Кнопка запуска, ставшая недоступной с объяснением, — тот же признак.
+  const btn = runButton();
+  const tip = btn ? `${btn.getAttribute('aria-label') || ''} ${btn.title || ''}` : '';
+  if (tip.trim() && LIMIT_RE.test(tip)) {
+    return { notice: tip.trim().slice(0, 300), daily: DAILY_RE.test(tip) };
+  }
+  return null;
+}
+
+const THINK_RE = /\bthinking\b|\bthoughts?\b|\bдумает\b|\bразмышля/i;
+function busyState() {
+  if (stopButton()) return 'пишет';
+  const turns = [...document.querySelectorAll('ms-chat-turn')];
+  const last = turns[turns.length - 1];
+  if (last && THINK_RE.test((last.innerText || '').slice(0, 300))) return 'думает';
+  return '';
+}
+
+/* Ожидание конца ответа по тексту главной области здесь было и убрано. Оно
+   решало, что всё кончилось, по тишине, — а тишина посреди долгого думания
+   выглядит точно так же, как тишина после ответа. Осталось одно ожидание,
+   ниже: оно смотрит на занятость страницы и на саму реплику. */
+
+/*
+ * Реплики разговора — то, чем Студия рисует и вопрос, и ответ.
+ *
+ * Каждая реплика это `ms-chat-turn`; роль лежит в `data-turn-role`, а текст —
+ * в `.turn-content`. Рассуждения модель кладёт отдельной репликой, у неё в
+ * классе `thought-activity-host`: их надо пропускать, иначе ответом окажется
+ * «Thoughts / Expand to view…».
+ *
+ * `innerText` самой реплики тащит за собой подписи кнопок («edit», «more_vert»),
+ * поэтому берётся текст содержимого, а не всей реплики.
+ */
+function turnList() {
+  return [...document.querySelectorAll('ms-chat-turn')].map((el) => {
+    const box = el.querySelector('[data-turn-role]');
+    const content = el.querySelector('.turn-content');
+    return {
+      id: el.id || '',
+      role: box ? box.getAttribute('data-turn-role') : '',
+      thought: /thought-activity-host/.test(el.className || ''),
+      text: content ? (content.innerText || '').trim() : '',
+    };
+  });
+}
+
+/*
+ * Ответ — последняя реплика модели, не считая рассуждений.
+ *
+ * Прежде ответом считалось всё, что прибавилось к тексту главной области. Это
+ * казалось надёжнее угаданного селектора, но на деле давало мусор: стоило
+ * раскрыться боковой панели настроек — и в «ответ» попадали названия моделей,
+ * подписи кнопок и предупреждение про ошибки. Замерено: вместо «Лиссабон»
+ * возвращались две тысячи знаков разметки интерфейса.
+ *
+ * `since` — сколько реплик было до вопроса: смотреть надо только на новые,
+ * иначе на повторный вопрос вернётся прошлый ответ.
+ */
+/*
+ * Служебная шапка реплики. Студия кладёт в то же содержимое строку «Model
+ * 12:26 PM» — роль и время, — и без неё ответ начинался бы не с ответа.
+ * Замерено: на вопрос про столицу вернулось «Model 12:26 PM\n\nЛиссабон».
+ * Условие строгое (роль в начале, короткая строка, время), чтобы не срезать
+ * первую строку настоящего ответа.
+ */
+const HEAD_RE = /^(?:model|user|модель)\b[^\n]{0,24}\d{1,2}:\d{2}[^\n]{0,8}\n+/i;
+
+function answerFrom(turns, since) {
+  for (let i = turns.length - 1; i >= Math.max(0, since); i--) {
+    const t = turns[i];
+    if (t.role !== 'Model' || t.thought || !t.text) continue;
+    return t.text.replace(HEAD_RE, '').trim();
+  }
+  return '';
+}
+
+/*
+ * Дождаться ответа: и того, что модель договорила, и того, что реплика
+ * оказалась в разметке.
+ *
+ * Тут сошлись три вещи, каждая из которых по отдельности ломает ожидание.
+ *
+ * 1. Тишина в тексте страницы и готовая реплика — разные события. Замерено:
+ *    кнопка «остановить» уже пропала, реплик стало на три больше, а содержимое
+ *    последней ещё пусто. Прежний код читал сразу после тишины и возвращал
+ *    пустоту при исправно полученном ответе.
+ * 2. Пока конец переписки не в поле зрения, страница его не грузит вовсе.
+ *    Поэтому долистываем на каждом шаге, а не один раз в начале.
+ * 3. Модель думает, и думает долго. Пока видно «остановить» или отметку о
+ *    рассуждении, срок не идёт: считаем только тишину после того, как страница
+ *    освободилась. Общий потолок остаётся — но он про «страница застряла», а
+ *    не про «ответ длинный».
+ */
+async function waitAnswerTurn(since, timeout = 900000, quiet = 1500) {
+  const started = Date.now();
+  const step = 400;
+  let last = '', stable = 0, scrolls = 0, busySeen = '', busyMs = 0;
+
+  // Ноль означает «жди сколько нужно». Это не безрассудство: страница сама
+  // говорит, занята она или нет, и ожидание кончится, как только ответ
+  // допишется. Оборвать по часам можно только то, что ещё не готово.
+  const forever = !timeout || timeout <= 0;
+  while (forever || Date.now() - started < timeout) {
+    if (toBottom()) scrolls += 1;
+
+    const text = answerFrom(turnList(), since);
+    /*
+     * Отметка о рассуждении держит нас только пока ответа ещё нет: панель
+     * «Thoughts» со страницы не исчезает и после ответа, и если верить ей
+     * всегда, ожидание не кончится никогда. Кнопка «остановить» — признак
+     * настоящий: она есть ровно пока страница занята.
+     */
+    const state = busyState();
+    if (state === 'пишет' || (state === 'думает' && !text)) {
+      busySeen = state;
+      busyMs += step;
+      stable = 0;
+      last = '';
+      await sleep(step);
+      continue;
+    }
+
+    if (text && text === last) {
+      stable += step;
+      if (stable >= quiet) {
+        return { text, turns: turnList(), waited: Date.now() - started,
+                 scrolls, busySeen, busyMs };
+      }
+    } else {
+      stable = 0;
+      last = text;
+    }
+    await sleep(step);
+  }
+  return { text: answerFrom(turnList(), since), turns: turnList(),
+           waited: Date.now() - started, scrolls, busySeen, busyMs, stalled: true };
+}
+
+/*
+ * Отправка отделена от сбора нарочно, и это главное решение всего драйвера.
+ *
+ * Отрисовка ответа требует видимой вкладки — но требует её не всё время, а
+ * только в тот миг, когда до ответа долистали: страница дорисовывает
+ * пропущенное задним числом. Значит, шесть вопросов можно разослать сразу по
+ * шести вкладкам, а потом обойти вкладки по кругу и снять готовое. Иначе
+ * аккаунты работают строго по очереди, и шесть их существуют только на бумаге.
+ *
+ * Отсюда две операции вместо одной: `send` кладёт вопрос и уходит, `collect`
+ * долистывает и говорит, готово или ещё нет. Обход по кругу делает фон.
+ */
+async function driveSend(text) {
+  const trace = { promptFound: false, runFound: false, usedHotkey: false };
+  // Долистываем до низа ещё до вопроса: реплики считаются по разметке, а
+  // невидимой части переписки в разметке нет — счёт «до» вышел бы неверным.
+  toBottom();
+  await sleep(200);
+  // Сколько реплик было до вопроса: ответом считается только то, что появилось
+  // после. Иначе на повторный вопрос вернулся бы прошлый ответ.
+  const since = turnList().length;
+  trace.turnsBefore = since;
+  trace.hidden = document.hidden;
+
+  const el = setPrompt(text);
+  trace.promptFound = true;
+  el.focus();
+
+  /*
+   * Кнопку запуска надо дождаться, а не застать.
+   *
+   * Angular включает её не в тот миг, когда в поле появился текст, а на
+   * следующем своём проходе — и на глаз это незаметно, а в коде решает всё.
+   * Замерено: текст введён, кнопка ещё `aria-disabled`, нажатие уходит в
+   * никуда, и круг сбора крутится вокруг ответа, которого никто не просил.
+   */
+  const ready = () => {
+    const b = runButton();
+    return b && !b.disabled && b.getAttribute('aria-disabled') !== 'true' ? b : null;
+  };
+  let btn = null;
+  for (let i = 0; i < 20 && !(btn = ready()); i++) await sleep(250);
+  trace.runWaitMs = 250 * (btn ? 0 : 20);
+
+  const fire = () => {
+    if (btn) {
+      trace.runFound = true;
+      trace.runLabel = btn.getAttribute('aria-label')
+                    || (btn.textContent || '').trim().slice(0, 40);
+      btn.click();
+      return;
+    }
+    // Подпись на кнопке обещает «Run Ctrl ↵» — сочетание работает и тогда,
+    // когда сама кнопка не нашлась или заблокирована разметкой.
+    trace.usedHotkey = true;
+    el.focus();
+    for (const type of ['keydown', 'keyup']) {
+      el.dispatchEvent(new KeyboardEvent(type, {
+        key: 'Enter', code: 'Enter', keyCode: 13, which: 13,
+        ctrlKey: true, bubbles: true, cancelable: true,
+      }));
+    }
+  };
+
+  // Ушло ли: либо страница занялась, либо реплик стало больше, либо поле
+  // очистилось — Студия чистит его сама, приняв вопрос.
+  const gone = () => !!busyState() || turnList().length > since
+                  || (promptBox() || {}).value === '';
+
+  fire();
+  for (let i = 0; i < 12 && !gone(); i++) await sleep(250);
+
+  // Не ушло — пробуем вторым способом. Клик и сочетание отказывают по разным
+  // причинам, и одно нередко срабатывает там, где другое молчит.
+  if (!gone()) {
+    btn = null;
+    trace.retry = true;
+    fire();
+    for (let i = 0; i < 12 && !gone(); i++) await sleep(250);
+  }
+
+  trace.sent = gone();
+  // Предел аккаунта виден сразу: Студия отказывает, не начиная отвечать.
+  const limit = limitHit();
+  if (!trace.sent && !limit) {
+    /* Честный отказ вместо молчаливого ожидания. Раньше сюда возвращалось
+       «ушло», и круг сбора крутился вокруг ответа, которого не просили. */
+    return { ok: false, since, trace,
+             error: 'вопрос не отправился: кнопка запуска не сработала' };
+  }
+  return { ok: true, since, trace, limit: limit || null };
+}
+
+/*
+ * Снять то, что успело дорисоваться. Зовётся, когда вкладка видима: листаем
+ * заданное время вниз — этим и будим отрисовку, — и докладываем, готово или
+ * страница ещё занята. Ждать здесь нельзя: пока ждём одну вкладку, пять
+ * других стоят.
+ */
+async function driveCollect(since, ms = 2500) {
+  const started = Date.now();
+  let scrolls = 0;
+  while (Date.now() - started < Math.max(600, ms)) {
+    if (toBottom()) scrolls += 1;
+    await sleep(300);
+  }
+  const text = answerFrom(turnList(), since);
+  const state = busyState();
+  const limit = text ? null : limitHit();     // с ответом отказ уже не отказ
+  return {
+    text, state, scrolls, limit,
+    // Любое сообщение страницы отдаём всегда, даже когда оно не похоже на
+    // предел: неизвестную надпись иначе неоткуда узнать.
+    notice: noticeText(),
+    // Занята — ответа ждать ещё. Отметка о рассуждении держит только пока
+    // ответа нет: панель «Thoughts» со страницы и после ответа не уходит.
+    busy: state === 'пишет' || (state === 'думает' && !text),
+    hidden: document.hidden,
+    turns: turnList().length,
+  };
+}
+
+async function driveAsk(text, waitMs) {
+  const sent = await driveSend(text);
+  const since = sent.since;
+  const trace = sent.trace;
+
+  /*
+   * Ожидание одно, а не два. Прежде сначала ждали тишины в тексте страницы, а
+   * потом отдельно — появления реплики; при долгом думании первое ожидание
+   * успевало решить, что всё кончилось, ещё до начала ответа.
+   */
+  const got = await waitAnswerTurn(since, waitMs === undefined ? undefined : waitMs);
+  const answer = got.text;
+  trace.renderMs = got.waited;
+  trace.scrolls = got.scrolls;         // сколько раз пришлось долистывать
+  trace.busySeen = got.busySeen;       // «пишет» или «думает» — что видели
+  trace.busyMs = got.busyMs;           // сколько времени страница была занята
+  trace.stalled = !!got.stalled;       // упёрлись в потолок, а не дождались
+  trace.waitedMs = got.waited;
+  trace.finished = !got.stalled;
+  trace.turnsAfter = got.turns.length;
+  trace.hidden = document.hidden;
+  /* Ответ пуст при живой отправке — значит разметка не дорисовалась, а не
+     значит «модель промолчала». Разница важная: в первом случае надо ждать
+     дольше, во втором — переспрашивать. */
+  return { ok: !got.stalled && !!answer, answer, trace };
+}
+
+/* ── перехваченные ответы сети ──────────────────────────────────────────── */
+/*
+ * Слушаем то, что подслушал `inject.js` в мире страницы. Общаться напрямую эти
+ * два мира не могут — только через окно, поэтому обмен идёт сообщениями.
+ */
+const MARK = 'studio-bridge';
+/* Последнее, что прислал мир страницы. Он шлёт сам и без запросов — так
+   нечему теряться: спрашивать через окно оказалось ненадёжно. */
+let netState = null;
+
+window.addEventListener('message', (ev) => {
+  if (ev.source !== window || !ev.data || ev.data[MARK] !== true) return;
+  if (ev.data.kind === 'state') netState = ev.data;
+});
+
+/* ── выдача кода страницы ───────────────────────────────────────────────── */
+/*
+ * Прислать разметку, чтобы искать в ней признаки не на глаз, а прямо.
+ *
+ * Целиком страница не пролезет: у сокета предел на сообщение около мегабайта,
+ * а Angular-приложение весит больше. Поэтому выбрасываем то, что весит и ни о
+ * чём не говорит, — скрипты, стили, векторную графику, комментарии, — и режем
+ * по потолку. Обрезку помечаем: молча укороченная разметка выглядит как
+ * страница без нужного куска, и искать в ней будут не то.
+ */
+function pageHtml(selector, cap) {
+  const root = selector ? document.querySelector(selector) : document.body;
+  if (!root) return { error: `по признаку «${selector}» ничего нет` };
+
+  const clone = root.cloneNode(true);
+  clone.querySelectorAll('script, style, noscript, link, svg, canvas, iframe')
+       .forEach((n) => n.remove());
+  // Атрибуты сборки только мешают читать: они длинные и меняются от версии
+  // к версии, опираться на них всё равно нельзя.
+  clone.querySelectorAll('*').forEach((n) => {
+    [...n.attributes].forEach((a) => {
+      if (/^_ngcontent|^_nghost|^data-ng/.test(a.name)) n.removeAttribute(a.name);
+    });
+  });
+
+  let html = clone.outerHTML.replace(/<!--[\s\S]*?-->/g, '');
+  const full = html.length;
+  const limit = Math.min(Math.max(cap || 700000, 10000), 900000);
+  const truncated = full > limit;
+  return {
+    html: truncated ? html.slice(0, limit) : html,
+    full, truncated, selector: selector || 'body', url: location.href,
+  };
+}
+
+/* Точечный поиск: вернуть разметку тех узлов, что подошли под признак. Нужен,
+   когда страница целиком велика, а интересует одно место. */
+function findNodes(selector, limit = 12) {
+  const out = [];
+  for (const el of [...document.querySelectorAll(selector)].slice(0, limit)) {
+    const clone = el.cloneNode(true);
+    clone.querySelectorAll('script, style, svg').forEach((n) => n.remove());
+    out.push({
+      outer: clone.outerHTML.slice(0, 4000),
+      text: short(el.textContent),
+      visible: !!(el.offsetParent || el.getClientRects().length),
+    });
+  }
+  return { selector, count: out.length, nodes: out };
+}
+
+chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
+  /* Скрытость отдаём в каждом отклике: от неё зависит, будет ли вообще ответ.
+     Виртуальный список в скрытой вкладке не рисует и не грузит конец
+     переписки, и спрашивать такую вкладку бессмысленно. */
+  if (msg.t === 'ping') {
+    reply({ ok: true, url: location.href, hidden: document.hidden });
+    return true;
+  }
+
+  /* Что удалось подслушать. Тела режем: они бывают в сотни килобайт, а по
+     проводу больше мегабайта не пройдёт. */
+  /*
+   * Все обращения глазами самого браузера.
+   *
+   * Подмена `fetch` и `XMLHttpRequest` видит только то, что идёт через них из
+   * мира страницы. Замеры показали, что вызов генерации туда не попадает
+   * вовсе, — значит он идёт другой дорогой. Летопись производительности
+   * перечисляет всё, что запрашивал документ, независимо от того, каким
+   * способом; по ней видно, есть ли запрос вообще и как он называется.
+   */
+  if (msg.t === 'perf') {
+    try {
+      const since = msg.since || 0;
+      const rows = performance.getEntriesByType('resource')
+        .filter((e) => e.startTime >= since)
+        .map((e) => ({
+          t: Math.round(e.startTime),
+          dur: Math.round(e.duration),
+          kind: e.initiatorType,
+          size: e.transferSize || 0,
+          name: String(e.name).slice(0, 200),
+        }));
+      reply({ now: Math.round(performance.now()), count: rows.length,
+              rows: rows.slice(-(msg.limit || 40)) });
+    } catch (e) { reply({ error: String((e && e.message) || e) }); }
+    return true;
+  }
+
+  if (msg.t === 'net') {
+    const cap = msg.cap || 4000;
+    const s = netState;
+    reply({
+      build: BUILD,
+      buildInject: (s && s.build) || null,
+      injectReady: !!s,
+      workers: (s && s.workers) || null,
+      trail: ((s && s.trail) || []).map((t) => ({
+        kind: t.kind, status: t.status, url: t.url,
+      })),
+      count: ((s && s.entries) || []).length,
+      entries: ((s && s.entries) || []).map((e) => ({
+        at: e.at, url: String(e.url).slice(0, 200), status: e.status,
+        full: (e.body || '').length,
+        body: (e.body || '').slice(0, cap),
+      })),
+    });
+    return true;
+  }
+
+  if (msg.t === 'html') {
+    try { reply(pageHtml(msg.selector || '', msg.cap || 0)); }
+    catch (e) { reply({ error: String((e && e.message) || e) }); }
+    return true;
+  }
+
+  /* Ходы разговора с их ролями: по ним видно, что из ответа вообще
+     построено в разметке, а что Студия держит свёрнутым. */
+  if (msg.t === 'turns') {
+    try {
+      const turns = [...document.querySelectorAll('ms-chat-turn')].map((el, i) => {
+        const box = el.querySelector('[data-turn-role]');
+        const content = el.querySelector('.turn-content');
+        return {
+          i,
+          id: el.id || '',
+          role: box ? box.getAttribute('data-turn-role') : '',
+          klass: (el.className || '').slice(0, 120),
+          contentChildren: content ? content.children.length : -1,
+          contentText: content ? (content.innerText || '').slice(0, 400) : null,
+          text: (el.innerText || '').slice(0, 400),
+          visible: !!(el.offsetParent || el.getClientRects().length),
+        };
+      });
+      reply({ hidden: document.hidden, turns });
+    } catch (e) { reply({ error: String((e && e.message) || e) }); }
+    return true;
+  }
+
+  if (msg.t === 'find') {
+    try { reply(findNodes(String(msg.selector || '*'), msg.limit || 12)); }
+    catch (e) { reply({ error: String((e && e.message) || e) }); }
+    return true;
+  }
+
+  if (msg.t === 'ask') {
+    // Срок приходит сверху: он один на всю цепочку — роутер, фон, страница, —
+    // и раздельные сроки уже давали ложный отказ на длинном думании. Ноль
+    // означает «жди сколько нужно»; отсутствие поля — умолчание страницы.
+    driveAsk(String(msg.text || ''),
+             msg.waitMs === undefined ? undefined : Number(msg.waitMs))
+      .then((r) => reply(r))
+      .catch((e) => reply({ ok: false, error: String((e && e.message) || e) }));
+    return true;
+  }
+
+  /* Две половины того же самого, для работы несколькими вкладками разом. */
+  if (msg.t === 'send') {
+    driveSend(String(msg.text || ''))
+      .then((r) => reply(r))
+      .catch((e) => reply({ ok: false, error: String((e && e.message) || e) }));
+    return true;
+  }
+  if (msg.t === 'collect') {
+    driveCollect(Number(msg.since) || 0, Number(msg.ms) || 2500)
+      .then((r) => reply({ ok: true, ...r }))
+      .catch((e) => reply({ ok: false, error: String((e && e.message) || e) }));
+    return true;
+  }
+
+  /* Короткий ответ для переклички вкладок: кто вошёл и дорисовалась ли
+     страница. Полная разведка для этого слишком тяжела — её зовут раз, а
+     перекличка идёт на каждое открытие и закрытие вкладки. */
+  if (msg.t === 'whoami') {
+    reply({
+      url: location.href,
+      path: location.pathname,
+      account: accounts()[0] || '',
+      rendered: rendered(),
+      signedIn: signedIn(),
+      /* Есть ли куда писать вопрос. Это и отличает страницу разговора от
+         витрины, списка или отказа в доступе — а по одному адресу этого не
+         понять: Студия перекидывает с адреса на адрес сама. */
+      hasInput: !!document.querySelector(
+        'textarea, [contenteditable="true"], [role="textbox"]'),
+    });
+    return true;
+  }
+  if (msg.t === 'recon') {
+    waitRendered()
+      .then((ok) => {
+        try { reply({ ...recon(), waited: ok }); }
+        catch (e) { reply({ error: String((e && e.message) || e) }); }
+      })
+      .catch((e) => reply({ error: String((e && e.message) || e) }));
+    return true;                     // ответ придёт позже — канал держим открытым
+  }
+  return false;
+});
