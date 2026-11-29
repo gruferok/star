@@ -1437,6 +1437,15 @@ function ReloadModLiveConfig()
     applyModLiveCfg(_G.MOD_LIVE_CFG)
 end
 
+-- Перечитывает mod_live_bots.lua и применяет live-настройки ботов/ИИ (для обновления во время боя).
+function ReloadModLiveConfig()
+    local app = (os and os.getenv and os.getenv("LOCALAPPDATA")) or ""
+    if app ~= "" then pcall(dofile, app .. "\\\\Targem\\\\StarConflict\\\\mod_live_bots.lua") end
+    pcall(dofile, "data/gamedata/mod_live_bots.lua")
+    if type(_G.MOD_LIVE_BOTS) == "number" then cvars.sv_numBots = _G.MOD_LIVE_BOTS end
+    applyModLiveCfg(_G.MOD_LIVE_CFG)
+end
+
 
 --
 function ConfigureZoneInstance()
