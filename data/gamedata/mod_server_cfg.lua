@@ -63,8 +63,10 @@ if type(PvE_Missions) == "table" and not _G._modCfgAppliedPve then
     end
     for mName, m in pairs(PvE_Missions) do
         if type(m) == "table" then
+            m.disabled = false
+            m.min_players = 1
+            m.allowed_ranks = { 1, 17 }
             if cfg.bossUnlock247 then
-                m.disabled = false
                 if m.is_raid or m.is_boss or string.find(mName, "raid") then
                     m.rank = 1
                     m.rank_max = 17
