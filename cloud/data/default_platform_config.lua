@@ -1393,13 +1393,31 @@ function ConfigureDediServer()
 end
 
 --
+local function applyModLiveCfg(cfg)
+    if type(cfg) ~= "table" then return end
+    local groups = cfg.groups
+    if type(groups) == "table" then
+        local pvp = groups.pvp
+        if type(pvp) == "table" then
+            if type(pvp.allyBots) == "number" then cvars.sv_botsInTeam1 = pvp.allyBots end
+            if type(pvp.enemyBots) == "number" then cvars.sv_botsInTeam2 = pvp.enemyBots end
+        end
+        local pve = groups.pve or groups.boss
+        if type(pve) == "table" and type(pve.teamBots) == "number" then
+            cvars.sv_botsInTeam1 = pve.teamBots
+        end
+    end
+    if type(cfg.ai) == "string" then cvars.bot_preset_name = cfg.ai end
+end
+
 function ConfigureDediServerFlags( queueFlags )
     local app = (os and os.getenv and os.getenv("LOCALAPPDATA")) or ""
     if app ~= "" then pcall(dofile, app .. "\\Targem\\StarConflict\\mod_live_bots.lua") end
     pcall(dofile, "data/gamedata/mod_live_bots.lua")
     if type(_G.MOD_LIVE_BOTS) == "number" then cvars.sv_numBots = _G.MOD_LIVE_BOTS end
+    applyModLiveCfg(_G.MOD_LIVE_CFG)
 
-	if queueFlags.newbie ~= nil and queueFlags.newbie then
+    if queueFlags.newbie ~= nil and queueFlags.newbie then
 		-- Переопределяет игровую настройку штрафа времени возрождения за смерть. (тип: дробное число)
 		cvars.sv_respawnTimePenalty = 0
 	end
@@ -1408,6 +1426,15 @@ function ConfigureDediServerFlags( queueFlags )
 		-- Боевой ранг матча; передаётся в параметры боя и влияет на ранговые ограничения.
 		cvars.sv_mmBattleRank = queueFlags.rank
 	end
+end
+
+-- Перечитывает mod_live_bots.lua и применяет live-настройки ботов/ИИ (для обновления во время боя).
+function ReloadModLiveConfig()
+    local app = (os and os.getenv and os.getenv("LOCALAPPDATA")) or ""
+    if app ~= "" then pcall(dofile, app .. "\\\\Targem\\\\StarConflict\\\\mod_live_bots.lua") end
+    pcall(dofile, "data/gamedata/mod_live_bots.lua")
+    if type(_G.MOD_LIVE_BOTS) == "number" then cvars.sv_numBots = _G.MOD_LIVE_BOTS end
+    applyModLiveCfg(_G.MOD_LIVE_CFG)
 end
 
 

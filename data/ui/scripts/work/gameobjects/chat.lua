@@ -1,7 +1,7 @@
 -- ----------------------------------------------------------------------------
 --
 -- Workfile: chat.lua
--- Copyright й 2006, Targem LLC. All rights reserved.
+-- Copyright пїЅ 2006, Targem LLC. All rights reserved.
 --
 -- ----------------------------------------------------------------------------
 --  $Id:  $
@@ -568,7 +568,7 @@ function UI.Chat:OnUserLeave( uid, nickName, channel )
 		channel = "Unknown"
 	end
 
-	-- в дебажном чате сообщения данного типа вообще не рисуются; их надо, нет??
+	-- пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ; пїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ??
 	if true then
 		return
 	end
@@ -766,7 +766,7 @@ function UI.Chat:HandleInput( text )
 			return
 		end
 	--[[else
-		-- SC-116173. В связи с плачевной ситуацией в мире, вынуждены отключить чат
+		-- SC-116173. пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 		if not command and ( cvars.cl_versionType == "live" or cvars.cl_versionType == "pubtest" )then
 			self:AddSystemMessage( UI:GetStringByName( "chat_notAvailable" ) )
 			return
@@ -801,7 +801,7 @@ function UI.Chat:HandleInput( text )
 end
 
 
--- SC-116305. Временное решение органичения ввода в чат из логики торговли
+-- SC-116305. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 function UI.Chat:CanInput()
 
 	local minBattles			= UI:GetTradingSellerMinBattles()
@@ -1073,7 +1073,7 @@ function UI.Chat:GetMsgLocalizedText( msgId, tab )
 		text = UI:GetStringByName( "chat_playerJoinChannel" )
 		text = self:FormatTextDefault( text, msg )		
 
-	-- в дебажном чате сообщения данного типа вообще не рисуются; их надо, нет??
+	-- пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ; пїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ??
 	elseif msg.type == UI.Chat.msgTypes.LEAVE then
 
 		text = UI:GetStringByName( "chat_playerLeaveChannel" )
@@ -2020,7 +2020,7 @@ function UI.Chat:CreateEmptyMsg()
 	msg.nickName	= ""
 	msg.channel		= ""
 	msg.text		= ""
-	msg.params		= {}	-- могут быть разные, в зависимости от типа сообщения
+	msg.params		= {}	-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 
 	return msg
 
@@ -2084,7 +2084,7 @@ function UI.Chat:FormatTextDefault( text, msg )
 	{
 		player		= UI:ShieldSpecSymbolsForMetatext( msg.nickName ),
 		channel		= msg.channel,
-		time		= UI:Time2Str45( msg.params.ignoreTime or 0 ),	-- два старших значения #0086155(0513260)
+		time		= UI:Time2Str45( msg.params.ignoreTime or 0 ),	-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ #0086155(0513260)
 		usersCount	= tostring( msg.params.usersCount or 0 ),
 	}
 
@@ -2103,7 +2103,7 @@ function UI.Chat:AddHistory( text )
 
 	local tab = self.Tabs[ self.currentTabId ]
 
-	-- если точно такая же строка уже содержалась в истории, то она убирается оттуда
+	-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 	for idx, historyText in pairs( tab.history ) do
 		if historyText == text then
 			table.remove( tab.history, idx )
@@ -2119,7 +2119,7 @@ function UI.Chat:AddHistory( text )
 		historyCount = historyCount - 1
 	end
 
-	tab.historyIdx = historyCount + 1	-- "+1", т.к. поле ввода сейчас содержит не историю, и для того чтобы при получении предыдущей истории вернулось ее последнее значение
+	tab.historyIdx = historyCount + 1	-- "+1", пїЅ.пїЅ. пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 
 end
 
@@ -2492,6 +2492,10 @@ function UI.Mod:HandleCommand( chatObj, text )
         ["/mod"]=1, ["/ui"]=1, ["/panel"]=1, ["/modhelp"]=1, ["/status"]=1,
         ["/pvp"]=1, ["/coop"]=1, ["/train"]=1, ["/brawl"]=1, ["/pve"]=1, ["/ow"]=1,
         ["/custom"]=1, ["/maps"]=1, ["/bots"]=1, ["/ai"]=1, ["/dmg"]=1, ["/resp"]=1,
+        ["/god"]=1, ["/ship"]=1,
+        ["/allybots"]=1, ["/enemybots"]=1, ["/teambots"]=1,
+        ["/allyai"]=1, ["/enemyai"]=1, ["/teamai"]=1,
+        ["/boss"]=1, ["/startboss"]=1,
         ["/ff"]=1, ["/bal"]=1, ["/noresp"]=1, ["/buff"]=1
     }
     if not known[cmd] then return false end
@@ -2502,6 +2506,9 @@ function UI.Mod:HandleCommand( chatObj, text )
         self:Msg(chatObj, "Modes: /pvp | /coop | /brawl | /ow | /pve [list|num|name] | /custom [bots] [ai] [map]")
         self:Msg(chatObj, "Config: /bots <0-31> | /ai <targets|t3|t5|nightmare|portal|list> | /dmg <num> | /resp <num>")
         self:Msg(chatObj, "Rules: /bal <0|1> (0=solo vs bots) | /ff <0|1> | /noresp <0|1> | /buff <1|2> | /maps | /status")
+        self:Msg(chatObj, "God/Ship: /god <0|1> | /ship <hull|shield|dmg|speed|energy|reset> <mult>")
+        self:Msg(chatObj, "Teams: /allybots <n> | /enemybots <n> | /teambots <n> | /allyai <preset> | /enemyai <preset> | /teamai <preset>")
+        self:Msg(chatObj, "Boss: /boss <list|name> (РїРѕРєР°Р·Р°С‚СЊ/РІС‹Р±СЂР°С‚СЊ Р±РѕСЃСЃР°) | /startboss (Р·Р°РїСѓСЃС‚РёС‚СЊ РІС‹Р±СЂР°РЅРЅРѕРіРѕ Р±РѕСЃСЃР°)")
         return true
     end
 
@@ -2593,6 +2600,155 @@ function UI.Mod:HandleCommand( chatObj, text )
             self:Msg(chatObj, "PvE Buff " .. (lvl == 1 and "Attack" or "Defense") .. " upgrade sent (req=" .. tostring(rid) .. ")")
         else
             self:Msg(chatObj, "Usage: /buff 1 (Attack) or /buff 2 (Defense)")
+        end
+        return true
+    end
+
+
+    if cmd == "/god" then
+        local en = (args[2] == "1" or args[2] == "true" or args[2] == "on")
+        if UI.ModPanelWnd then
+            local ok = pcall(function() UI.ModPanelWnd:ApplyGodMode(en) end)
+            self:Msg(chatObj, "God Mode = " .. tostring(en) .. (ok and "" or " (ERR)"))
+        else
+            self:Msg(chatObj, "Mod panel not loaded")
+        end
+        return true
+    end
+
+    if cmd == "/ship" then
+        local p = nil
+        if UI.ModPanelWnd and type(UI.ModPanelWnd.GetSpaceShipList)=="function" then p = UI.ModPanelWnd:GetSpaceShipList() end
+        local defName = (type(p)=="table" and #p>0) and p[1] or nil
+        if not defName then self:Msg(chatObj, "No ship def found"); return true end
+        local key = args[2]
+        local mult = tonumber(args[3])
+        local s = _G.ModCfg and _G.ModCfg.ship
+        if not s or not key or not mult then
+            self:Msg(chatObj, "Usage: /ship <hull|shield|dmg|speed|energy|reset> <mult>")
+            return true
+        end
+        if key == "reset" then
+            s.hullMult=1; s.shieldMult=1; s.dmgMult=1; s.speedMult=1; s.energyMult=1; s.godMode=false
+            if UI.ModPanelWnd then pcall(function() UI.ModPanelWnd:ResetShipStats() end) end
+            self:Msg(chatObj, "Ship stats reset")
+        else
+            local ok = false
+            if key == "hull" then s.hullMult = mult; ok = true
+            elseif key == "shield" then s.shieldMult = mult; ok = true
+            elseif key == "dmg" then s.dmgMult = mult; ok = true
+            elseif key == "speed" then s.speedMult = mult; ok = true
+            elseif key == "energy" then s.energyMult = mult; ok = true
+            end
+            if ok and UI.ModPanelWnd then pcall(function() UI.ModPanelWnd:ApplyShipStats(defName) end) end
+            self:Msg(chatObj, "Ship " .. tostring(key) .. " = x" .. tostring(mult) .. " (applied to " .. tostring(defName) .. ")")
+        end
+        return true
+    end
+
+    if cmd == "/allybots" then
+        local n = tonumber(args[2])
+        if n and UI.ModPanelWnd then
+            local g = UI.ModPanelWnd:GetGroupCfg()
+            g.allyBots = math.max(0, math.min(15, n))
+            _G.ModCfg.bots = (g.allyBots or 0) + (g.enemyBots or 0)
+            self:Msg(chatObj, "Ally bots = " .. tostring(g.allyBots))
+        else
+            self:Msg(chatObj, "Usage: /allybots <0..15>")
+        end
+        return true
+    end
+
+    if cmd == "/enemybots" then
+        local n = tonumber(args[2])
+        if n and UI.ModPanelWnd then
+            local g = UI.ModPanelWnd:GetGroupCfg()
+            g.enemyBots = math.max(0, math.min(16, n))
+            _G.ModCfg.bots = (g.allyBots or 0) + (g.enemyBots or 0)
+            self:Msg(chatObj, "Enemy bots = " .. tostring(g.enemyBots))
+        else
+            self:Msg(chatObj, "Usage: /enemybots <0..16>")
+        end
+        return true
+    end
+
+    if cmd == "/teambots" then
+        local n = tonumber(args[2])
+        if n and UI.ModPanelWnd then
+            local g = UI.ModPanelWnd:GetGroupCfg()
+            g.teamBots = math.max(0, math.min(11, n))
+            _G.ModCfg.bots = g.teamBots
+            self:Msg(chatObj, "Team bots = " .. tostring(g.teamBots))
+        else
+            self:Msg(chatObj, "Usage: /teambots <0..11>")
+        end
+        return true
+    end
+
+    if cmd == "/allyai" then
+        local name = args[2]
+        if name and UI.ModPanelWnd then
+            local ok = pcall(function() UI.ModPanelWnd:SetAi("ally", name) end)
+            self:Msg(chatObj, "Ally AI = " .. tostring(name) .. (ok and "" or " (invalid)"))
+        else
+            self:Msg(chatObj, "Usage: /allyai <targets|t3|t5|nightmare|portal|list>")
+        end
+        return true
+    end
+
+    if cmd == "/enemyai" then
+        local name = args[2]
+        if name and UI.ModPanelWnd then
+            local ok = pcall(function() UI.ModPanelWnd:SetAi("enemy", name) end)
+            self:Msg(chatObj, "Enemy AI = " .. tostring(name) .. (ok and "" or " (invalid)"))
+        else
+            self:Msg(chatObj, "Usage: /enemyai <targets|t3|t5|nightmare|portal|list>")
+        end
+        return true
+    end
+
+    if cmd == "/teamai" then
+        local name = args[2]
+        if name and UI.ModPanelWnd then
+            local ok = pcall(function() UI.ModPanelWnd:SetAi("team", name) end)
+            self:Msg(chatObj, "Team AI = " .. tostring(name) .. (ok and "" or " (invalid)"))
+        else
+            self:Msg(chatObj, "Usage: /teamai <targets|t3|t5|nightmare|portal|list>")
+        end
+        return true
+    end
+
+    if cmd == "/boss" then
+        if args[2] == "list" or not args[2] then
+            local bl = UI.ModPanelWnd and UI.ModPanelWnd.bossList
+            if type(bl) == "table" then
+                for idx, b in ipairs(bl) do
+                    if idx <= 12 then self:Msg(chatObj, string.format("%d) %s", idx, tostring(b.label))) end
+                end
+            end
+            return true
+        end
+        local low = string.lower(args[2])
+        local bl = UI.ModPanelWnd and UI.ModPanelWnd.bossList
+        if type(bl) == "table" then
+            for idx, b in ipairs(bl) do
+                if string.find(string.lower(tostring(b.label)), low, 1, true) then
+                    _G.ModCfg.bossIdx = idx
+                    self:Msg(chatObj, "Boss selected: " .. tostring(b.label))
+                    return true
+                end
+            end
+        end
+        self:Msg(chatObj, "Boss not found: " .. tostring(args[2]))
+        return true
+    end
+
+    if cmd == "/startboss" then
+        if UI.ModPanelWnd then
+            local ok = pcall(function() UI.ModPanelWnd:OnBtnClick(UI.ModBtn_StartBoss) end)
+            self:Msg(chatObj, "Start Boss request sent" .. (ok and "" or " (ERR)"))
+        else
+            self:Msg(chatObj, "Mod panel not loaded")
         end
         return true
     end

@@ -91,16 +91,16 @@ _G.MOD_CFG = _G.MOD_CFG or {
 
 См. также: `Mod_Configurator.ps1` и `Настройки_Режимов_и_Боссов.bat` в корне.
 
-### 5. Система меню-мода GODMODE MOD PANEL v5.1 (UI)
+### 5. Система меню-мода GODMODE MOD PANEL v6.0 (UI)
 
-В репозитории найдена полноценная система кастомного игрового меню — мод **«GODMODE MOD PANEL v5.1»**, реализованная через следующие файлы:
+В репозитории найдена полноценная система кастомного игрового меню — мод **«GODMODE MOD PANEL v6.0»**, реализованная через следующие файлы:
 
 | Файл | Роль в системе меню |
 |------|---------------------|
 | `data/ui/scripts/windows/modpanelwnd.lua` | Главное окно меню мода (800x600, вызов по клавише **F9**) |
 | `data/ui/scripts/windows/hangarwnd.lua` | Кнопка `UI.ModHangarOpenBtn` (`[F9] GODMODE MOD`) в ангаре |
 | `data/ui/scripts/windows/gameplaycustomwnd.lua` | Оверрайд настроек кастомного лобби (`GODMODE_MOD_LOBBY_V2`) |
-| `data/ui/scripts/work/gameobjects/chat.lua` | Чат-команды мода (`GODMODE_MOD_CHAT_V2`, `/ui`, `/panel`, `/mod`, `/pvp`, `/pve`, `/custom` и др.) |
+| `data/ui/scripts/work/gameobjects/chat.lua` | Чат-команды мода (`GODMODE_MOD_CHAT_V2`, `/ui`, `/panel`, `/god`, `/ship`, `/allybots`, `/enemybots`, `/teambots`, `/allyai`, `/enemyai`, `/teamai`, `/boss`, `/startboss`, `/pvp`, `/pve`, `/custom` и др.) |
 | `data/ui/scripts/work/uigamefuncs.lua` | Дружественные имена пресетов ИИ (`GODMODE_MOD_NAMES_V1`, `_modAiNames`) |
 | `data/ui/uiresources.txt` | Регистрация `modpanelwnd.lua` (`resourceType "SCRIPT"`, `loadingGroups "APP_START"`) |
 | `data/gamedata/def/designersdefs.lua` | Ссылка на виртуальный скрипт `scripts/dummymenuadv.lua` (строка 546) |
@@ -109,24 +109,28 @@ _G.MOD_CFG = _G.MOD_CFG or {
 #### `modpanelwnd.lua` — главная панель меню
 
 Окно `UI.ModPanelWnd` (прямоугольник 112,74, 800x600) содержит секции:
-- **INSTANT BATTLE** — мгновенный бой с точным числом ботов (0..31)
-- **BOSS BATTLES (24/7 UNLOCKED) & ARENA** — бои с боссами без перезапуска сервера
+- **INSTANT BATTLE** — мгновенный бой (PvP/Coop/Practice/Instant) с методом запуска (MM_QUEUE / CUSTOM_LOBBY / PRACTICE)
+- **PER-TEAM BOTS & AI PRESETS** — раздельное число ботов и AI-пресеты для союзников/врагов/команды по группам (pvp/coop/practice/brawl/pve/boss)
+- **BOSS BATTLES (24/7 UNLOCKED) & ANY PvE MAP** — любой босс/миссия PvE из полного каталога (`AvailableLobbySettings`)
+- **LIVE BATTLE SETTINGS** — применение настроек во время боя (`ReloadModLiveConfig`, `sv_botsInTeam1/2`, `bot_preset_name`)
+- **GOD MODE & SHIP STATS** — бессмертие (`SetUndamageable`, `sv_selfDamageCoef=0`), множители hull/shield/dmg/speed/energy
 - **PvE MISSIONS & UNLIMITED BUFFS** — PvE-миссии и баффы атаки/защиты
 
-**Кнопки меню (`UI.ModBtn_*`):**
-`StartPvP`, `StartCoop`, `StartPractice`, `BrawlPrev/Val/Next`, `StartBrawl`, `BotsDec/Val/Inc`, `StartInstant`, `InstMapPrev/Val`, `InstModeVal/Next`, `BossDefiler`, `BossPlanetoid`, `BossIce`, `BossIceTier`, `StartDread`, `StartLeague`, `PvePrev/Val/Next`, `StartPvE`, `BuffAtk`, `BuffDef`, `StartOW`, `ShowSrvInfo`, `ExitBattle`, `Close`.
+**Кнопки меню (`UI.ModBtn_*`):** `StartPvP`, `StartCoop`, `StartPractice`, `StartInstant`, `StartMethod`, `StartBoss`, `StartPvE`, `ApplyLive`, `AllyBotsDec/Val/Inc`, `EnemyBotsDec/Val/Inc`, `TeamBotsDec/Val/Inc`, `AllyAiVal`, `EnemyAiVal`, `TeamAiVal`, `InstMapPrev/Val`, `InstModeVal/Next`, `BossDefiler`, `BossPlanetoid`, `BossIce`, `BossIceTier`, `BossPrev/Val/Next`, `PvePrev/Val/Next`, `GodMode`, `ShipHullVal`, `ShipShieldVal`, `ShipDmgVal`, `ShipSpeedVal`, `ShipEnergyVal`, `ShipReset`, `BuffAtk`, `BuffDef`, `StartOW`, `ShowSrvInfo`, `ExitBattle`, `Close`.
 
 **Списки данных меню:**
-- `instMaps` — 10 карт (s1338_devilsjaw, s1420_ceres3_*, pve_raid_*, football и др.)
-- `brawls` — 12 режимов потасовки (GTDM, One Against All, Hunger Games, Zombie, Three Teams DM, Capture the Base, Sentinel, Close Distance, Autogen DM, Space Football, Paper Airplanes TDM/Control)
+- `instMaps` — 10 карт мгновенного боя
+- `bossList` — 8 боссов (Defiler, Leviathan, Ice T3/T4/T5, Lumen, Planet War, Unlimited и др.)
 - `iceTiers` — 3 уровня Ice Belt (T3/T4/T5)
-- `GetInstModes()` — режимы мгновенного боя из `ai.Gameplay` (Practice, TDM, Domination, Capture the Base, Space Battle, King of the Hill, Detonation)
+- `GetPveMissions()` — полный каталог PvE (`PvE_Missions` + `AvailableLobbySettings`)
+- `GetAllMaps()` — все доступные карты
+- `GetInstModes()` — режимы мгновенного боя из `ai.Gameplay`
 
 **Интеграция с существующим меню:**
-- `InstallHooks()` цепляется за `UI.MenuWnd` (пауза): добавляет кнопку `UI.ModBattlePauseBtn` в пауз-меню, при показе/скрытии панели синхронизирует состояние
-- Хук на `UI.ShowGameHud` / `UI.HudWnd.F_OnNewFrame` — отслеживает клавишу **F9** в бою
-- `UI.ModHangarOpenBtn` — кнопка в ангаре (позиция 429,156), открывает панель по F9
-- `SaveLiveBots()` — сохраняет текущее число ботов в `data/gamedata/mod_live_bots.lua` (и `%LOCALAPPDATA%\Targem\StarConflict\mod_live_bots.lua`)
+- `InstallHooks()` цепляется за `UI.MenuWnd` (пауза), `UI.HangarWnd`, `UI.HudWnd.F_OnNewFrame` (overlay в бою), отслеживает клавишу **F9**
+- `UI.ModHangarOpenBtn` — кнопка в ангаре, открывает панель по F9
+- `SaveLiveConfig()` / `SaveLiveBots()` — сохраняет live-конфиг в `data/gamedata/mod_live_bots.lua` (и `%LOCALAPPDATA%\Targem\StarConflict\mod_live_bots.lua`)
+- `cloud/data/default_platform_config.lua` — `ReloadModLiveConfig()` (перечитывает `mod_live_bots.lua` во время боя), cvars `sv_botsInTeam1/2`, `bot_preset_name`
 
 #### `hangarwnd.lua` — интеграция в ангар
 
@@ -143,6 +147,11 @@ _G.MOD_CFG = _G.MOD_CFG or {
 `_G.ModCfg` (bots=24, ai="Mod_Smart_T5", dmg=1.0, resp=1.0 и др.) и таблица `UI.Mod` с командами:
 - `/ui` или `/panel` — открыть главное меню мода (`UI.ModPanelWnd:Toggle()`)
 - `/pvp`, `/coop`, `/train`, `/brawl`, `/pve`, `/ow` — быстрый запуск режимов
+- `/god <0|1>` — God Mode (бессмертие) вкл/выкл
+- `/ship <hull|shield|dmg|speed|energy|reset> <mult>` — характеристики корабля
+- `/allybots <0..15>`, `/enemybots <0..16>`, `/teambots <0..11>` — раздельное число ботов по командам
+- `/allyai <preset>`, `/enemyai <preset>`, `/teamai <preset>` — AI-пресеты по группам
+- `/boss <list|name>`, `/startboss` — выбор и запуск любого босса/PvE-карты
 - `/custom [bots] [ai] [map]` — создание кастомного лобби с настройками мода
 - `/bots <0..31>`, `/ai <preset>`, `/dmg <0.1..100>`, `/resp <0..10>`, `/ff`, `/bal`, `/noresp`, `/buff <1|2>`, `/maps`, `/status`
 
