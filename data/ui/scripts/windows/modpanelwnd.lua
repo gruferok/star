@@ -211,6 +211,7 @@ UI.ModPanelWnd.def = {
     layers={numLayers=1,{layerType=UI.LAYER_TEXTURE, layerStyle=UI.WLS_RESIZABLE, texture="white", color=UI:ARGB(0xeb,0x0b,0x14,0x20)}},
     children={
         "UI.ModHeaderBg","UI.ModLbl_Title","UI.ModLbl_GroupSec","UI.ModLbl_BotsSec","UI.ModLbl_BossSec","UI.ModLbl_PveSec","UI.ModLbl_ShipSec","UI.ModLbl_SrvInfo","UI.ModLbl_Status","UI.ModBtn_Close",
+        "UI.ModBtn_StartPvP","UI.ModBtn_StartCoop","UI.ModBtn_StartPractice",
         "UI.ModBtn_GroupPvp","UI.ModBtn_GroupCoop","UI.ModBtn_GroupPractice","UI.ModBtn_GroupBrawl","UI.ModBtn_GroupPve","UI.ModBtn_GroupBoss","UI.ModBtn_StartMethod",
         "UI.ModBtn_BrawlPrev","UI.ModBtn_BrawlVal","UI.ModBtn_BrawlNext","UI.ModBtn_StartBrawl",
         "UI.ModBtn_AllyBotsDec","UI.ModBtn_AllyBotsVal","UI.ModBtn_AllyBotsInc","UI.ModBtn_AllyAiVal",
@@ -333,6 +334,11 @@ function UI.ModPanelWnd:SetBots(delta, which)
     self:Refresh()
 end
 
+local function AiPresetValid(name)
+    if type(name) ~= "string" or name == "" then return false end
+    return type(_G.AiPreset) == "table" and type(_G.AiPreset[name]) == "table"
+end
+
 function UI.ModPanelWnd:SetAi(which, name)
     if not AiPresetValid(name) then return false end
     local g = self:GetGroup()
@@ -345,11 +351,6 @@ function UI.ModPanelWnd:SetAi(which, name)
     _G.ModCfg.ai = self:GetCurrentActiveAi()
     self:Refresh()
     return true
-end
-
-local function AiPresetValid(name)
-    if type(name) ~= "string" or name == "" then return false end
-    return type(_G.AiPreset) == "table" and type(_G.AiPreset[name]) == "table"
 end
 
 -- ---------------------------------------------------------------------
@@ -502,7 +503,7 @@ function UI.ModPanelWnd:GetSpaceShipList()
 end
 
 function UI.ModPanelWnd:ApplyShipStats(shipDefName)
-    local s = _G.ModCfg.ship
+    local s = _G.ModCfg and _G.ModCfg.ship or { hullMult=1, shieldMult=1, dmgMult=1, speedMult=1, energyMult=1, godMode=false }
     local Def = _G.Def
     local targets = {}
     if type(shipDefName) == "string" then
@@ -537,7 +538,7 @@ function UI.ModPanelWnd:ApplyShipStats(shipDefName)
         if def._orig_energy == nil then def._orig_energy = def.energy end
         if def._orig_max_energy == nil then def._orig_max_energy = def.max_energy end
         if def._orig_energy_regen == nil then def._orig_energy_regen = def.energy_regen end
-        local base = function(k) return (def["_orig_" .. k] or def[k]) end
+        local base = function(k) return (def["_orig_" .. k] or def[k] or 1) end
         def.health = base("health") * s.hullMult * gM
         def.hull = base("hull") * s.hullMult * gM
         def.max_health = base("max_health") * s.hullMult * gM
@@ -564,7 +565,7 @@ function UI.ModPanelWnd:ApplyShipStats(shipDefName)
 end
 
 function UI.ModPanelWnd:ResetShipStats()
-    local s = _G.ModCfg.ship
+    local s = _G.ModCfg and _G.ModCfg.ship or { hullMult=1, shieldMult=1, dmgMult=1, speedMult=1, energyMult=1, godMode=false }
     s.hullMult = 1.0; s.shieldMult = 1.0; s.dmgMult = 1.0; s.speedMult = 1.0; s.energyMult = 1.0; s.godMode = false
     self:ApplyGodMode(false)
     self:ApplyShipStats()
@@ -585,6 +586,10 @@ function UI.ModPanelWnd:StartQueue(mm)
     self:ClosePanel()
     UI.GameplayWnd:SetGameplay({mmParams=mm})
     UI.GameplayWnd:StartMatchMaking()
+end
+
+function UI.ModPanelWnd:SetStatus(msg)
+    if UI.ModLbl_Status then UI.ModLbl_Status:SetText(tostring(msg), 1) end
 end
 
 function UI.ModPanelWnd:Refresh()

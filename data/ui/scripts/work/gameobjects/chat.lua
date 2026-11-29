@@ -2725,7 +2725,7 @@ function UI.Mod:HandleCommand( chatObj, text )
             local bl = UI.ModPanelWnd and UI.ModPanelWnd.bossList
             if type(bl) == "table" then
                 for idx, b in ipairs(bl) do
-                    if idx <= 12 then self:Msg(chatObj, string.format("%d) %s", idx, tostring(b.label)) end
+                    if idx <= 12 then self:Msg(chatObj, string.format("%d) %s", idx, tostring(b.label))) end
                 end
             end
             return true
