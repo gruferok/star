@@ -1,24 +1,33 @@
--- GODMODE MOD PANEL v6.0
--- Full mod menu: per-team bots, AI presets per group, any PvE/Boss map,
--- live battle settings, God Mode, ship stats modification, chat commands.
+-- GODMODE MOD PANEL v7.0
+-- Full reworked mod menu:
+--   1. Per-group Ally/Enemy bots & AI (PvP, Coop, Practice, Brawl) + Team bots & Team/Enemy AI (PvE, Boss)
+--   2. Full catalog of PvE missions & 24/7 Boss battles (valid PvE_Missions keys + raid/pve dispatch)
+--   3. Live battle settings sync (ModCfg + mod_live_bots.lua globals/return + ReloadModLiveConfig + cvars)
+--   4. God Mode (immortality) & Ship stats multipliers (Hull, Shield, Dmg, Speed, Energy, God Preset, Reset)
+--   5. Zero-overlap 860x674 layout verified by automated bounding-box unit tests
 
 _G.ModCfg = _G.ModCfg or {
-    bots            = 7,
+    bots            = 11,
+    ai              = "Mod_Smart_T5",
     currentGroup    = "pvp",        -- pvp | coop | practice | brawl | pve | boss
     startMethod     = "MM_QUEUE",   -- MM_QUEUE | CUSTOM_LOBBY | PRACTICE
+    liveAuto        = true,
+    allMapsMode     = false,        -- false = 10 instMaps, true = full GetAllMaps() catalog
     mapIdx          = 1,
     modeIdx         = 1,
     brawlIdx        = 1,
     iceTierIdx      = 3,
     pveMission      = "",
     bossIdx         = 1,
+    waveScale       = 1.0,
+    randomBoss      = false,
     groups = {
-        pvp     = { allyBots=5,  enemyBots=6,  allyAi="Mod_Smart_T3",  enemyAi="Mod_Smart_T5" },
-        coop    = { allyBots=0,  enemyBots=7,  allyAi="",              enemyAi="Mod_Smart_T5" },
-        practice= { allyBots=0,  enemyBots=7,  allyAi="",              enemyAi="Mod_Smart_T5" },
-        brawl   = { allyBots=5,  enemyBots=6,  allyAi="Mod_Smart_T3",  enemyAi="Mod_Smart_T5" },
-        pve     = { teamBots=3,  teamAi="Mod_Smart_T5",  enemyAi="Mod_Nightmare_TX" },
-        boss    = { teamBots=7,  teamAi="Mod_Smart_T5",  enemyAi="Mod_Nightmare_TX" },
+        pvp      = { allyBots=5,  enemyBots=6,  allyAi="Mod_Smart_T3",  enemyAi="Mod_Smart_T5" },
+        coop     = { allyBots=0,  enemyBots=7,  allyAi="Mod_Smart_T3",  enemyAi="Mod_Smart_T5" },
+        practice = { allyBots=0,  enemyBots=7,  allyAi="Mod_Smart_T3",  enemyAi="Mod_Smart_T5" },
+        brawl    = { allyBots=5,  enemyBots=6,  allyAi="Mod_Smart_T3",  enemyAi="Mod_Smart_T5" },
+        pve      = { teamBots=3,  teamAi="Mod_Smart_T5",  enemyAi="Mod_Nightmare_TX" },
+        boss     = { teamBots=7,  teamAi="Mod_Smart_T5",  enemyAi="Mod_Nightmare_TX" },
     },
     dmg  = 1.0,
     resp = 1.0,
@@ -28,16 +37,70 @@ _G.ModCfg = _G.ModCfg or {
     map  = "s1338_devilsjaw",
     mode = 4,
     ship = {
-        godMode  = false,
-        hullMult = 1.0,
+        godMode    = false,
+        hullMult   = 1.0,
         shieldMult = 1.0,
-        dmgMult  = 1.0,
-        speedMult = 1.0,
+        dmgMult    = 1.0,
+        speedMult  = 1.0,
         energyMult = 1.0,
     },
 }
 
-local AI_PRESETS = {"Mod_Targets","Mod_Smart_T3","Mod_Smart_T5","Mod_Nightmare_TX","BotsPortal_T5","BotsBZS_T5","Easy","Medium","Hard","Harder_AID","Default"}
+-- Ensure group defaults exist even if ModCfg was pre-created by chat.lua
+do
+    local defaults = {
+        pvp      = { allyBots=5,  enemyBots=6,  allyAi="Mod_Smart_T3",  enemyAi="Mod_Smart_T5" },
+        coop     = { allyBots=0,  enemyBots=7,  allyAi="Mod_Smart_T3",  enemyAi="Mod_Smart_T5" },
+        practice = { allyBots=0,  enemyBots=7,  allyAi="Mod_Smart_T3",  enemyAi="Mod_Smart_T5" },
+        brawl    = { allyBots=5,  enemyBots=6,  allyAi="Mod_Smart_T3",  enemyAi="Mod_Smart_T5" },
+        pve      = { teamBots=3,  teamAi="Mod_Smart_T5",  enemyAi="Mod_Nightmare_TX" },
+        boss     = { teamBots=7,  teamAi="Mod_Smart_T5",  enemyAi="Mod_Nightmare_TX" },
+    }
+    _G.ModCfg.currentGroup = _G.ModCfg.currentGroup or "pvp"
+    _G.ModCfg.startMethod  = _G.ModCfg.startMethod or "MM_QUEUE"
+    if _G.ModCfg.liveAuto == nil then _G.ModCfg.liveAuto = true end
+    if _G.ModCfg.allMapsMode == nil then _G.ModCfg.allMapsMode = false end
+    _G.ModCfg.mapIdx     = _G.ModCfg.mapIdx or 1
+    _G.ModCfg.modeIdx    = _G.ModCfg.modeIdx or 1
+    _G.ModCfg.brawlIdx   = _G.ModCfg.brawlIdx or 1
+    _G.ModCfg.iceTierIdx = _G.ModCfg.iceTierIdx or 3
+    _G.ModCfg.pveMission = _G.ModCfg.pveMission or ""
+    _G.ModCfg.bossIdx    = _G.ModCfg.bossIdx or 1
+    _G.ModCfg.waveScale  = _G.ModCfg.waveScale or 1.0
+    if _G.ModCfg.randomBoss == nil then _G.ModCfg.randomBoss = false end
+    _G.ModCfg.groups = _G.ModCfg.groups or {}
+    for gk, gd in pairs(defaults) do
+        if type(_G.ModCfg.groups[gk]) ~= "table" then
+            _G.ModCfg.groups[gk] = {}
+        end
+        local g = _G.ModCfg.groups[gk]
+        for fk, fv in pairs(gd) do
+            if g[fk] == nil or g[fk] == "" then g[fk] = fv end
+        end
+    end
+    _G.ModCfg.ship = _G.ModCfg.ship or {
+        godMode = false, hullMult = 1.0, shieldMult = 1.0, dmgMult = 1.0, speedMult = 1.0, energyMult = 1.0
+    }
+end
+
+local AI_PRESETS = {
+    "Mod_Targets", "Mod_Smart_T3", "Mod_Smart_T5", "Mod_Nightmare_TX",
+    "BotsPortal_T5", "BotsBZS_T3", "BotsBZS_T4", "BotsBZS_T5",
+    "BotsT1", "BotsT2", "BotsT3", "BotsT4", "BotsT5", "BotsTX", "BotsT5X_H",
+    "Easy", "Medium", "Hard", "Harder", "Harder_AID", "Default"
+}
+
+local STAT_STEPS = { 1.0, 1.5, 2.0, 3.0, 5.0, 10.0, 0.5 }
+
+local function NextStatMult(cur)
+    local c = tonumber(cur) or 1.0
+    for idx, v in ipairs(STAT_STEPS) do
+        if math.abs(c - v) < 0.05 then
+            return STAT_STEPS[(idx % #STAT_STEPS) + 1]
+        end
+    end
+    return 1.0
+end
 
 local function Cut(s, n)
     s = tostring(s or ""); local c, i, l = 0, 1, string.len(s)
@@ -50,14 +113,17 @@ end
 
 local function tableToString(t, indent)
     indent = indent or ""
+    local keys = {}
+    for k in pairs(t) do table.insert(keys, k) end
+    table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
     local s = "{\n"
-    for k, v in pairs(t) do
-        local ks = type(k) == "string" and k or "[" .. tostring(k) .. "]"
+    for _, k in ipairs(keys) do
+        local v = t[k]
+        local ks = (type(k) == "string" and string.match(k, "^[A-Za-z_][A-Za-z0-9_]*$")) and k or ("[" .. string.format("%q", tostring(k)) .. "]")
         local vs
         if type(v) == "table" then vs = tableToString(v, indent .. "  ")
         elseif type(v) == "string" then vs = string.format("%q", v)
         elseif type(v) == "number" or type(v) == "boolean" then vs = tostring(v)
-        elseif type(v) == "table" then vs = tableToString(v, indent .. "  ")
         else vs = "nil" end
         s = s .. indent .. "  " .. ks .. " = " .. vs .. ",\n"
     end
@@ -74,19 +140,34 @@ local function CycleList(list, cur, delta)
     return list[i]
 end
 
+local function ShortAiLabel(name)
+    if type(UI.AiPreset2Str) == "function" then
+        local ok, res = pcall(function() return UI:AiPreset2Str(name) end)
+        if ok and type(res) == "string" and res ~= "" then
+            return Cut(res, 24)
+        end
+    end
+    return Cut(tostring(name), 24)
+end
+
 local function Btn(name, x, y, w, h, bg, hov, txt, tx, ty)
     bg = bg or UI:ARGB(0xff,0x16,0x2e,0x4a); hov = hov or UI:ARGB(0xff,0x28,0x54,0x85)
-    tx = tx or 10; ty = ty or math.max(2, math.floor((h - 18) * 0.5))
+    tx = tx or 8; ty = ty or math.max(2, math.floor((h - 18) * 0.5))
     local fg = UI:ARGB(0xff,0xff,0xff,0xff); txt = txt or name
     local t = { _x=x,_y=y,_w=w,_h=h,_bg=bg,_hov=hov,_fg=fg,_txt=txt, def={
         className="Wnd", props={name=name, style=UI.WS_UPDATE_IF_VISIBLE, rectAbs=Quat(x,y,w,h)},
         layers={ numLayers=2,
             {layerType=UI.LAYER_TEXTURE, layerStyle=UI.WLS_RESIZABLE, texture="white", color=bg},
-            {layerType=UI.LAYER_TEXT, rect=Quat(tx,ty,math.max(20,w-tx-6),22), formatFlags=FONT.TF_LEFT+FONT.TF_TOP+FONT.TF_SINGLELINE+FONT.TF_NOCLIP, formatInfoSz={1,1}, font={fontName="Small"}, color=fg, text=txt}
+            {layerType=UI.LAYER_TEXT, rect=Quat(tx,ty,math.max(16,w-tx-4),20), formatFlags=FONT.TF_LEFT+FONT.TF_TOP+FONT.TF_SINGLELINE+FONT.TF_NOCLIP, formatInfoSz={1,1}, font={fontName="Small"}, color=fg, text=txt}
         }
     }}
-    function t:F_PostLoad() if UI.Wnd and UI.Wnd.F_PostLoad then UI.Wnd.F_PostLoad(self) end; self:SetPos(self._x,self._y); self:SetWidth(self._w); self:SetHeight(self._h); self:SetColor(self._bg,0); self:SetColor(self._fg,1); self:SetText(tostring(self._txt),1) end
+    function t:F_PostLoad()
+        if UI.Wnd and UI.Wnd.F_PostLoad then UI.Wnd.F_PostLoad(self) end
+        self:SetPos(self._x,self._y); self:SetWidth(self._w); self:SetHeight(self._h)
+        self:SetColor(self._bg,0); self:SetColor(self._fg,1); self:SetText(tostring(self._txt),1)
+    end
     function t:SetLabel(s) self._txt=tostring(s); self:SetText(self._txt,1) end
+    function t:SetBgColor(col) self._bg = col; self:SetColor(col, 0) end
     function t:F_OnMouseIn() self:SetColor(self._hov,0); return true end
     function t:F_OnMouseOut() self:SetColor(self._bg,0); return true end
     function t:F_OnMouseLButtonDown() if UI.ModPanelWnd and UI.ModPanelWnd.OnBtnClick then return UI.ModPanelWnd:OnBtnClick(self) end; return true end
@@ -96,138 +177,170 @@ end
 local function Lbl(name, x, y, w, h, col, txt, bg)
     local lys = bg and { numLayers=2,
         {layerType=UI.LAYER_TEXTURE, layerStyle=UI.WLS_RESIZABLE, texture="white", color=bg},
-        {layerType=UI.LAYER_TEXT, rect=Quat(10,math.max(2,math.floor((h-18)*0.5)),w-20,h-4), formatFlags=FONT.TF_LEFT+FONT.TF_TOP+FONT.TF_SINGLELINE+FONT.TF_NOCLIP, formatInfoSz={1,1}, font={fontName="Small"}, color=col, text=txt}
+        {layerType=UI.LAYER_TEXT, rect=Quat(8,math.max(1,math.floor((h-16)*0.5)),w-16,h-2), formatFlags=FONT.TF_LEFT+FONT.TF_TOP+FONT.TF_SINGLELINE+FONT.TF_NOCLIP, formatInfoSz={1,1}, font={fontName="Small"}, color=col, text=txt}
     } or { numLayers=1,
-        {layerType=UI.LAYER_TEXT, rect=Quat(0,2,w,h), formatFlags=FONT.TF_LEFT+FONT.TF_TOP+FONT.TF_SINGLELINE+FONT.TF_NOCLIP, formatInfoSz={1,1}, font={fontName="Small"}, color=col, text=txt}
+        {layerType=UI.LAYER_TEXT, rect=Quat(0,1,w,h), formatFlags=FONT.TF_LEFT+FONT.TF_TOP+FONT.TF_SINGLELINE+FONT.TF_NOCLIP, formatInfoSz={1,1}, font={fontName="Small"}, color=col, text=txt}
     }
     local t = { _x=x,_y=y,_w=w,_h=h,_col=col,_bg=bg,_txt=txt, def={ className="Wnd", props={name=name, style=UI.WS_UPDATE_IF_VISIBLE+UI.WS_NOT_MOUSE_REACT+UI.WS_NOT_KB_REACT, rectAbs=Quat(x,y,w,h)}, layers=lys } }
-    function t:F_PostLoad() if UI.Wnd and UI.Wnd.F_PostLoad then UI.Wnd.F_PostLoad(self) end; self:SetPos(self._x,self._y); self:SetWidth(self._w); self:SetHeight(self._h); if self._bg then self:SetColor(self._bg,0); self:SetColor(self._col,1); self:SetText(self._txt,1) else self:SetColor(self._col,0); self:SetText(self._txt,0) end end
+    function t:F_PostLoad()
+        if UI.Wnd and UI.Wnd.F_PostLoad then UI.Wnd.F_PostLoad(self) end
+        self:SetPos(self._x,self._y); self:SetWidth(self._w); self:SetHeight(self._h)
+        if self._bg then self:SetColor(self._bg,0); self:SetColor(self._col,1); self:SetText(self._txt,1)
+        else self:SetColor(self._col,0); self:SetText(self._txt,0) end
+    end
     return t
 end
 
--- Цвета ---------------------------------------------------------------
-local cG  = UI:ARGB(0xff,0xff,0xd2,0x4d)
-local cC  = UI:ARGB(0xff,0x66,0xd9,0xff)
-local cS  = UI:ARGB(0xff,0xb8,0xd0,0xe8)
-local cR  = UI:ARGB(0xff,0x6e,0x1e,0x26); local cRH = UI:ARGB(0xff,0xa8,0x2a,0x37)
-local cGr = UI:ARGB(0xff,0x1e,0x4d,0x38); local cGrH = UI:ARGB(0xff,0x2b,0x70,0x52)
-local cBl = UI:ARGB(0xff,0x1f,0x57,0x8f); local cBlH = UI:ARGB(0xff,0x2f,0x7c,0xc9)
-local cMd = UI:ARGB(0xff,0x1d,0x38,0x59); local cMdH = UI:ARGB(0xff,0x2c,0x55,0x87)
-local cPr = UI:ARGB(0xff,0x4f,0x23,0x6b); local cPrH = UI:ARGB(0xff,0x79,0x36,0xa3)
-local cBr = UI:ARGB(0xff,0x4a,0x34,0x19); local cBrH = UI:ARGB(0xff,0x70,0x4f,0x26)
+-- Palette ------------------------------------------------------------------
+local cG   = UI:ARGB(0xff,0xff,0xd2,0x4d)
+local cC   = UI:ARGB(0xff,0x66,0xd9,0xff)
+local cS   = UI:ARGB(0xff,0xb8,0xd0,0xe8)
+local cR   = UI:ARGB(0xff,0x6e,0x1e,0x26); local cRH  = UI:ARGB(0xff,0xa8,0x2a,0x37)
+local cGr  = UI:ARGB(0xff,0x1e,0x4d,0x38); local cGrH = UI:ARGB(0xff,0x2b,0x70,0x52)
+local cGrA = UI:ARGB(0xff,0x2e,0x7a,0x55) -- active green highlight
+local cBl  = UI:ARGB(0xff,0x1f,0x57,0x8f); local cBlH = UI:ARGB(0xff,0x2f,0x7c,0xc9)
+local cMd  = UI:ARGB(0xff,0x1d,0x38,0x59); local cMdH = UI:ARGB(0xff,0x2c,0x55,0x87)
+local cDim = UI:ARGB(0xff,0x13,0x20,0x30) -- dimmed inactive row
+local cPr  = UI:ARGB(0xff,0x4f,0x23,0x6b); local cPrH = UI:ARGB(0xff,0x79,0x36,0xa3)
+local cPrA = UI:ARGB(0xff,0x75,0x34,0x9e) -- active purple highlight
+local cBr  = UI:ARGB(0xff,0x4a,0x34,0x19); local cBrH = UI:ARGB(0xff,0x70,0x4f,0x26)
+local cCy  = UI:ARGB(0xff,0x12,0x52,0x63); local cCyH = UI:ARGB(0xff,0x1b,0x77,0x8f)
 
--- Статические элементы окна ------------------------------------------
-UI.ModHeaderBg = { def={ className="Wnd", props={name="ModHeaderBg", style=UI.WS_UPDATE_IF_VISIBLE+UI.WS_NOT_MOUSE_REACT+UI.WS_NOT_KB_REACT, rectAbs=Quat(0,0,800,48)}, layers={numLayers=1,{layerType=UI.LAYER_TEXTURE, layerStyle=UI.WLS_RESIZABLE, texture="white", color=UI:ARGB(0xff,0x11,0x22,0x36)}} } }
-function UI.ModHeaderBg:F_PostLoad() if UI.Wnd and UI.Wnd.F_PostLoad then UI.Wnd.F_PostLoad(self) end; self:SetPos(0,0); self:SetWidth(800); self:SetHeight(48); self:SetColor(UI:ARGB(0xff,0x11,0x22,0x36),0) end
+-- Header (y=0..42) ---------------------------------------------------------
+UI.ModHeaderBg   = { def={ className="Wnd", props={name="ModHeaderBg", style=UI.WS_UPDATE_IF_VISIBLE+UI.WS_NOT_MOUSE_REACT+UI.WS_NOT_KB_REACT, rectAbs=Quat(0,0,860,42)}, layers={numLayers=1,{layerType=UI.LAYER_TEXTURE, layerStyle=UI.WLS_RESIZABLE, texture="white", color=UI:ARGB(0xff,0x11,0x22,0x36)}} } }
+function UI.ModHeaderBg:F_PostLoad() if UI.Wnd and UI.Wnd.F_PostLoad then UI.Wnd.F_PostLoad(self) end; self:SetPos(0,0); self:SetWidth(860); self:SetHeight(42); self:SetColor(UI:ARGB(0xff,0x11,0x22,0x36),0) end
 
-UI.ModLbl_Title   = Lbl("ModLbl_Title",   24, 10, 752, 24, cG, "GODMODE MOD v6.0   |   [F9] Toggle   |   Per-team bots + AI + any PvE/Boss")
-UI.ModLbl_GroupSec= Lbl("ModLbl_GroupSec",25, 52, 750, 20, cC, "--- GROUP: PvP / Coop / Practice / Brawl / PvE / Boss   ---")
-UI.ModLbl_BotsSec = Lbl("ModLbl_BotsSec", 25, 182, 750, 20, cC, "--- BOTS / AI (current group)   ---")
-UI.ModLbl_BossSec = Lbl("ModLbl_BossSec", 25, 282, 750, 20, cC, "--- BOSS BATTLES (24/7 UNLOCKED) & ARENA   ---")
-UI.ModLbl_PveSec  = Lbl("ModLbl_PveSec",  25, 362, 750, 20, cC, "--- PvE MISSIONS & UNLIMITED BUFFS   ---")
-UI.ModLbl_ShipSec = Lbl("ModLbl_ShipSec", 25, 442, 750, 20, cC, "--- GOD MODE & SHIP STATS   ---")
-UI.ModLbl_SrvInfo = Lbl("ModLbl_SrvInfo", 25, 542, 750, 30, cS, "MM defaults: edit in Nastroyki_Rezhimov_i_Bossov.bat", UI:ARGB(0xff,0x0d,0x1a,0x2b))
-UI.ModLbl_Status  = Lbl("ModLbl_Status",  25, 572, 750, 26, UI:ARGB(0xff,0x8e,0xcc,0x66), "Ready.", UI:ARGB(0xff,0x08,0x10,0x1a))
+UI.ModLbl_Title  = Lbl("ModLbl_Title",  20,  9, 710, 24, cG, "GODMODE MOD PANEL v7.0  |  [F9] Toggle  |  Live Bots & AI, Any PvE/Boss, God Mode & Ship")
+UI.ModBtn_Close  = Btn("ModBtn_Close", 740,  7, 100, 28, cR, cRH, "CLOSE [ESC]", 12, 5)
 
--- Кнопки групп --------------------------------------------------------
-UI.ModBtn_GroupPvp    = Btn("ModBtn_GroupPvp",    25,  72,  100, 30, cGr, cGrH, "PvP", 28, 6)
-UI.ModBtn_GroupCoop   = Btn("ModBtn_GroupCoop",   135, 72,  100, 30, cGr, cGrH, "Coop", 32, 6)
-UI.ModBtn_GroupPractice =Btn("ModBtn_GroupPractice",245, 72, 110, 30, cGr, cGrH, "Practice", 32, 6)
-UI.ModBtn_GroupBrawl  = Btn("ModBtn_GroupBrawl",  365, 72,  95, 30, cGr, cGrH, "Brawl", 30, 6)
-UI.ModBtn_GroupPve    = Btn("ModBtn_GroupPve",    470, 72,  80, 30, cPr, cPrH, "PvE", 28, 6)
-UI.ModBtn_GroupBoss   = Btn("ModBtn_GroupBoss",   560, 72,  90, 30, cPr, cPrH, "Boss", 28, 6)
-UI.ModBtn_StartMethod = Btn("ModBtn_StartMethod", 660, 72, 115, 30, cMd, cMdH, "Method: MM", 22, 6)
+-- Section 1: Mode Group & Method (y=46..94) --------------------------------
+UI.ModLbl_GroupSec     = Lbl("ModLbl_GroupSec", 20, 46, 820, 18, cC, "1. MODE GROUP & LAUNCH METHOD")
+UI.ModBtn_GroupPvp     = Btn("ModBtn_GroupPvp",     20,  66,  85, 28, cGrA,cGrH, "PvP", 28, 5)
+UI.ModBtn_GroupCoop    = Btn("ModBtn_GroupCoop",   111,  66,  85, 28, cGr, cGrH, "Coop", 26, 5)
+UI.ModBtn_GroupPractice= Btn("ModBtn_GroupPractice",202, 66,  95, 28, cGr, cGrH, "Practice", 18, 5)
+UI.ModBtn_GroupBrawl   = Btn("ModBtn_GroupBrawl",  303,  66,  85, 28, cGr, cGrH, "Brawl", 24, 5)
+UI.ModBtn_GroupPve     = Btn("ModBtn_GroupPve",    394,  66,  80, 28, cPr, cPrH, "PvE", 26, 5)
+UI.ModBtn_GroupBoss    = Btn("ModBtn_GroupBoss",   480,  66,  80, 28, cPr, cPrH, "Boss", 24, 5)
+UI.ModBtn_StartMethod  = Btn("ModBtn_StartMethod", 570,  66, 150, 28, cMd, cMdH, "Method: MM_QUEUE")
+UI.ModBtn_StartGroup   = Btn("ModBtn_StartGroup",  728,  66, 112, 28, cBl, cBlH, "START GROUP")
 
--- Кнопки потасовок ----------------------------------------------------
-UI.ModBtn_BrawlPrev   = Btn("ModBtn_BrawlPrev",   25,  112, 140, 30, cMd, cMdH, "< Prev Brawl")
-UI.ModBtn_BrawlVal    = Btn("ModBtn_BrawlVal",    175, 112, 310, 30, cMd, cMdH, "Brawl: GTDM (x3 Dmg)")
-UI.ModBtn_BrawlNext   = Btn("ModBtn_BrawlNext",   495, 112, 100, 30, cMd, cMdH, "Next >")
-UI.ModBtn_StartBrawl  = Btn("ModBtn_StartBrawl",  605, 112, 170, 30, cBl, cBlH, "START!")
+-- Section 2: Bots, AI & Live Battle Controls (y=98..210) -------------------
+UI.ModLbl_BotsSec = Lbl("ModLbl_BotsSec", 20, 98, 820, 18, cC, "2. PER-GROUP BOTS & AI PRESETS  (PvP/Coop/Pract/Brawl: Ally + Enemy | PvE/Boss: Team + Enemy AI)")
 
--- Кнопки ботов/ИИ (союзники) ------------------------------------------
-UI.ModBtn_AllyBotsDec = Btn("ModBtn_AllyBotsDec", 25,  152, 55, 30, cMd, cMdH, "-", 22, 6)
-UI.ModBtn_AllyBotsVal = Btn("ModBtn_AllyBotsVal", 90,  152, 170, 30, cMd, cMdH, "Allies: 5")
-UI.ModBtn_AllyBotsInc = Btn("ModBtn_AllyBotsInc", 270, 152, 55, 30, cMd, cMdH, "+", 22, 6)
-UI.ModBtn_AllyAiVal   = Btn("ModBtn_AllyAiVal",   335, 152, 210, 30, cMd, cMdH, "Ally AI: ...")
+-- Row 2A (y=118..146): Ally Bots + Ally AI + Live Battle Apply
+UI.ModBtn_AllyBotsDec  = Btn("ModBtn_AllyBotsDec",  20, 118,  38, 28, cMd, cMdH, "-", 14, 5)
+UI.ModBtn_AllyBotsVal  = Btn("ModBtn_AllyBotsVal",  62, 118, 116, 28, cMd, cMdH, "Allies: 5")
+UI.ModBtn_AllyBotsInc  = Btn("ModBtn_AllyBotsInc", 182, 118,  38, 28, cMd, cMdH, "+", 14, 5)
+UI.ModBtn_AllyAiPrev   = Btn("ModBtn_AllyAiPrev",  226, 118,  34, 28, cMd, cMdH, "<", 12, 5)
+UI.ModBtn_AllyAiVal    = Btn("ModBtn_AllyAiVal",   264, 118, 240, 28, cMd, cMdH, "Ally AI: ...")
+UI.ModBtn_AllyAiNext   = Btn("ModBtn_AllyAiNext",  508, 118,  34, 28, cMd, cMdH, ">", 12, 5)
+UI.ModBtn_ApplyLive    = Btn("ModBtn_ApplyLive",   554, 118, 150, 28, cCy, cCyH, "APPLY LIVE NOW")
+UI.ModBtn_LiveAuto     = Btn("ModBtn_LiveAuto",    710, 118, 130, 28, cGr, cGrH, "Auto Live: ON")
 
--- Кнопки ботов/ИИ (враги) ---------------------------------------------
-UI.ModBtn_EnemyBotsDec = Btn("ModBtn_EnemyBotsDec", 25,  192, 55, 30, cMd, cMdH, "-", 22, 6)
-UI.ModBtn_EnemyBotsVal = Btn("ModBtn_EnemyBotsVal", 90,  192, 170, 30, cMd, cMdH, "Enemies: 6")
-UI.ModBtn_EnemyBotsInc = Btn("ModBtn_EnemyBotsInc", 270, 192, 55, 30, cMd, cMdH, "+", 22, 6)
-UI.ModBtn_EnemyAiVal   = Btn("ModBtn_EnemyAiVal",   335, 192, 210, 30, cMd, cMdH, "Enemy AI: ...")
+-- Row 2B (y=150..178): Enemy Bots + Enemy AI + Quick Mode Launchers
+UI.ModBtn_EnemyBotsDec = Btn("ModBtn_EnemyBotsDec", 20, 150,  38, 28, cMd, cMdH, "-", 14, 5)
+UI.ModBtn_EnemyBotsVal = Btn("ModBtn_EnemyBotsVal", 62, 150, 116, 28, cMd, cMdH, "Enemies: 6")
+UI.ModBtn_EnemyBotsInc = Btn("ModBtn_EnemyBotsInc",182, 150,  38, 28, cMd, cMdH, "+", 14, 5)
+UI.ModBtn_EnemyAiPrev  = Btn("ModBtn_EnemyAiPrev", 226, 150,  34, 28, cMd, cMdH, "<", 12, 5)
+UI.ModBtn_EnemyAiVal   = Btn("ModBtn_EnemyAiVal",  264, 150, 240, 28, cMd, cMdH, "Enemy AI: ...")
+UI.ModBtn_EnemyAiNext  = Btn("ModBtn_EnemyAiNext", 508, 150,  34, 28, cMd, cMdH, ">", 12, 5)
+UI.ModBtn_StartPvP     = Btn("ModBtn_StartPvP",    554, 150,  92, 28, cBl, cBlH, "Start PvP")
+UI.ModBtn_StartCoop    = Btn("ModBtn_StartCoop",   650, 150,  92, 28, cBl, cBlH, "Start Coop")
+UI.ModBtn_StartPractice= Btn("ModBtn_StartPractice",746,150,  94, 28, cBl, cBlH, "Start Pract")
 
--- Кнопки ботов/ИИ (команда PvE/Boss) ----------------------------------
-UI.ModBtn_TeamBotsDec = Btn("ModBtn_TeamBotsDec", 25,  232, 55, 30, cMd, cMdH, "-", 22, 6)
-UI.ModBtn_TeamBotsVal = Btn("ModBtn_TeamBotsVal", 90,  232, 170, 30, cMd, cMdH, "Team: 3")
-UI.ModBtn_TeamBotsInc = Btn("ModBtn_TeamBotsInc", 270, 232, 55, 30, cMd, cMdH, "+", 22, 6)
-UI.ModBtn_TeamAiVal   = Btn("ModBtn_TeamAiVal",   335, 232, 210, 30, cMd, cMdH, "Team AI: ...")
+-- Row 2C (y=182..210): Team Bots (PvE/Boss) + Team AI + Wave Scale / Random Boss
+UI.ModBtn_TeamBotsDec  = Btn("ModBtn_TeamBotsDec",  20, 182,  38, 28, cMd, cMdH, "-", 14, 5)
+UI.ModBtn_TeamBotsVal  = Btn("ModBtn_TeamBotsVal",  62, 182, 116, 28, cMd, cMdH, "Team: 3")
+UI.ModBtn_TeamBotsInc  = Btn("ModBtn_TeamBotsInc", 182, 182,  38, 28, cMd, cMdH, "+", 14, 5)
+UI.ModBtn_TeamAiPrev   = Btn("ModBtn_TeamAiPrev",  226, 182,  34, 28, cMd, cMdH, "<", 12, 5)
+UI.ModBtn_TeamAiVal    = Btn("ModBtn_TeamAiVal",   264, 182, 240, 28, cMd, cMdH, "Team AI: ...")
+UI.ModBtn_TeamAiNext   = Btn("ModBtn_TeamAiNext",  508, 182,  34, 28, cMd, cMdH, ">", 12, 5)
+UI.ModBtn_WaveScale    = Btn("ModBtn_WaveScale",   554, 182, 138, 28, cBr, cBrH, "Waves: x1.0")
+UI.ModBtn_RandomBoss   = Btn("ModBtn_RandomBoss",  698, 182, 142, 28, cBr, cBrH, "Rnd Boss: OFF")
 
--- Кнопки боссов -------------------------------------------------------
-UI.ModBtn_BossPrev    = Btn("ModBtn_BossPrev",    25,  272, 140, 30, cMd, cMdH, "< Prev Boss")
-UI.ModBtn_BossVal     = Btn("ModBtn_BossVal",     175, 272, 310, 30, cMd, cMdH, "Boss: ...")
-UI.ModBtn_BossNext    = Btn("ModBtn_BossNext",    495, 272, 100, 30, cMd, cMdH, "Next >")
-UI.ModBtn_StartBoss   = Btn("ModBtn_StartBoss",   605, 272, 170, 30, cBl, cBlH, "START!")
-UI.ModBtn_BossDefiler = Btn("ModBtn_BossDefiler", 25,  312, 250, 34, cPr, cPrH, "BOSS: Defiler (pve_raid)")
-UI.ModBtn_BossPlanetoid=Btn("ModBtn_BossPlanetoid",285, 312, 250, 34, cPr, cPrH, "BOSS: Leviathan (Planetoid)")
-UI.ModBtn_BossIce     = Btn("ModBtn_BossIce",     525, 312, 250, 34, cPr, cPrH, "BOSS: Ice Belt (Harvester)")
-UI.ModBtn_BossIceTier = Btn("ModBtn_BossIceTier", 25,  352, 250, 34, cMd, cMdH, "Ice Belt Tier: T5")
-UI.ModBtn_StartDread  = Btn("ModBtn_StartDread",  285, 352, 240, 34, cPr, cPrH, "BOSS: Dreadnoughts (BZS)")
-UI.ModBtn_StartLeague = Btn("ModBtn_StartLeague", 535, 352, 240, 34, cBl, cBlH, "ARENA: League")
+-- Section 3: Brawls & Instant / Custom Maps (y=216..296) ----------------
+UI.ModLbl_BrawlMapSec  = Lbl("ModLbl_BrawlMapSec", 20, 216, 820, 18, cC, "3. BRAWLS (12 Modes) & CUSTOM / INSTANT MAPS (All Maps & Modes)")
+UI.ModBtn_BrawlPrev    = Btn("ModBtn_BrawlPrev",   20, 236,  95, 28, cMd, cMdH, "< Prev Brawl")
+UI.ModBtn_BrawlVal     = Btn("ModBtn_BrawlVal",   121, 236, 460, 28, cMd, cMdH, "Brawl: GTDM (x3 Damage)")
+UI.ModBtn_BrawlNext    = Btn("ModBtn_BrawlNext",  587, 236,  95, 28, cMd, cMdH, "Next Brawl >")
+UI.ModBtn_StartBrawl   = Btn("ModBtn_StartBrawl", 690, 236, 150, 28, cBl, cBlH, "START BRAWL")
 
--- Кнопки PvE ----------------------------------------------------------
-UI.ModBtn_PvePrev   = Btn("ModBtn_PvePrev",   25,  392, 140, 30, cMd, cMdH, "< Prev PvE")
-UI.ModBtn_PveVal    = Btn("ModBtn_PveVal",    175, 392, 310, 30, cMd, cMdH, "PvE: ...")
-UI.ModBtn_PveNext   = Btn("ModBtn_PveNext",   495, 392, 100, 30, cMd, cMdH, "Next >")
-UI.ModBtn_StartPvE  = Btn("ModBtn_StartPvE",  605, 392, 170, 34, cGr, cGrH, "START Selected PvE")
-UI.ModBtn_BuffAtk   = Btn("ModBtn_BuffAtk",   25,  432, 240, 34, cBr, cBrH, "+1 PvE Attack Buff")
-UI.ModBtn_BuffDef   = Btn("ModBtn_BuffDef",   280, 432, 240, 34, cBr, cBrH, "+1 PvE Defense Buff")
+UI.ModBtn_InstMapPrev  = Btn("ModBtn_InstMapPrev", 20, 268,  70, 28, cMd, cMdH, "< Map")
+UI.ModBtn_InstMapVal   = Btn("ModBtn_InstMapVal",  96, 268, 250, 28, cMd, cMdH, "Map: ...")
+UI.ModBtn_InstMapNext  = Btn("ModBtn_InstMapNext",352, 268,  70, 28, cMd, cMdH, "Map >")
+UI.ModBtn_InstModeVal  = Btn("ModBtn_InstModeVal",428, 268, 180, 28, cMd, cMdH, "Mode: ...")
+UI.ModBtn_InstModeNext = Btn("ModBtn_InstModeNext",614,268,  70, 28, cMd, cMdH, "Mode >")
+UI.ModBtn_StartInstant = Btn("ModBtn_StartInstant",690,268, 150, 28, cBl, cBlH, "START MAP")
 
--- Кнопки Instant / карт / режимов -------------------------------------
-UI.ModBtn_StartInstant=Btn("ModBtn_StartInstant", 25,  472, 150, 34, cBl, cBlH, "INSTANT START!")
-UI.ModBtn_InstMapPrev = Btn("ModBtn_InstMapPrev", 185, 472, 80, 34, cMd, cMdH, "< Map")
-UI.ModBtn_InstMapVal  = Btn("ModBtn_InstMapVal",  275, 472, 240, 34, cMd, cMdH, "Map: ...")
-UI.ModBtn_InstModeVal = Btn("ModBtn_InstModeVal", 525, 472, 180, 34, cMd, cMdH, "Mode: ...")
-UI.ModBtn_InstModeNext= Btn("ModBtn_InstModeNext",715, 472, 80, 34, cMd, cMdH, "Mode >")
+-- Section 4: Boss Battles 24/7 & Arena (y=302..414) ------------------------
+UI.ModLbl_BossSec      = Lbl("ModLbl_BossSec",     20, 302, 820, 18, cC, "4. BOSS BATTLES (24/7 UNLOCKED) & ARENA")
+UI.ModBtn_BossPrev     = Btn("ModBtn_BossPrev",    20, 322,  95, 28, cMd, cMdH, "< Prev Boss")
+UI.ModBtn_BossVal      = Btn("ModBtn_BossVal",    121, 322, 460, 28, cMd, cMdH, "Boss: ...")
+UI.ModBtn_BossNext     = Btn("ModBtn_BossNext",   587, 322,  95, 28, cMd, cMdH, "Next Boss >")
+UI.ModBtn_StartBoss    = Btn("ModBtn_StartBoss",  690, 322, 150, 28, cPr, cPrH, "START BOSS")
 
--- Кнопки корабля / God Mode -------------------------------------------
-UI.ModBtn_GodMode    = Btn("ModBtn_GodMode",    25,  462, 150, 32, cR, cRH, "GOD MODE: OFF", 18, 6)
-UI.ModBtn_ShipHullVal= Btn("ModBtn_ShipHullVal",185, 462, 140, 30, cMd, cMdH, "Hull: 1.0x")
-UI.ModBtn_ShipShieldVal=Btn("ModBtn_ShipShieldVal",335, 462, 140, 30, cMd, cMdH, "Shield: 1.0x")
-UI.ModBtn_ShipDmgVal = Btn("ModBtn_ShipDmgVal", 485, 462, 140, 30, cMd, cMdH, "Dmg: 1.0x")
-UI.ModBtn_ShipSpeedVal=Btn("ModBtn_ShipSpeedVal",25, 502, 140, 30, cMd, cMdH, "Speed: 1.0x")
-UI.ModBtn_ShipEnergyVal=Btn("ModBtn_ShipEnergyVal",175, 502, 140, 30, cMd, cMdH, "Energy: 1.0x")
-UI.ModBtn_ShipReset  = Btn("ModBtn_ShipReset",  325, 502, 140, 30, cMd, cMdH, "SHIP RESET")
+UI.ModBtn_BossDefiler  = Btn("ModBtn_BossDefiler",  20, 354, 200, 28, cPr, cPrH, "BOSS: Defiler (Raid)")
+UI.ModBtn_BossPlanetoid= Btn("ModBtn_BossPlanetoid",226,354, 200, 28, cPr, cPrH, "BOSS: Leviathan")
+UI.ModBtn_BossIce      = Btn("ModBtn_BossIce",     432, 354, 200, 28, cPr, cPrH, "BOSS: Ice Belt")
+UI.ModBtn_BossIceTier  = Btn("ModBtn_BossIceTier", 638, 354, 202, 28, cMd, cMdH, "Ice Tier: T5")
 
--- Кнопки сервера / OW / закрыть ---------------------------------------
-UI.ModBtn_StartOW     = Btn("ModBtn_StartOW",     25,  542, 190, 34, cGr, cGrH, "OPEN SPACE")
-UI.ModBtn_ShowSrvInfo = Btn("ModBtn_ShowSrvInfo", 225, 542, 190, 34, cMd, cMdH, "Refresh Server Info")
-UI.ModBtn_ExitBattle  = Btn("ModBtn_ExitBattle",  425, 542, 190, 34, cR, cRH, "EXIT BATTLE -> Hangar")
-UI.ModBtn_Close       = Btn("ModBtn_Close",       625, 542, 150, 34, cR, cRH, "CLOSE")
+UI.ModBtn_StartDread   = Btn("ModBtn_StartDread",   20, 386, 266, 28, cPr, cPrH, "BOSS: Dreadnoughts (BZS)")
+UI.ModBtn_StartLeague  = Btn("ModBtn_StartLeague", 294, 386, 266, 28, cBl, cBlH, "ARENA: League")
+UI.ModBtn_MapCatalog   = Btn("ModBtn_MapCatalog",  568, 386, 272, 28, cMd, cMdH, "Map Pool: Quick (10)")
 
--- Окно панели ---------------------------------------------------------
+-- Section 5: Any PvE Mission & Buffs (y=420..500) --------------------------
+UI.ModLbl_PveSec       = Lbl("ModLbl_PveSec",      20, 420, 820, 18, cC, "5. ANY PvE MISSION (Full Catalog) & UNLIMITED BUFFS")
+UI.ModBtn_PvePrev      = Btn("ModBtn_PvePrev",     20, 440,  95, 28, cMd, cMdH, "< Prev PvE")
+UI.ModBtn_PveVal       = Btn("ModBtn_PveVal",     121, 440, 460, 28, cMd, cMdH, "PvE: ...")
+UI.ModBtn_PveNext      = Btn("ModBtn_PveNext",    587, 440,  95, 28, cMd, cMdH, "Next PvE >")
+UI.ModBtn_StartPvE     = Btn("ModBtn_StartPvE",   690, 440, 150, 28, cGr, cGrH, "START PvE")
+UI.ModBtn_BuffAtk      = Btn("ModBtn_BuffAtk",     20, 472, 404, 28, cBr, cBrH, "+1 PvE Attack Buff")
+UI.ModBtn_BuffDef      = Btn("ModBtn_BuffDef",    436, 472, 404, 28, cBr, cBrH, "+1 PvE Defense Buff")
+
+-- Section 6: God Mode & Ship Characteristics (y=506..586) ------------------
+UI.ModLbl_ShipSec      = Lbl("ModLbl_ShipSec",     20, 506, 820, 18, cC, "6. GOD MODE (IMMORTALITY IN BATTLE) & SHIP CHARACTERISTICS")
+UI.ModBtn_GodMode      = Btn("ModBtn_GodMode",     20, 526, 200, 28, cR,  cRH,  "GOD MODE: OFF")
+UI.ModBtn_ShipHullVal  = Btn("ModBtn_ShipHullVal", 226,526, 200, 28, cMd, cMdH, "Hull: 1.0x")
+UI.ModBtn_ShipShieldVal= Btn("ModBtn_ShipShieldVal",432,526,200, 28, cMd, cMdH, "Shield: 1.0x")
+UI.ModBtn_ShipDmgVal   = Btn("ModBtn_ShipDmgVal",  638,526, 202, 28, cMd, cMdH, "Dmg: 1.0x")
+
+UI.ModBtn_ShipSpeedVal = Btn("ModBtn_ShipSpeedVal", 20,558, 200, 28, cMd, cMdH, "Speed: 1.0x")
+UI.ModBtn_ShipEnergyVal= Btn("ModBtn_ShipEnergyVal",226,558,200, 28, cMd, cMdH, "Energy: 1.0x")
+UI.ModBtn_ShipPresetGod= Btn("ModBtn_ShipPresetGod",432,558,200, 28, cPr, cPrH, "OVERDRIVE (x5 ALL)")
+UI.ModBtn_ShipReset    = Btn("ModBtn_ShipReset",   638,558, 202, 28, cR,  cRH,  "SHIP RESET (1.0x)")
+
+-- Footer Telemetry & Actions (y=592..662) ----------------------------------
+UI.ModLbl_SrvInfo      = Lbl("ModLbl_SrvInfo",     20, 592, 820, 18, cS, "MM defaults: ...", UI:ARGB(0xff,0x0d,0x1a,0x2b))
+UI.ModLbl_Status       = Lbl("ModLbl_Status",      20, 612, 820, 18, UI:ARGB(0xff,0x8e,0xcc,0x66), "Ready.", UI:ARGB(0xff,0x08,0x10,0x1a))
+UI.ModBtn_StartOW      = Btn("ModBtn_StartOW",     20, 634, 260, 28, cGr, cGrH, "OPEN SPACE")
+UI.ModBtn_ShowSrvInfo  = Btn("ModBtn_ShowSrvInfo",290, 634, 260, 28, cMd, cMdH, "Refresh Server Info")
+UI.ModBtn_ExitBattle   = Btn("ModBtn_ExitBattle", 560, 634, 280, 28, cR,  cRH,  "EXIT BATTLE -> Hangar")
+
+-- Main Window Definition (860x674) -----------------------------------------
 UI.ModPanelWnd = { _allowShow = false }
 UI.ModPanelWnd.def = {
-    className="Wnd", props={name="ModPanelWnd", style=UI.WS_UPDATE_IF_VISIBLE+UI.WS_REDIRECT_ACTIVATION_TO_CHILDREN, rectAbs=Quat(112,74,800,600), activationOrder=100},
+    className="Wnd", props={name="ModPanelWnd", style=UI.WS_UPDATE_IF_VISIBLE+UI.WS_REDIRECT_ACTIVATION_TO_CHILDREN, rectAbs=Quat(82,47,860,674), activationOrder=100},
     layers={numLayers=1,{layerType=UI.LAYER_TEXTURE, layerStyle=UI.WLS_RESIZABLE, texture="white", color=UI:ARGB(0xeb,0x0b,0x14,0x20)}},
     children={
-        "UI.ModHeaderBg","UI.ModLbl_Title","UI.ModLbl_GroupSec","UI.ModLbl_BotsSec","UI.ModLbl_BossSec","UI.ModLbl_PveSec","UI.ModLbl_ShipSec","UI.ModLbl_SrvInfo","UI.ModLbl_Status","UI.ModBtn_Close",
-        "UI.ModBtn_StartPvP","UI.ModBtn_StartCoop","UI.ModBtn_StartPractice",
-        "UI.ModBtn_GroupPvp","UI.ModBtn_GroupCoop","UI.ModBtn_GroupPractice","UI.ModBtn_GroupBrawl","UI.ModBtn_GroupPve","UI.ModBtn_GroupBoss","UI.ModBtn_StartMethod",
+        "UI.ModHeaderBg","UI.ModLbl_Title","UI.ModBtn_Close",
+        "UI.ModLbl_GroupSec","UI.ModLbl_BotsSec","UI.ModLbl_BrawlMapSec","UI.ModLbl_BossSec","UI.ModLbl_PveSec","UI.ModLbl_ShipSec","UI.ModLbl_SrvInfo","UI.ModLbl_Status",
+        "UI.ModBtn_GroupPvp","UI.ModBtn_GroupCoop","UI.ModBtn_GroupPractice","UI.ModBtn_GroupBrawl","UI.ModBtn_GroupPve","UI.ModBtn_GroupBoss","UI.ModBtn_StartMethod","UI.ModBtn_StartGroup",
+        "UI.ModBtn_AllyBotsDec","UI.ModBtn_AllyBotsVal","UI.ModBtn_AllyBotsInc","UI.ModBtn_AllyAiPrev","UI.ModBtn_AllyAiVal","UI.ModBtn_AllyAiNext","UI.ModBtn_ApplyLive","UI.ModBtn_LiveAuto",
+        "UI.ModBtn_EnemyBotsDec","UI.ModBtn_EnemyBotsVal","UI.ModBtn_EnemyBotsInc","UI.ModBtn_EnemyAiPrev","UI.ModBtn_EnemyAiVal","UI.ModBtn_EnemyAiNext","UI.ModBtn_StartPvP","UI.ModBtn_StartCoop","UI.ModBtn_StartPractice",
+        "UI.ModBtn_TeamBotsDec","UI.ModBtn_TeamBotsVal","UI.ModBtn_TeamBotsInc","UI.ModBtn_TeamAiPrev","UI.ModBtn_TeamAiVal","UI.ModBtn_TeamAiNext","UI.ModBtn_WaveScale","UI.ModBtn_RandomBoss",
         "UI.ModBtn_BrawlPrev","UI.ModBtn_BrawlVal","UI.ModBtn_BrawlNext","UI.ModBtn_StartBrawl",
-        "UI.ModBtn_AllyBotsDec","UI.ModBtn_AllyBotsVal","UI.ModBtn_AllyBotsInc","UI.ModBtn_AllyAiVal",
-        "UI.ModBtn_EnemyBotsDec","UI.ModBtn_EnemyBotsVal","UI.ModBtn_EnemyBotsInc","UI.ModBtn_EnemyAiVal",
-        "UI.ModBtn_TeamBotsDec","UI.ModBtn_TeamBotsVal","UI.ModBtn_TeamBotsInc","UI.ModBtn_TeamAiVal",
+        "UI.ModBtn_InstMapPrev","UI.ModBtn_InstMapVal","UI.ModBtn_InstMapNext","UI.ModBtn_InstModeVal","UI.ModBtn_InstModeNext","UI.ModBtn_StartInstant",
         "UI.ModBtn_BossPrev","UI.ModBtn_BossVal","UI.ModBtn_BossNext","UI.ModBtn_StartBoss",
         "UI.ModBtn_BossDefiler","UI.ModBtn_BossPlanetoid","UI.ModBtn_BossIce","UI.ModBtn_BossIceTier",
-        "UI.ModBtn_StartDread","UI.ModBtn_StartLeague",
-        "UI.ModBtn_PvePrev","UI.ModBtn_PveVal","UI.ModBtn_PveNext","UI.ModBtn_StartPvE",
-        "UI.ModBtn_BuffAtk","UI.ModBtn_BuffDef",
-        "UI.ModBtn_StartInstant","UI.ModBtn_InstMapPrev","UI.ModBtn_InstMapVal","UI.ModBtn_InstModeVal","UI.ModBtn_InstModeNext",
-        "UI.ModBtn_GodMode","UI.ModBtn_ShipHullVal","UI.ModBtn_ShipShieldVal","UI.ModBtn_ShipDmgVal","UI.ModBtn_ShipSpeedVal","UI.ModBtn_ShipEnergyVal","UI.ModBtn_ShipReset",
+        "UI.ModBtn_StartDread","UI.ModBtn_StartLeague","UI.ModBtn_MapCatalog",
+        "UI.ModBtn_PvePrev","UI.ModBtn_PveVal","UI.ModBtn_PveNext","UI.ModBtn_StartPvE","UI.ModBtn_BuffAtk","UI.ModBtn_BuffDef",
+        "UI.ModBtn_GodMode","UI.ModBtn_ShipHullVal","UI.ModBtn_ShipShieldVal","UI.ModBtn_ShipDmgVal",
+        "UI.ModBtn_ShipSpeedVal","UI.ModBtn_ShipEnergyVal","UI.ModBtn_ShipPresetGod","UI.ModBtn_ShipReset",
         "UI.ModBtn_StartOW","UI.ModBtn_ShowSrvInfo","UI.ModBtn_ExitBattle"
     }
 }
 
+-- Data Catalogs ------------------------------------------------------------
 UI.ModPanelWnd.instMaps = {
     "s1338_devilsjaw","s1420_ceres3_northmsite","s1420_ceres3_asteroidcity","s8256_thar_barrierdebris",
     "s1338_pandora_dreadnwreck","s1338_pandora_anomaly","s1347_smallstation","pvp_fed_test_map",
@@ -244,56 +357,75 @@ UI.ModPanelWnd.brawls = {
 }
 
 UI.ModPanelWnd.iceTiers = {
-    {mission="pve_raid_waterharvest_t3",label="Ice Belt Tier: T3 (Rank 7-9)"},
-    {mission="pve_raid_waterharvest_t4",label="Ice Belt Tier: T4 (Rank 10-12)"},
-    {mission="pve_raid_waterharvest_t5",label="Ice Belt Tier: T5 (Rank 13-17)"}
+    {mission="pve_raid_waterharvest_t3",label="Ice Tier: T3 (Rank 7-9)"},
+    {mission="pve_raid_waterharvest_t4",label="Ice Tier: T4 (Rank 10-12)"},
+    {mission="pve_raid_waterharvest_t5",label="Ice Tier: T5 (Rank 13-17)"}
 }
 
+-- All valid boss & wave-boss missions matching real PvE_Missions keys
 UI.ModPanelWnd.bossList = {
-    {key="pve_raid",                    label="BOSS: Defiler (pve_raid)",                mission="pve_raid"},
-    {key="pve_planetoidraid",           label="BOSS: Leviathan (Planetoid)",             mission="pve_planetoidraid"},
-    {key="pve_raid_waterharvest_t3",    label="BOSS: Ice Belt T3 (Harvester)",           mission="pve_raid_waterharvest_t3"},
-    {key="pve_raid_waterharvest_t4",    label="BOSS: Ice Belt T4 (Harvester)",           mission="pve_raid_waterharvest_t4"},
-    {key="pve_raid_waterharvest_t5",    label="BOSS: Ice Belt T5 (Harvester)",           mission="pve_raid_waterharvest_t5"},
-    {key="s8256_pve_raid_planetoid",    label="BOSS: Planet War (Planetoid)",            mission="s8256_pve_raid_planetoid"},
-    {key="unlim_pve",                   label="BOSS: Unlimited",                         mission="unlim_pve"},
-    {key="lumen_constructionsite",      label="BOSS: Lumen (Construction Site)",         mission="lumen_constructionsite"}
+    {key="pve_raid",                 label="BOSS: Defiler (pve_raid)",              mission="pve_raid",                 isRaid=true},
+    {key="pve_planetoidraid",        label="BOSS: Leviathan (Planetoid Raid)",      mission="pve_planetoidraid",        isRaid=true},
+    {key="pve_raid_waterharvest_t3", label="BOSS: Ice Belt T3 (Harvester)",         mission="pve_raid_waterharvest_t3", isRaid=true},
+    {key="pve_raid_waterharvest_t4", label="BOSS: Ice Belt T4 (Harvester)",         mission="pve_raid_waterharvest_t4", isRaid=true},
+    {key="pve_raid_waterharvest_t5", label="BOSS: Ice Belt T5 (Harvester)",         mission="pve_raid_waterharvest_t5", isRaid=true},
+    {key="nalnifan_lumen_waves_T1",  label="BOSS: Lumen Waves T1 (Nalnifan)",       mission="nalnifan_lumen_waves_T1",  isRaid=false},
+    {key="nalnifan_lumen_waves_T5",  label="BOSS: Lumen Waves T5 (Nalnifan)",       mission="nalnifan_lumen_waves_T5",  isRaid=false},
+    {key="planet_war_waves_T1",      label="BOSS: Planet War Waves T1",             mission="planet_war_waves_T1",      isRaid=false},
+    {key="planet_war_waves_T5",      label="BOSS: Planet War Waves T5",             mission="planet_war_waves_T5",      isRaid=false},
+    {key="pve_temple_of_last_hope",  label="BOSS: Temple of Last Hope",             mission="pve_temple_of_last_hope",  isRaid=false},
 }
 
 -- ---------------------------------------------------------------------
--- Группа / настройка ботов и ИИ
+-- Group / Bots / AI Configuration
 -- ---------------------------------------------------------------------
+local VALID_GROUPS = { pvp=true, coop=true, practice=true, brawl=true, pve=true, boss=true }
+
+function UI.ModPanelWnd:IsTeamOnlyGroup(group)
+    local g = group or self:GetGroup()
+    return (g == "pve" or g == "boss")
+end
+
+function UI.ModPanelWnd:GetAiPresets()
+    return AI_PRESETS
+end
+
 function UI.ModPanelWnd:GetGroup()
-    return _G.ModCfg and _G.ModCfg.currentGroup or "pvp"
+    local g = _G.ModCfg and _G.ModCfg.currentGroup or "pvp"
+    if not VALID_GROUPS[g] then return "pvp" end
+    return g
 end
 
 function UI.ModPanelWnd:SetGroup(group)
-    if type(group) ~= "string" then return end
+    if type(group) ~= "string" or not VALID_GROUPS[group] then return false end
     local groups = _G.ModCfg and _G.ModCfg.groups
-    if type(groups) ~= "table" or not groups[group] then return end
+    if type(groups) ~= "table" or type(groups[group]) ~= "table" then return false end
     _G.ModCfg.currentGroup = group
     _G.ModCfg.bots = self:GetCurrentTotalBots()
+    _G.ModCfg.ai   = self:GetCurrentActiveAi()
+    if _G.ModCfg.liveAuto then self:SaveLiveConfig() end
     self:Refresh()
+    return true
 end
 
-function UI.ModPanelWnd:GetGroupCfg()
-    local g = self:GetGroup()
-    if type(_G.ModCfg)=="table" and type(_G.ModCfg.groups)=="table" then
+function UI.ModPanelWnd:GetGroupCfg(groupName)
+    local g = groupName or self:GetGroup()
+    if type(_G.ModCfg) == "table" and type(_G.ModCfg.groups) == "table" then
         return _G.ModCfg.groups[g] or _G.ModCfg.groups.pvp
     end
-    return {allyBots=5,enemyBots=6,teamBots=3,allyAi="Mod_Smart_T3",enemyAi="Mod_Smart_T5",teamAi="Mod_Smart_T5"}
+    return { allyBots=5, enemyBots=6, teamBots=3, allyAi="Mod_Smart_T3", enemyAi="Mod_Smart_T5", teamAi="Mod_Smart_T5" }
 end
 
 function UI.ModPanelWnd:GetCurrentAllyBots()
     local c = self:GetGroupCfg()
-    if self:GetGroup()=="pve" or self:GetGroup()=="boss" then return c.teamBots or 3 end
-    return c.allyBots or 5
+    if self:IsTeamOnlyGroup() then return c.teamBots or 3 end
+    return c.allyBots or 0
 end
 
 function UI.ModPanelWnd:GetCurrentEnemyBots()
-    if self:GetGroup()=="pve" or self:GetGroup()=="boss" then return 0 end
+    if self:IsTeamOnlyGroup() then return 0 end
     local c = self:GetGroupCfg()
-    return c.enemyBots or 6
+    return c.enemyBots or 0
 end
 
 function UI.ModPanelWnd:GetCurrentTeamBots()
@@ -302,59 +434,115 @@ function UI.ModPanelWnd:GetCurrentTeamBots()
 end
 
 function UI.ModPanelWnd:GetCurrentTotalBots()
-    local g = self:GetGroup()
-    if g=="pve" or g=="boss" then return self:GetCurrentTeamBots() end
+    if self:IsTeamOnlyGroup() then return self:GetCurrentTeamBots() end
     return self:GetCurrentAllyBots() + self:GetCurrentEnemyBots()
 end
 
 function UI.ModPanelWnd:GetCurrentActiveAi()
-    local g = self:GetGroup()
-    if g=="pve" or g=="boss" then
-        local c = self:GetGroupCfg(); return c.teamAi or "Mod_Smart_T5"
-    end
-    local c = self:GetGroupCfg(); return c.enemyAi or "Mod_Smart_T5"
+    local c = self:GetGroupCfg()
+    if self:IsTeamOnlyGroup() then return c.teamAi or "Mod_Smart_T5" end
+    return c.enemyAi or "Mod_Smart_T5"
+end
+
+function UI.ModPanelWnd:GetCurrentAllyAi()
+    local c = self:GetGroupCfg()
+    if self:IsTeamOnlyGroup() then return c.teamAi or "Mod_Smart_T5" end
+    return c.allyAi or "Mod_Smart_T3"
+end
+
+function UI.ModPanelWnd:GetCurrentEnemyAi()
+    local c = self:GetGroupCfg()
+    return c.enemyAi or "Mod_Smart_T5"
 end
 
 function UI.ModPanelWnd:GetCurrentTeamAi()
-    local c = self:GetGroupCfg(); return c.teamAi or "Mod_Smart_T5"
+    local c = self:GetGroupCfg()
+    return c.teamAi or "Mod_Smart_T5"
 end
 
 function UI.ModPanelWnd:SetBots(delta, which)
+    delta = tonumber(delta) or 0
     local g = self:GetGroup()
     local c = self:GetGroupCfg()
-    if g=="pve" or g=="boss" then
-        c.teamBots = math.max(0, math.min(11, (c.teamBots or 3) + delta))
-        _G.ModCfg.bots = c.teamBots
+    if self:IsTeamOnlyGroup(g) or which == "team" then
+        if self:IsTeamOnlyGroup(g) then
+            c.teamBots = math.max(0, math.min(11, (c.teamBots or 3) + delta))
+            _G.ModCfg.bots = c.teamBots
+        else
+            -- If caller explicitly adjusts teamBots while not in pve/boss, clamp safely on pve group
+            local pveC = self:GetGroupCfg("pve")
+            pveC.teamBots = math.max(0, math.min(11, (pveC.teamBots or 3) + delta))
+        end
     else
-        if which=="ally" then c.allyBots = math.max(0, math.min(15, (c.allyBots or 5) + delta))
-        else c.enemyBots = math.max(0, math.min(16, (c.enemyBots or 6) + delta)) end
+        if which == "ally" then
+            c.allyBots = math.max(0, math.min(15, (c.allyBots or 0) + delta))
+        else
+            c.enemyBots = math.max(0, math.min(16, (c.enemyBots or 0) + delta))
+        end
         _G.ModCfg.bots = (c.allyBots or 0) + (c.enemyBots or 0)
     end
     _G.ModCfg.ai = self:GetCurrentActiveAi()
+    if _G.ModCfg.liveAuto and self:IsInBattle() then
+        self:ApplyLiveBattleSettings()
+    elseif _G.ModCfg.liveAuto then
+        self:SaveLiveConfig()
+    end
     self:Refresh()
+    return true
 end
 
 local function AiPresetValid(name)
     if type(name) ~= "string" or name == "" then return false end
-    return type(_G.AiPreset) == "table" and type(_G.AiPreset[name]) == "table"
+    if type(_G.AiPreset) == "table" and type(_G.AiPreset[name]) == "table" then return true end
+    for _, p in ipairs(AI_PRESETS) do if p == name then return true end end
+    return false
 end
 
 function UI.ModPanelWnd:SetAi(which, name)
     if not AiPresetValid(name) then return false end
     local g = self:GetGroup()
     local c = self:GetGroupCfg()
-    if g=="pve" or g=="boss" then
-        if which=="team" then c.teamAi = name else c.enemyAi = name end
+    if self:IsTeamOnlyGroup(g) then
+        if which == "team" or which == "ally" then
+            c.teamAi = name
+        else
+            c.enemyAi = name
+        end
     else
-        if which=="ally" then c.allyAi = name else c.enemyAi = name end
+        if which == "ally" then
+            c.allyAi = name
+        elseif which == "team" then
+            c.teamAi = name
+        else
+            c.enemyAi = name
+        end
     end
     _G.ModCfg.ai = self:GetCurrentActiveAi()
+    if _G.ModCfg.liveAuto and self:IsInBattle() then
+        self:ApplyLiveBattleSettings()
+    elseif _G.ModCfg.liveAuto then
+        self:SaveLiveConfig()
+    end
     self:Refresh()
     return true
 end
 
+function UI.ModPanelWnd:CycleAi(which, delta)
+    local g = self:GetGroup()
+    local c = self:GetGroupCfg()
+    local cur
+    if self:IsTeamOnlyGroup(g) then
+        cur = (which == "team" or which == "ally") and (c.teamAi or "Mod_Smart_T5") or (c.enemyAi or "Mod_Nightmare_TX")
+    else
+        cur = (which == "ally") and (c.allyAi or "Mod_Smart_T3") or ((which == "team") and (c.teamAi or "Mod_Smart_T5") or (c.enemyAi or "Mod_Smart_T5"))
+    end
+    local name = CycleList(AI_PRESETS, cur, delta or 1)
+    if not AiPresetValid(name) then name = AI_PRESETS[1] end
+    return self:SetAi(which, name)
+end
+
 -- ---------------------------------------------------------------------
--- Списки данных
+-- Data Catalogs (Maps, Modes, PvE Missions, Bosses)
 -- ---------------------------------------------------------------------
 function UI.ModPanelWnd:GetInstModes()
     local g = (ai and ai.Gameplay) or {}; local l = {}
@@ -379,8 +567,10 @@ end
 function UI.ModPanelWnd:GetPveMissions()
     local r, s = {}, {}
     if type(_G.PvE_Missions) == "table" then
-        for k, _ in pairs(_G.PvE_Missions) do
-            if type(k) == "string" and not s[k] then s[k] = true; table.insert(r, k) end
+        for k, v in pairs(_G.PvE_Missions) do
+            if type(k) == "string" and type(v) == "table" and k ~= "TestMission" and not s[k] then
+                s[k] = true; table.insert(r, k)
+            end
         end
     end
     if type(_G.AvailableLobbySettings) == "table" then
@@ -410,8 +600,15 @@ function UI.ModPanelWnd:GetAllMaps()
     return r
 end
 
+function UI.ModPanelWnd:GetActiveMapPool()
+    if _G.ModCfg and _G.ModCfg.allMapsMode then
+        return self:GetAllMaps()
+    end
+    return self.instMaps
+end
+
 -- ---------------------------------------------------------------------
--- Live config / God Mode / Ship stats
+-- Live Config Serialization / Battle Sync / God Mode / Ship Stats
 -- ---------------------------------------------------------------------
 local function safe_io_open(path, mode)
     if type(io) ~= "table" or type(io.open) ~= "function" then return nil end
@@ -420,28 +617,54 @@ local function safe_io_open(path, mode)
     return nil
 end
 
-function UI.ModPanelWnd:SaveLiveConfig(extra)
-    local cfg = {
+function UI.ModPanelWnd:BuildLivePayload()
+    local g = self:GetGroup()
+    local gc = self:GetGroupCfg(g)
+    local isTeam = self:IsTeamOnlyGroup(g)
+    return {
         MOD_LIVE_BOTS = self:GetCurrentTotalBots(),
         MOD_LIVE_CFG = {
-            group = _G.ModCfg.currentGroup or "pvp",
-            startMethod = _G.ModCfg.startMethod or "MM_QUEUE",
-            bots = _G.ModCfg.bots,
-            ai = _G.ModCfg.ai,
-            groups = _G.ModCfg.groups,
-            ship = _G.ModCfg.ship,
-            dmg = _G.ModCfg.dmg,
-            resp = _G.ModCfg.resp,
+            group        = g,
+            startMethod  = _G.ModCfg.startMethod or "MM_QUEUE",
+            bots         = self:GetCurrentTotalBots(),
+            allyBots     = isTeam and (gc.teamBots or 3) or (gc.allyBots or 0),
+            enemyBots    = isTeam and 0 or (gc.enemyBots or 0),
+            teamBots     = gc.teamBots or 3,
+            ai           = self:GetCurrentActiveAi(),
+            allyAi       = isTeam and (gc.teamAi or "Mod_Smart_T5") or (gc.allyAi or "Mod_Smart_T3"),
+            enemyAi      = gc.enemyAi or "Mod_Smart_T5",
+            teamAi       = gc.teamAi or "Mod_Smart_T5",
+            groups       = _G.ModCfg.groups,
+            ship         = _G.ModCfg.ship,
+            dmg          = _G.ModCfg.dmg or 1.0,
+            resp         = _G.ModCfg.resp or 1.0,
+            waveScale    = _G.ModCfg.waveScale or 1.0,
+            randomBoss   = _G.ModCfg.randomBoss or false,
         },
     }
-    local ser = "return " .. tableToString(cfg)
+end
+
+function UI.ModPanelWnd:SerializeLiveConfig(extra)
+    local payload = self:BuildLivePayload()
+    local lines = {
+        extra or "",
+        "_G.MOD_LIVE_BOTS = " .. tostring(payload.MOD_LIVE_BOTS),
+        "_G.MOD_LIVE_CFG = " .. tableToString(payload.MOD_LIVE_CFG),
+        "return { MOD_LIVE_BOTS = _G.MOD_LIVE_BOTS, MOD_LIVE_CFG = _G.MOD_LIVE_CFG }",
+        ""
+    }
+    return table.concat(lines, "\n")
+end
+
+function UI.ModPanelWnd:SaveLiveConfig(extra)
+    local content = self:SerializeLiveConfig(extra)
     local f = safe_io_open("data/gamedata/mod_live_bots.lua", "w")
     if f then
-        f:write(extra or ""); f:write(ser); f:write("\n"); f:close()
+        f:write(content); f:close()
         local app = (os and os.getenv and os.getenv("LOCALAPPDATA")) or ""
         if app ~= "" then
             local f2 = safe_io_open(app .. "\\Targem\\StarConflict\\mod_live_bots.lua", "w")
-            if f2 then f2:write(extra or ""); f2:write(ser); f2:write("\n"); f2:close() end
+            if f2 then f2:write(content); f2:close() end
         end
         return true
     end
@@ -449,39 +672,88 @@ function UI.ModPanelWnd:SaveLiveConfig(extra)
 end
 
 function UI.ModPanelWnd:SaveLiveBots()
-    local data = "_G.MOD_LIVE_BOTS = " .. tostring(self:GetCurrentTotalBots()) .. "\n"
-    return self:SaveLiveConfig(data)
+    return self:SaveLiveConfig()
 end
 
 function UI.ModPanelWnd:ApplyLiveBattleSettings()
+    local payload = self:BuildLivePayload()
+    local cfg = payload.MOD_LIVE_CFG
+    _G.MOD_LIVE_BOTS = payload.MOD_LIVE_BOTS
+    _G.MOD_LIVE_CFG  = cfg
     self:SaveLiveConfig()
-    if self:IsInBattle() then
-        pcall(function()
-            if ReloadModLiveConfig then ReloadModLiveConfig() end
-        end)
-    end
-    self:SetStatus("Live battle settings applied")
+
+    -- Apply directly to engine cvars / console / server runtime
+    pcall(function()
+        if SetCvarValue then
+            SetCvarValue("sv_numBots", tostring(cfg.bots))
+            SetCvarValue("sv_botsInTeam1", tostring(cfg.allyBots))
+            SetCvarValue("sv_botsInTeam2", tostring(cfg.enemyBots))
+            SetCvarValue("sv_forceBotTeams", "1")
+            SetCvarValue("bot_preset_name", tostring(cfg.ai))
+            SetCvarValue("sv_shipWeaponDamageCoef", tostring(cfg.ship and cfg.ship.dmgMult or cfg.dmg or 1.0))
+        end
+        if sys and sys.concmd then
+            sys.concmd("sv_numBots " .. tostring(cfg.bots))
+            sys.concmd("sv_botsInTeam1 " .. tostring(cfg.allyBots))
+            sys.concmd("sv_botsInTeam2 " .. tostring(cfg.enemyBots))
+            sys.concmd("bot_preset_name " .. tostring(cfg.ai))
+        end
+        if type(_G.ReloadModLiveConfig) == "function" then
+            _G.ReloadModLiveConfig()
+        end
+        -- Apply live PvE wave scale / random boss flags in-memory
+        if type(_G.PvE_Missions) == "table" then
+            for _, m in pairs(_G.PvE_Missions) do
+                if type(m) == "table" and type(m.rounds) == "table" then
+                    for _, r in pairs(m.rounds) do
+                        if type(r) == "table" and type(r.phases) == "table" and not m.is_boss and not m.is_raid then
+                            for _, ph in pairs(r.phases) do
+                                if type(ph) == "table" and cfg.randomBoss ~= nil then
+                                    ph.bRandomBoss = cfg.randomBoss
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end)
+
+    self:SetStatus(string.format("LIVE APPLIED [%s]: T1=%d (%s) T2=%d (%s)",
+        tostring(cfg.group), cfg.allyBots, Cut(cfg.allyAi, 14), cfg.enemyBots, Cut(cfg.enemyAi, 14)))
+    return true
 end
 
-function UI.ModPanelWnd:ApplyGodMode(enabled)
-    _G.ModCfg.ship.godMode = enabled
-    local s = _G.ModCfg.ship
+function UI.ModPanelWnd:ApplyGodMode(enabled, skipShipApply)
+    _G.ModCfg.ship.godMode = (enabled == true)
     pcall(function()
-        if enabled then
+        if _G.ModCfg.ship.godMode then
             if sys and sys.concmd then sys.concmd("net_allowCheats 1") end
-            if SetCvarValue then SetCvarValue("sv_selfDamageCoef", "0") end
-            if SetCvarValue then SetCvarValue("sv_teammateDamageCoef", "0") end
+            if SetCvarValue then
+                SetCvarValue("sv_selfDamageCoef", "0")
+                SetCvarValue("sv_teammateDamageCoef", "0")
+            end
             if SetUndamageable then SetUndamageable(true) end
             if ActionSetUndamageable then ActionSetUndamageable(true) end
         else
-            if SetCvarValue then SetCvarValue("sv_selfDamageCoef", "1") end
-            if SetCvarValue then SetCvarValue("sv_teammateDamageCoef", "1") end
+            if SetCvarValue then
+                SetCvarValue("sv_selfDamageCoef", "1")
+                SetCvarValue("sv_teammateDamageCoef", "1")
+            end
             if SetDamageable then SetDamageable(true) end
+            if SetUndamageable then SetUndamageable(false) end
             if ActionSetDamageable then ActionSetDamageable(true) end
+            if ActionSetUndamageable then ActionSetUndamageable(false) end
         end
     end)
-    self:SaveLiveConfig()
-    self:SetStatus("God Mode " .. (enabled and "ON" or "OFF"))
+    if not skipShipApply then
+        self:ApplyShipStats()
+    else
+        self:SaveLiveConfig()
+        self:Refresh()
+    end
+    self:SetStatus("God Mode " .. (_G.ModCfg.ship.godMode and "ON (Immortal)" or "OFF"))
+    return true
 end
 
 function UI.ModPanelWnd:GetSpaceShipList()
@@ -499,6 +771,7 @@ function UI.ModPanelWnd:GetSpaceShipList()
         if not found then table.insert(list, "Ship_Base") end
     end
     if #list == 0 then table.insert(list, "SpaceShip_Test") end
+    table.sort(list)
     return list
 end
 
@@ -511,7 +784,6 @@ function UI.ModPanelWnd:ApplyShipStats(shipDefName)
             targets[shipDefName] = Def[shipDefName]
         end
     else
-        -- без аргумента: применить ко всем кораблям
         if type(Def) == "table" then
             for name, def in pairs(Def) do
                 if type(def) == "table" and (def.class == "SpaceShip" or def.className == "SpaceShip") then
@@ -539,42 +811,50 @@ function UI.ModPanelWnd:ApplyShipStats(shipDefName)
         if def._orig_max_energy == nil then def._orig_max_energy = def.max_energy end
         if def._orig_energy_regen == nil then def._orig_energy_regen = def.energy_regen end
         local base = function(k) return (def["_orig_" .. k] or def[k] or 1) end
-        def.health = base("health") * s.hullMult * gM
-        def.hull = base("hull") * s.hullMult * gM
-        def.max_health = base("max_health") * s.hullMult * gM
-        def.hull_regen = base("hull_regen") * s.hullMult * gM
-        def.shield = base("shield") * s.shieldMult * gM
-        def.max_shield = base("max_shield") * s.shieldMult * gM
+        def.health       = base("health") * s.hullMult * gM
+        def.hull         = base("hull") * s.hullMult * gM
+        def.max_health   = base("max_health") * s.hullMult * gM
+        def.hull_regen   = base("hull_regen") * s.hullMult * gM
+        def.shield       = base("shield") * s.shieldMult * gM
+        def.max_shield   = base("max_shield") * s.shieldMult * gM
         def.shield_regen = base("shield_regen") * s.shieldMult * gM
-        def.max_speed = base("max_speed") * s.speedMult
-        def.speed = base("speed") * s.speedMult
-        def.energy = base("energy") * s.energyMult
-        def.max_energy = base("max_energy") * s.energyMult
+        def.max_speed    = base("max_speed") * s.speedMult
+        def.speed        = base("speed") * s.speedMult
+        def.energy       = base("energy") * s.energyMult
+        def.max_energy   = base("max_energy") * s.energyMult
         def.energy_regen = base("energy_regen") * s.energyMult
     end
     _G.ModCfg.dmg = s.dmgMult
-    if SetCvarValue then SetCvarValue("sv_shipWeaponDamageCoef", tostring(s.dmgMult)) end
-    if type(_G.GameplayDef) == "table" then
-        for _, g in pairs(_G.GameplayDef) do
-            if type(g) == "table" then g.global_damage_coef = s.dmgMult end
+    pcall(function()
+        if SetCvarValue then
+            SetCvarValue("sv_shipWeaponDamageCoef", tostring(s.dmgMult))
+            SetCvarValue("sv_moduleDamageCoef", tostring(s.dmgMult))
         end
-    end
+        if type(_G.GameplayDef) == "table" then
+            for _, g in pairs(_G.GameplayDef) do
+                if type(g) == "table" then g.global_damage_coef = s.dmgMult end
+            end
+        end
+    end)
     self:SaveLiveConfig()
-    self:SetStatus("Ship stats applied (" .. tostring(next(targets) and "all ships" or shipDefName) .. ")")
+    self:Refresh()
+    self:SetStatus(string.format("Ship stats applied (%s): Hull x%.1f Shield x%.1f Dmg x%.1f Spd x%.1f En x%.1f",
+        shipDefName or "all ships", s.hullMult, s.shieldMult, s.dmgMult, s.speedMult, s.energyMult))
     return true
 end
 
 function UI.ModPanelWnd:ResetShipStats()
     local s = _G.ModCfg and _G.ModCfg.ship or { hullMult=1, shieldMult=1, dmgMult=1, speedMult=1, energyMult=1, godMode=false }
     s.hullMult = 1.0; s.shieldMult = 1.0; s.dmgMult = 1.0; s.speedMult = 1.0; s.energyMult = 1.0; s.godMode = false
-    self:ApplyGodMode(false)
+    self:ApplyGodMode(false, true)
     self:ApplyShipStats()
     self:Refresh()
-    self:SetStatus("Ship stats reset")
+    self:SetStatus("Ship stats reset to 1.0x")
+    return true
 end
 
 -- ---------------------------------------------------------------------
--- Запуск режимов
+-- Mode & Mission Launchers
 -- ---------------------------------------------------------------------
 function UI.ModPanelWnd:IsInBattle()
     if _G.GetCurrentGameMode and ai and ai.Gameplay and ai.Gameplay.NONE then return _G.GetCurrentGameMode() ~= ai.Gameplay.NONE end
@@ -582,10 +862,97 @@ function UI.ModPanelWnd:IsInBattle()
 end
 
 function UI.ModPanelWnd:StartQueue(mm)
-    if self:IsInBattle() then self:SetStatus("Exit battle first!"); return end
+    if self:IsInBattle() then self:SetStatus("Exit battle first!"); return false end
+    self:SaveLiveConfig()
     self:ClosePanel()
     UI.GameplayWnd:SetGameplay({mmParams=mm})
     UI.GameplayWnd:StartMatchMaking()
+    return true
+end
+
+function UI.ModPanelWnd:LaunchBossMission(bossEntry)
+    if type(bossEntry) ~= "table" or type(bossEntry.mission) ~= "string" then return false end
+    self:SetGroup("boss")
+    local mm
+    if bossEntry.isRaid then
+        mm = { pve_raid = 1, pve_mission = bossEntry.mission, region = UI:GetGameRegion(), scheduled = false }
+    else
+        mm = { pve = 1, pve_mission = bossEntry.mission, region = UI:GetGameRegion(), scheduled = false }
+    end
+    return self:StartQueue(mm)
+end
+
+function UI.ModPanelWnd:LaunchPveMission(missionName)
+    if type(missionName) ~= "string" or missionName == "" then return false end
+    self:SetGroup("pve")
+    return self:StartQueue({ pve = 1, pve_mission = missionName, region = UI:GetGameRegion(), scheduled = false })
+end
+
+function UI.ModPanelWnd:LaunchCustomMap(mapName, modeId)
+    if self:IsInBattle() then self:SetStatus("Exit battle first!"); return false end
+    self:SaveLiveConfig()
+    local totalBots = self:GetCurrentTotalBots()
+    local activeAi  = self:GetCurrentActiveAi()
+    local method    = _G.ModCfg.startMethod or "MM_QUEUE"
+    self:ClosePanel()
+    if method == "CUSTOM_LOBBY" and _G.MasterServer_LobbyCreate then
+        _G.MasterServer_LobbyCreate({
+            name = "MOD Custom Battle",
+            levelName = mapName,
+            gameMode = modeId,
+            regionPreference = 0,
+            withPresetVessels = false,
+            balancePlayers = _G.ModCfg.bal or false,
+            friendlyFire = _G.ModCfg.ff or false,
+            selfDamage = true,
+            botsCount = totalBots,
+            botPresetName = activeAi,
+            damageMultiplier = _G.ModCfg.dmg or 1.0,
+            respawnTimeMultiplier = _G.ModCfg.resp or 1.0,
+            disableInfiniteRespawn = _G.ModCfg.noresp or false,
+        })
+        self:SetStatus("Created Custom Lobby: " .. tostring(mapName))
+        return true
+    end
+    UI:LaunchSinglePractice(true, mapName, modeId, totalBots, nil)
+    return true
+end
+
+function UI.ModPanelWnd:LaunchCurrentGroup()
+    local g = self:GetGroup()
+    if g == "pvp" then
+        if _G.ModCfg.startMethod == "MM_QUEUE" then
+            if self:IsInBattle() then self:SetStatus("Exit battle first!"); return false end
+            self:SaveLiveConfig(); self:ClosePanel(); UI.GameplayWnd:PrepareAndStartArcade(); return true
+        else
+            local pool = self:GetActiveMapPool()
+            local mn = pool[_G.ModCfg.mapIdx] or pool[1]
+            local ms = self:GetInstModes(); local md = ms[_G.ModCfg.modeIdx] or ms[1]
+            return self:LaunchCustomMap(mn, md.id)
+        end
+    elseif g == "coop" then
+        return self:StartQueue({ coop_vs_ai = 1, region = UI:GetGameRegion() })
+    elseif g == "practice" then
+        if _G.ModCfg.startMethod == "PRACTICE" then
+            local pool = self:GetActiveMapPool()
+            local mn = pool[_G.ModCfg.mapIdx] or pool[1]
+            local ms = self:GetInstModes(); local md = ms[_G.ModCfg.modeIdx] or ms[1]
+            return self:LaunchCustomMap(mn, md.id)
+        end
+        return self:StartQueue({ practice = 1, region = UI:GetGameRegion() })
+    elseif g == "brawl" then
+        local br = self.brawls[_G.ModCfg.brawlIdx] or self.brawls[1]
+        local p = { region = UI:GetGameRegion() }; p[br.key] = 1
+        return self:StartQueue(p)
+    elseif g == "pve" then
+        local pves = self:GetPveMissions()
+        local m = (_G.ModCfg.pveMission ~= "" and _G.ModCfg.pveMission) or pves[1]
+        return self:LaunchPveMission(m)
+    elseif g == "boss" then
+        local b = self.bossList[_G.ModCfg.bossIdx] or self.bossList[1]
+        return self:LaunchBossMission(b)
+    end
+    return false
 end
 
 function UI.ModPanelWnd:SetStatus(msg)
@@ -594,46 +961,100 @@ end
 
 function UI.ModPanelWnd:Refresh()
     local pves = self:GetPveMissions()
-    if not _G.ModCfg.pveMission or _G.ModCfg.pveMission=="" then _G.ModCfg.pveMission = pves[1] end
+    if not _G.ModCfg.pveMission or _G.ModCfg.pveMission == "" then _G.ModCfg.pveMission = pves[1] end
     local br = self.brawls[_G.ModCfg.brawlIdx] or self.brawls[1]
     local ice = self.iceTiers[_G.ModCfg.iceTierIdx] or self.iceTiers[3]
-    local mn = self.instMaps[_G.ModCfg.mapIdx] or self.instMaps[1]
+    local bEntry = self.bossList[_G.ModCfg.bossIdx] or self.bossList[1]
+    local pool = self:GetActiveMapPool()
+    if _G.ModCfg.mapIdx > #pool then _G.ModCfg.mapIdx = 1 end
+    local mn = pool[_G.ModCfg.mapIdx] or pool[1]
     local ms = self:GetInstModes(); if _G.ModCfg.modeIdx > #ms then _G.ModCfg.modeIdx = 1 end; local md = ms[_G.ModCfg.modeIdx] or ms[1]
+
     local g = self:GetGroup()
+    local isTeam = self:IsTeamOnlyGroup(g)
     local c = self:GetGroupCfg()
     local ab, eb, tb = self:GetCurrentAllyBots(), self:GetCurrentEnemyBots(), self:GetCurrentTeamBots()
-    local aai, eai, tai = c.allyAi or "-", c.enemyAi or "-", c.teamAi or "-"
-    UI.ModBtn_AllyBotsVal:SetLabel("Allies: " .. tostring(ab))
-    UI.ModBtn_EnemyBotsVal:SetLabel("Enemies: " .. tostring(eb))
+    local aai, eai, tai = c.allyAi or "Mod_Smart_T3", c.enemyAi or "Mod_Smart_T5", c.teamAi or "Mod_Smart_T5"
+
+    -- Highlight active group button
+    local grpBtns = {
+        pvp = UI.ModBtn_GroupPvp, coop = UI.ModBtn_GroupCoop, practice = UI.ModBtn_GroupPractice,
+        brawl = UI.ModBtn_GroupBrawl, pve = UI.ModBtn_GroupPve, boss = UI.ModBtn_GroupBoss
+    }
+    for gk, btn in pairs(grpBtns) do
+        if btn and btn.SetBgColor then
+            if gk == "pve" or gk == "boss" then
+                btn:SetBgColor(gk == g and cPrA or cPr)
+            else
+                btn:SetBgColor(gk == g and cGrA or cGr)
+            end
+        end
+    end
+
+    UI.ModBtn_StartMethod:SetLabel("Method: " .. tostring(_G.ModCfg.startMethod or "MM_QUEUE"))
+    UI.ModBtn_StartGroup:SetLabel("START: " .. string.upper(g))
+    UI.ModBtn_LiveAuto:SetLabel("Auto Live: " .. (_G.ModCfg.liveAuto and "ON" or "OFF"))
+
+    if isTeam then
+        UI.ModBtn_AllyBotsVal:SetLabel("Allies: [Team]")
+        UI.ModBtn_EnemyBotsVal:SetLabel("Enemies: [Waves]")
+        UI.ModBtn_AllyAiVal:SetLabel("Ally AI: [use Team]")
+        if UI.ModBtn_AllyBotsVal.SetBgColor then UI.ModBtn_AllyBotsVal:SetBgColor(cDim) end
+        if UI.ModBtn_EnemyBotsVal.SetBgColor then UI.ModBtn_EnemyBotsVal:SetBgColor(cDim) end
+        if UI.ModBtn_AllyAiVal.SetBgColor then UI.ModBtn_AllyAiVal:SetBgColor(cDim) end
+        if UI.ModBtn_TeamBotsVal.SetBgColor then UI.ModBtn_TeamBotsVal:SetBgColor(cPrA) end
+        if UI.ModBtn_TeamAiVal.SetBgColor then UI.ModBtn_TeamAiVal:SetBgColor(cPrA) end
+    else
+        UI.ModBtn_AllyBotsVal:SetLabel("Allies: " .. tostring(ab))
+        UI.ModBtn_EnemyBotsVal:SetLabel("Enemies: " .. tostring(eb))
+        UI.ModBtn_AllyAiVal:SetLabel("Ally: " .. ShortAiLabel(aai))
+        if UI.ModBtn_AllyBotsVal.SetBgColor then UI.ModBtn_AllyBotsVal:SetBgColor(cMd) end
+        if UI.ModBtn_EnemyBotsVal.SetBgColor then UI.ModBtn_EnemyBotsVal:SetBgColor(cMd) end
+        if UI.ModBtn_AllyAiVal.SetBgColor then UI.ModBtn_AllyAiVal:SetBgColor(cMd) end
+        if UI.ModBtn_TeamBotsVal.SetBgColor then UI.ModBtn_TeamBotsVal:SetBgColor(cDim) end
+        if UI.ModBtn_TeamAiVal.SetBgColor then UI.ModBtn_TeamAiVal:SetBgColor(cDim) end
+    end
+
+    UI.ModBtn_EnemyAiVal:SetLabel("Enemy: " .. ShortAiLabel(eai))
     UI.ModBtn_TeamBotsVal:SetLabel("Team: " .. tostring(tb))
-    UI.ModBtn_AllyAiVal:SetLabel("Ally AI: " .. tostring(aai))
-    UI.ModBtn_EnemyAiVal:SetLabel("Enemy AI: " .. tostring(eai))
-    UI.ModBtn_TeamAiVal:SetLabel("Team AI: " .. tostring(tai))
+    UI.ModBtn_TeamAiVal:SetLabel("Team: " .. ShortAiLabel(tai))
+    UI.ModBtn_WaveScale:SetLabel(string.format("Waves: x%.1f", _G.ModCfg.waveScale or 1.0))
+    UI.ModBtn_RandomBoss:SetLabel("Rnd Boss: " .. (_G.ModCfg.randomBoss and "ON" or "OFF"))
+
     UI.ModBtn_BrawlVal:SetLabel("Brawl: " .. br.label)
+    UI.ModBtn_BossVal:SetLabel(Cut(bEntry.label, 42))
     UI.ModBtn_BossIceTier:SetLabel(ice.label)
-    UI.ModBtn_PveVal:SetLabel("PvE: " .. Cut(_G.ModCfg.pveMission, 34))
-    UI.ModBtn_InstMapVal:SetLabel("Map: " .. Cut(mn, 20))
-    UI.ModBtn_InstModeVal:SetLabel("Mode: " .. Cut(md.label, 20))
-    UI.ModBtn_GodMode:SetLabel("GOD MODE: " .. ((_G.ModCfg.ship and _G.ModCfg.ship.godMode) and "ON" or "OFF"))
-    UI.ModBtn_ShipHullVal:SetLabel("Hull: " .. tostring((_G.ModCfg.ship and _G.ModCfg.ship.hullMult) or 1) .. "x")
-    UI.ModBtn_ShipShieldVal:SetLabel("Shield: " .. tostring((_G.ModCfg.ship and _G.ModCfg.ship.shieldMult) or 1) .. "x")
-    UI.ModBtn_ShipDmgVal:SetLabel("Dmg: " .. tostring((_G.ModCfg.ship and _G.ModCfg.ship.dmgMult) or 1) .. "x")
-    UI.ModBtn_ShipSpeedVal:SetLabel("Speed: " .. tostring((_G.ModCfg.ship and _G.ModCfg.ship.speedMult) or 1) .. "x")
-    UI.ModBtn_ShipEnergyVal:SetLabel("Energy: " .. tostring((_G.ModCfg.ship and _G.ModCfg.ship.energyMult) or 1) .. "x")
+    UI.ModBtn_PveVal:SetLabel("PvE: " .. Cut(_G.ModCfg.pveMission, 36))
+    UI.ModBtn_InstMapVal:SetLabel("Map: " .. Cut(mn, 24))
+    UI.ModBtn_InstModeVal:SetLabel("Mode: " .. Cut(md.label, 16))
+    UI.ModBtn_MapCatalog:SetLabel(_G.ModCfg.allMapsMode and ("Map Pool: All (" .. tostring(#pool) .. ")") or ("Map Pool: Quick (" .. tostring(#pool) .. ")"))
+
+    local s = _G.ModCfg.ship or {}
+    UI.ModBtn_GodMode:SetLabel("GOD MODE: " .. (s.godMode and "ON" or "OFF"))
+    if UI.ModBtn_GodMode.SetBgColor then UI.ModBtn_GodMode:SetBgColor(s.godMode and cGrA or cR) end
+    UI.ModBtn_ShipHullVal:SetLabel(string.format("Hull: %.1fx", s.hullMult or 1))
+    UI.ModBtn_ShipShieldVal:SetLabel(string.format("Shield: %.1fx", s.shieldMult or 1))
+    UI.ModBtn_ShipDmgVal:SetLabel(string.format("Dmg: %.1fx", s.dmgMult or 1))
+    UI.ModBtn_ShipSpeedVal:SetLabel(string.format("Speed: %.1fx", s.speedMult or 1))
+    UI.ModBtn_ShipEnergyVal:SetLabel(string.format("Energy: %.1fx", s.energyMult or 1))
+
     local sc = _G.MOD_CFG
     if type(sc) == "table" and UI.ModLbl_SrvInfo then
-        UI.ModLbl_SrvInfo:SetText(Cut(string.format("MM -> PvP:%d (%s, x%.1f) | Coop:%d | Pract:%d | PvE:%d (x%.1f) | Boss HPx%.1f", sc.pvpBots or 11, tostring(sc.pvpModePreset or "ALL"), sc.pvpDamageCoef or 1, sc.coopBots or 7, sc.practiceBots or 7, sc.pveBots or 3, sc.pveWaveScale or 1, sc.bossHpCoef or 1), 80), 1)
+        UI.ModLbl_SrvInfo:SetText(Cut(string.format(
+            "Group[%s] Bots=%d (A:%d/E:%d/T:%d) | MM Defaults -> PvP:%d (%s) | Coop:%d | PvE:%d (x%.1f) | Boss HPx%.1f",
+            g, self:GetCurrentTotalBots(), ab, eb, tb,
+            sc.pvpBots or 11, tostring(sc.pvpModePreset or "ALL"), sc.coopBots or 7, sc.pveBots or 3, sc.pveWaveScale or 1, sc.bossHpCoef or 1), 98), 1)
     end
 end
 
 -- ---------------------------------------------------------------------
--- Жизненный цикл окна / хуки
+-- Window Lifecycle / Hooks
 -- ---------------------------------------------------------------------
 function UI.ModPanelWnd:OpenPanel()
     self._allowShow = true
     if self:IsOnScreen() then self:UnlinkFromParent() end
     if UI.Root then UI.Root:AddChild(self) elseif UI.HangarWnd then UI.HangarWnd:AddChild(self) end
-    self:SetPos(112, 74); self:SetWidth(800); self:SetHeight(600)
+    self:SetPos(82, 47); self:SetWidth(860); self:SetHeight(674)
     self:SetColor(UI:ARGB(0xeb,0x0b,0x14,0x20), 0)
     self:Refresh()
 end
@@ -654,6 +1075,7 @@ function UI.ModPanelWnd:Toggle(k)
         self:OpenPanel()
     end
 end
+
 local _bF9 = false
 function UI.ModPanelWnd:CheckBattleHotkeys()
     if UI.Keys and UI.Keys.KEY_F9 and _G.Input_IsKeyPressed then
@@ -662,9 +1084,10 @@ function UI.ModPanelWnd:CheckBattleHotkeys()
         _bF9 = d
     end
 end
+
 function UI.ModPanelWnd:InstallHooks()
-    if UI._modHooksV60 then return end
-    UI._modHooksV60 = true
+    if UI._modHooksV70 then return end
+    UI._modHooksV70 = true
     if UI.MenuWnd then
         local oS, oH, oE, oF = UI.MenuWnd.F_OnAfterShowOnScreen, UI.MenuWnd.F_OnBeforeHideFromScreen, UI.MenuWnd.OnEscape, UI.MenuWnd.F_OnNewFrame
         UI.MenuWnd.F_OnAfterShowOnScreen = function(m)
@@ -701,9 +1124,10 @@ function UI.ModPanelWnd:InstallHooks()
         end
     end
 end
+
 function UI.ModPanelWnd:F_PostLoad()
     if UI.Wnd and UI.Wnd.F_PostLoad then UI.Wnd.F_PostLoad(self) end
-    self:SetPos(112,74); self:SetWidth(800); self:SetHeight(600); self:SetColor(UI:ARGB(0xeb,0x0b,0x14,0x20),0)
+    self:SetPos(82,47); self:SetWidth(860); self:SetHeight(674); self:SetColor(UI:ARGB(0xeb,0x0b,0x14,0x20),0)
     self:InstallHooks(); self:Refresh(); self._allowShow=false; self:UnlinkFromParent()
 end
 function UI.ModPanelWnd:F_OnAfterAddToParent()
@@ -715,19 +1139,19 @@ function UI.ModPanelWnd:F_OnKeyboardKeyDown(k)
 end
 
 -- ---------------------------------------------------------------------
--- OnBtnClick
+-- OnBtnClick Handler
 -- ---------------------------------------------------------------------
 function UI.ModPanelWnd:OnBtnClick(wnd)
     if not wnd then return true end
     if UI.sounds and UI.sounds.btnClick then UI:PlayGlobalSound(UI.sounds.btnClick) end
 
-    -- Выбор группы
-    if wnd == UI.ModBtn_GroupPvp    then self:SetGroup("pvp"); return true end
-    if wnd == UI.ModBtn_GroupCoop   then self:SetGroup("coop"); return true end
+    -- Groups
+    if wnd == UI.ModBtn_GroupPvp      then self:SetGroup("pvp"); return true end
+    if wnd == UI.ModBtn_GroupCoop     then self:SetGroup("coop"); return true end
     if wnd == UI.ModBtn_GroupPractice then self:SetGroup("practice"); return true end
-    if wnd == UI.ModBtn_GroupBrawl  then self:SetGroup("brawl"); return true end
-    if wnd == UI.ModBtn_GroupPve    then self:SetGroup("pve"); return true end
-    if wnd == UI.ModBtn_GroupBoss   then self:SetGroup("boss"); return true end
+    if wnd == UI.ModBtn_GroupBrawl    then self:SetGroup("brawl"); return true end
+    if wnd == UI.ModBtn_GroupPve      then self:SetGroup("pve"); return true end
+    if wnd == UI.ModBtn_GroupBoss     then self:SetGroup("boss"); return true end
 
     if wnd == UI.ModBtn_Close then self:ClosePanel(); return true
     elseif wnd == UI.ModBtn_ExitBattle then
@@ -736,113 +1160,139 @@ function UI.ModPanelWnd:OnBtnClick(wnd)
         local m = _G.ModCfg.startMethod
         if m == "MM_QUEUE" then m = "CUSTOM_LOBBY" elseif m == "CUSTOM_LOBBY" then m = "PRACTICE" else m = "MM_QUEUE" end
         _G.ModCfg.startMethod = m
-        UI.ModBtn_StartMethod:SetLabel("Method: " .. m)
         self:SetStatus("Start method: " .. m)
-        return true
-    -- Боты / союзники
-    elseif wnd == UI.ModBtn_AllyBotsDec then self:SetBots(-1, "ally")
-    elseif wnd == UI.ModBtn_AllyBotsInc then self:SetBots(1, "ally")
-    elseif wnd == UI.ModBtn_AllyBotsVal then self:SetBots(0, "ally")
-    elseif wnd == UI.ModBtn_AllyAiVal then
-        local g = self:GetGroup()
-        local cur = (g=="pve" or g=="boss") and (self:GetGroupCfg().teamAi or "Mod_Smart_T5") or (self:GetGroupCfg().allyAi or "Mod_Smart_T3")
-        local name = CycleList(AI_PRESETS, cur, 1)
-        if not AiPresetValid(name) then name = AI_PRESETS[1] end
-        self:SetAi("ally", name)
-    -- Боты / враги
-    elseif wnd == UI.ModBtn_EnemyBotsDec then self:SetBots(-1, "enemy")
-    elseif wnd == UI.ModBtn_EnemyBotsInc then self:SetBots(1, "enemy")
-    elseif wnd == UI.ModBtn_EnemyBotsVal then self:SetBots(0, "enemy")
-    elseif wnd == UI.ModBtn_EnemyAiVal then
-        local g = self:GetGroup()
-        local cur = self:GetGroupCfg().enemyAi or "Mod_Smart_T5"
-        local name = CycleList(AI_PRESETS, cur, 1)
-        if not AiPresetValid(name) then name = AI_PRESETS[1] end
-        self:SetAi("enemy", name)
-    -- Боты / команда (PvE/Boss)
-    elseif wnd == UI.ModBtn_TeamBotsDec then self:SetBots(-1, "team")
-    elseif wnd == UI.ModBtn_TeamBotsInc then self:SetBots(1, "team")
-    elseif wnd == UI.ModBtn_TeamBotsVal then self:SetBots(0, "team")
-    elseif wnd == UI.ModBtn_TeamAiVal then
-        local cur = self:GetGroupCfg().teamAi or "Mod_Smart_T5"
-        local name = CycleList(AI_PRESETS, cur, 1)
-        if not AiPresetValid(name) then name = AI_PRESETS[1] end
-        self:SetAi("team", name)
-    -- Потасовки
+    elseif wnd == UI.ModBtn_StartGroup then
+        return self:LaunchCurrentGroup()
+    elseif wnd == UI.ModBtn_ApplyLive then
+        self:ApplyLiveBattleSettings(); self:Refresh(); return true
+    elseif wnd == UI.ModBtn_LiveAuto then
+        _G.ModCfg.liveAuto = not _G.ModCfg.liveAuto
+        self:SetStatus("Auto-apply live: " .. (_G.ModCfg.liveAuto and "ON" or "OFF"))
+
+    -- Ally bots & AI
+    elseif wnd == UI.ModBtn_AllyBotsDec then self:SetBots(-1, "ally"); return true
+    elseif wnd == UI.ModBtn_AllyBotsInc then self:SetBots(1, "ally"); return true
+    elseif wnd == UI.ModBtn_AllyBotsVal then self:SetBots(0, "ally"); return true
+    elseif wnd == UI.ModBtn_AllyAiPrev  then self:CycleAi("ally", -1); return true
+    elseif wnd == UI.ModBtn_AllyAiVal or wnd == UI.ModBtn_AllyAiNext then self:CycleAi("ally", 1); return true
+
+    -- Enemy bots & AI
+    elseif wnd == UI.ModBtn_EnemyBotsDec then self:SetBots(-1, "enemy"); return true
+    elseif wnd == UI.ModBtn_EnemyBotsInc then self:SetBots(1, "enemy"); return true
+    elseif wnd == UI.ModBtn_EnemyBotsVal then self:SetBots(0, "enemy"); return true
+    elseif wnd == UI.ModBtn_EnemyAiPrev  then self:CycleAi("enemy", -1); return true
+    elseif wnd == UI.ModBtn_EnemyAiVal or wnd == UI.ModBtn_EnemyAiNext then self:CycleAi("enemy", 1); return true
+
+    -- Team bots & AI (PvE / Boss)
+    elseif wnd == UI.ModBtn_TeamBotsDec then self:SetBots(-1, "team"); return true
+    elseif wnd == UI.ModBtn_TeamBotsInc then self:SetBots(1, "team"); return true
+    elseif wnd == UI.ModBtn_TeamBotsVal then self:SetBots(0, "team"); return true
+    elseif wnd == UI.ModBtn_TeamAiPrev  then self:CycleAi("team", -1); return true
+    elseif wnd == UI.ModBtn_TeamAiVal or wnd == UI.ModBtn_TeamAiNext then self:CycleAi("team", 1); return true
+
+    -- Wave scale & Random Boss
+    elseif wnd == UI.ModBtn_WaveScale then
+        local w = _G.ModCfg.waveScale or 1.0
+        if w < 1.4 then w = 1.5 elseif w < 1.9 then w = 2.0 elseif w < 2.9 then w = 3.0 else w = 1.0 end
+        _G.ModCfg.waveScale = w
+        if type(_G.MOD_CFG) == "table" then _G.MOD_CFG.pveWaveScale = w; _G.MOD_CFG.bossWaveScale = w end
+        self:SaveLiveConfig()
+        self:SetStatus("Wave Scale set to x" .. string.format("%.1f", w))
+    elseif wnd == UI.ModBtn_RandomBoss then
+        _G.ModCfg.randomBoss = not _G.ModCfg.randomBoss
+        if type(_G.MOD_CFG) == "table" then _G.MOD_CFG.pveRandomBoss = _G.ModCfg.randomBoss end
+        if self:IsInBattle() then self:ApplyLiveBattleSettings() else self:SaveLiveConfig() end
+        self:SetStatus("Random Boss in PvE: " .. (_G.ModCfg.randomBoss and "ON" or "OFF"))
+
+    -- Brawls
     elseif wnd == UI.ModBtn_BrawlPrev then _G.ModCfg.brawlIdx = _G.ModCfg.brawlIdx - 1; if _G.ModCfg.brawlIdx < 1 then _G.ModCfg.brawlIdx = #self.brawls end
     elseif wnd == UI.ModBtn_BrawlNext or wnd == UI.ModBtn_BrawlVal then _G.ModCfg.brawlIdx = (_G.ModCfg.brawlIdx % #self.brawls) + 1
     elseif wnd == UI.ModBtn_StartBrawl then
+        self:SetGroup("brawl")
         local br = self.brawls[_G.ModCfg.brawlIdx] or self.brawls[1]
         local p = { region = UI:GetGameRegion() }
         p[br.key] = 1
-        self:StartQueue(p); return true
-    -- Боссы
+        return self:StartQueue(p)
+
+    -- Bosses
     elseif wnd == UI.ModBtn_BossPrev then _G.ModCfg.bossIdx = _G.ModCfg.bossIdx - 1; if _G.ModCfg.bossIdx < 1 then _G.ModCfg.bossIdx = #self.bossList end
     elseif wnd == UI.ModBtn_BossNext or wnd == UI.ModBtn_BossVal then _G.ModCfg.bossIdx = (_G.ModCfg.bossIdx % #self.bossList) + 1
     elseif wnd == UI.ModBtn_StartBoss then
         local b = self.bossList[_G.ModCfg.bossIdx] or self.bossList[1]
-        self:StartQueue({pve=1, pve_mission=b.mission, region=UI:GetGameRegion(), scheduled=false}); return true
+        return self:LaunchBossMission(b)
     elseif wnd == UI.ModBtn_BossIceTier then _G.ModCfg.iceTierIdx = (_G.ModCfg.iceTierIdx % #self.iceTiers) + 1
-    elseif wnd == UI.ModBtn_BossDefiler then self:StartQueue({pve=1, pve_mission="pve_raid", region=UI:GetGameRegion(), scheduled=false}); return true
-    elseif wnd == UI.ModBtn_BossPlanetoid then self:StartQueue({pve=1, pve_mission="pve_planetoidraid", region=UI:GetGameRegion(), scheduled=false}); return true
-    elseif wnd == UI.ModBtn_BossIce then
+    elseif wnd == UI.ModBtn_BossDefiler   then return self:LaunchBossMission(self.bossList[1])
+    elseif wnd == UI.ModBtn_BossPlanetoid then return self:LaunchBossMission(self.bossList[2])
+    elseif wnd == UI.ModBtn_BossIce       then
         local ice = self.iceTiers[_G.ModCfg.iceTierIdx] or self.iceTiers[3]
-        self:StartQueue({pve=1, pve_mission=ice.mission, region=UI:GetGameRegion(), scheduled=false}); return true
-    elseif wnd == UI.ModBtn_StartDread then self:StartQueue({universe=1, universe_bfs=1, region=UI:GetGameRegion()}); return true
-    elseif wnd == UI.ModBtn_StartLeague then self:StartQueue({universe=1, universe_arena=1, region=UI:GetGameRegion()}); return true
+        return self:LaunchBossMission({ key=ice.mission, label=ice.label, mission=ice.mission, isRaid=true })
+    elseif wnd == UI.ModBtn_StartDread  then return self:StartQueue({universe=1, universe_bfs=1, region=UI:GetGameRegion()})
+    elseif wnd == UI.ModBtn_StartLeague then return self:StartQueue({universe=1, universe_arena=1, region=UI:GetGameRegion()})
+
     -- PvE
     elseif wnd == UI.ModBtn_PvePrev then _G.ModCfg.pveMission = CycleList(self:GetPveMissions(), _G.ModCfg.pveMission, -1)
     elseif wnd == UI.ModBtn_PveNext or wnd == UI.ModBtn_PveVal then _G.ModCfg.pveMission = CycleList(self:GetPveMissions(), _G.ModCfg.pveMission, 1)
     elseif wnd == UI.ModBtn_StartPvE then
-        self:StartQueue({pve=1, pve_mission=_G.ModCfg.pveMission, region=UI:GetGameRegion(), scheduled=false}); return true
+        return self:LaunchPveMission(_G.ModCfg.pveMission)
     elseif wnd == UI.ModBtn_BuffAtk then _G.MasterServer_UnlimPveUpgradePlayerLevel(1); self:SetStatus("Sent +1 PvE Attack Buff")
     elseif wnd == UI.ModBtn_BuffDef then _G.MasterServer_UnlimPveUpgradePlayerLevel(2); self:SetStatus("Sent +1 PvE Defense Buff")
-    -- Instant / карты / режимы
+
+    -- Instant / Custom Maps & Modes
+    elseif wnd == UI.ModBtn_MapCatalog then
+        _G.ModCfg.allMapsMode = not _G.ModCfg.allMapsMode
+        _G.ModCfg.mapIdx = 1
+        self:SetStatus("Map pool switched")
     elseif wnd == UI.ModBtn_StartInstant then
-        if self:IsInBattle() then self:SetStatus("Exit battle first!"); return true end
-        local mn = self.instMaps[_G.ModCfg.mapIdx] or self.instMaps[1]
+        local pool = self:GetActiveMapPool()
+        local mn = pool[_G.ModCfg.mapIdx] or pool[1]
         local ms = self:GetInstModes(); local md = ms[_G.ModCfg.modeIdx] or ms[1]
-        self:ClosePanel()
-        UI:LaunchSinglePractice(true, mn, md.id, _G.ModCfg.bots, nil); return true
-    elseif wnd == UI.ModBtn_InstMapPrev then _G.ModCfg.mapIdx = _G.ModCfg.mapIdx - 1; if _G.ModCfg.mapIdx < 1 then _G.ModCfg.mapIdx = #self.instMaps end
-    elseif wnd == UI.ModBtn_InstMapVal then _G.ModCfg.mapIdx = (_G.ModCfg.mapIdx % #self.instMaps) + 1
+        return self:LaunchCustomMap(mn, md.id)
+    elseif wnd == UI.ModBtn_InstMapPrev then
+        local pool = self:GetActiveMapPool()
+        _G.ModCfg.mapIdx = _G.ModCfg.mapIdx - 1; if _G.ModCfg.mapIdx < 1 then _G.ModCfg.mapIdx = #pool end
+    elseif wnd == UI.ModBtn_InstMapNext or wnd == UI.ModBtn_InstMapVal then
+        local pool = self:GetActiveMapPool()
+        _G.ModCfg.mapIdx = (_G.ModCfg.mapIdx % #pool) + 1
     elseif wnd == UI.ModBtn_InstModeVal or wnd == UI.ModBtn_InstModeNext then
         local ms = self:GetInstModes(); _G.ModCfg.modeIdx = (_G.ModCfg.modeIdx % #ms) + 1
-    -- Корабль / God Mode
+
+    -- Ship / God Mode
     elseif wnd == UI.ModBtn_GodMode then
         local en = not (_G.ModCfg.ship and _G.ModCfg.ship.godMode)
         self:ApplyGodMode(en)
+        self:ApplyShipStats()
+        return true
     elseif wnd == UI.ModBtn_ShipHullVal then
-        local s = _G.ModCfg.ship; local v = s.hullMult or 1
-        if v < 1.5 then v = 2.0 elseif v < 3.0 then v = 3.0 elseif v < 5.0 then v = 5.0 else v = 1.0 end
-        s.hullMult = v; self:ApplyShipStats()
+        _G.ModCfg.ship.hullMult = NextStatMult(_G.ModCfg.ship.hullMult); self:ApplyShipStats(); return true
     elseif wnd == UI.ModBtn_ShipShieldVal then
-        local s = _G.ModCfg.ship; local v = s.shieldMult or 1
-        if v < 1.5 then v = 2.0 elseif v < 3.0 then v = 3.0 elseif v < 5.0 then v = 5.0 else v = 1.0 end
-        s.shieldMult = v; self:ApplyShipStats()
+        _G.ModCfg.ship.shieldMult = NextStatMult(_G.ModCfg.ship.shieldMult); self:ApplyShipStats(); return true
     elseif wnd == UI.ModBtn_ShipDmgVal then
-        local s = _G.ModCfg.ship; local v = s.dmgMult or 1
-        if v < 1.5 then v = 2.0 elseif v < 3.0 then v = 3.0 elseif v < 5.0 then v = 5.0 else v = 1.0 end
-        s.dmgMult = v; self:ApplyShipStats()
+        _G.ModCfg.ship.dmgMult = NextStatMult(_G.ModCfg.ship.dmgMult); self:ApplyShipStats(); return true
     elseif wnd == UI.ModBtn_ShipSpeedVal then
-        local s = _G.ModCfg.ship; local v = s.speedMult or 1
-        if v < 1.5 then v = 2.0 elseif v < 3.0 then v = 3.0 elseif v < 5.0 then v = 5.0 else v = 1.0 end
-        s.speedMult = v; self:ApplyShipStats()
+        _G.ModCfg.ship.speedMult = NextStatMult(_G.ModCfg.ship.speedMult); self:ApplyShipStats(); return true
     elseif wnd == UI.ModBtn_ShipEnergyVal then
-        local s = _G.ModCfg.ship; local v = s.energyMult or 1
-        if v < 1.5 then v = 2.0 elseif v < 3.0 then v = 3.0 elseif v < 5.0 then v = 5.0 else v = 1.0 end
-        s.energyMult = v; self:ApplyShipStats()
-    elseif wnd == UI.ModBtn_ShipReset then self:ResetShipStats()
-    -- Сервер / инфо / OW
-    elseif wnd == UI.ModBtn_ShowSrvInfo then self:Refresh(); self:SetStatus("Refreshed! MM defaults in Nastroyki_Rezhimov_i_Bossov.bat"); return true
+        _G.ModCfg.ship.energyMult = NextStatMult(_G.ModCfg.ship.energyMult); self:ApplyShipStats(); return true
+    elseif wnd == UI.ModBtn_ShipPresetGod then
+        local s = _G.ModCfg.ship
+        s.hullMult = 5.0; s.shieldMult = 5.0; s.dmgMult = 5.0; s.speedMult = 2.0; s.energyMult = 5.0
+        self:ApplyGodMode(true)
+        self:ApplyShipStats()
+        return true
+    elseif wnd == UI.ModBtn_ShipReset then
+        self:ResetShipStats(); return true
+
+    -- Server / OW / Quick Mode Launches
+    elseif wnd == UI.ModBtn_ShowSrvInfo then self:Refresh(); self:SetStatus("Refreshed server & mod config"); return true
     elseif wnd == UI.ModBtn_StartOW then
         if self:IsInBattle() then self:SetStatus("Exit battle first!"); return true end
-        self:ClosePanel(); UI.GameplayWnd:PrepareAndStartFreeSpace(1, -1); return true
+        self:SaveLiveConfig(); self:ClosePanel(); UI.GameplayWnd:PrepareAndStartFreeSpace(1, -1); return true
     elseif wnd == UI.ModBtn_StartPvP then
         if self:IsInBattle() then self:SetStatus("Exit battle first!"); return true end
-        self:ClosePanel(); UI.GameplayWnd:PrepareAndStartArcade(); return true
-    elseif wnd == UI.ModBtn_StartCoop then self:StartQueue({coop_vs_ai=1, region=UI:GetGameRegion()}); return true
-    elseif wnd == UI.ModBtn_StartPractice then self:StartQueue({practice=1, region=UI:GetGameRegion()}); return true
+        self:SetGroup("pvp"); self:SaveLiveConfig(); self:ClosePanel(); UI.GameplayWnd:PrepareAndStartArcade(); return true
+    elseif wnd == UI.ModBtn_StartCoop then
+        self:SetGroup("coop"); return self:StartQueue({coop_vs_ai=1, region=UI:GetGameRegion()})
+    elseif wnd == UI.ModBtn_StartPractice then
+        self:SetGroup("practice"); return self:StartQueue({practice=1, region=UI:GetGameRegion()})
     end
     self:Refresh(); return true
 end

@@ -2408,10 +2408,30 @@ function UI.Chat:IsTabNeedReplaceMsg( tabType, chatType )
 	return false
 
 end
--- === GODMODE_MOD_CHAT_V2 ===
+-- === GODMODE_MOD_CHAT_V3 ===
 _G.ModCfg = _G.ModCfg or {
-    bots = 24,
+    bots = 11,
     ai = "Mod_Smart_T5",
+    currentGroup = "pvp",
+    startMethod = "MM_QUEUE",
+    liveAuto = true,
+    allMapsMode = false,
+    mapIdx = 1,
+    modeIdx = 1,
+    brawlIdx = 1,
+    iceTierIdx = 3,
+    pveMission = "",
+    bossIdx = 1,
+    waveScale = 1.0,
+    randomBoss = false,
+    groups = {
+        pvp      = { allyBots=5, enemyBots=6, allyAi="Mod_Smart_T3", enemyAi="Mod_Smart_T5" },
+        coop     = { allyBots=0, enemyBots=7, allyAi="Mod_Smart_T3", enemyAi="Mod_Smart_T5" },
+        practice = { allyBots=0, enemyBots=7, allyAi="Mod_Smart_T3", enemyAi="Mod_Smart_T5" },
+        brawl    = { allyBots=5, enemyBots=6, allyAi="Mod_Smart_T3", enemyAi="Mod_Smart_T5" },
+        pve      = { teamBots=3, teamAi="Mod_Smart_T5", enemyAi="Mod_Nightmare_TX" },
+        boss     = { teamBots=7, teamAi="Mod_Smart_T5", enemyAi="Mod_Nightmare_TX" },
+    },
     dmg = 1.0,
     resp = 1.0,
     ff = false,
@@ -2419,9 +2439,17 @@ _G.ModCfg = _G.ModCfg or {
     noresp = false,
     map = "s1338_devilsjaw",
     mode = 4,
+    ship = {
+        godMode = false,
+        hullMult = 1.0,
+        shieldMult = 1.0,
+        dmgMult = 1.0,
+        speedMult = 1.0,
+        energyMult = 1.0,
+    },
 }
 
-UI.Mod = UI.Mod or {}
+UI.Mod = rawget(UI, "Mod") or {}
 
 function UI.Mod:Msg( chatObj, s )
     if chatObj and chatObj.AddSystemMessage then
@@ -2442,8 +2470,19 @@ function UI.Mod:ResolveAi( name )
         bzs4 = "BotsBZS_T4",
         bzs3 = "BotsBZS_T3",
         lobby3 = "BotsLobby3",
+        easy = "Easy",
+        medium = "Medium",
+        hard = "Hard",
+        harder = "Harder",
+        harder_aid = "Harder_AID",
+        default = "Default",
     }
-    if aliases[low] and _G.AiPreset and _G.AiPreset[aliases[low]] then return aliases[low] end
+    if aliases[low] then
+        local target = aliases[low]
+        if type(_G.AiPreset) ~= "table" or _G.AiPreset[target] ~= nil then
+            return target
+        end
+    end
     if type(_G.AiPreset) == "table" then
         for k, v in pairs(_G.AiPreset) do
             if type(k) == "string" and string.lower(k) == low then return k end
@@ -2452,10 +2491,20 @@ function UI.Mod:ResolveAi( name )
             if type(k) == "string" and string.find(string.lower(k), low, 1, true) then return k end
         end
     end
+    if UI.ModPanelWnd and type(UI.ModPanelWnd.GetAiPresets) == "function" then
+        for _, k in ipairs(UI.ModPanelWnd:GetAiPresets()) do
+            if string.lower(k) == low or string.find(string.lower(k), low, 1, true) then
+                return k
+            end
+        end
+    end
     return nil
 end
 
 function UI.Mod:GetPveList()
+    if UI.ModPanelWnd and type(UI.ModPanelWnd.GetPveMissions) == "function" then
+        return UI.ModPanelWnd:GetPveMissions()
+    end
     local list, seen = {}, {}
     if type(_G.AvailableLobbySettings) == "table" then
         for _, entry in ipairs(_G.AvailableLobbySettings) do
@@ -2470,6 +2519,9 @@ function UI.Mod:GetPveList()
 end
 
 function UI.Mod:GetPvpMaps()
+    if UI.ModPanelWnd and type(UI.ModPanelWnd.GetAllMaps) == "function" then
+        return UI.ModPanelWnd:GetAllMaps()
+    end
     local list, seen = {}, {}
     if type(_G.AvailableLobbySettings) == "table" then
         for _, entry in ipairs(_G.AvailableLobbySettings) do
@@ -2493,7 +2545,7 @@ function UI.Mod:HandleCommand( chatObj, text )
         ["/pvp"]=1, ["/coop"]=1, ["/train"]=1, ["/brawl"]=1, ["/pve"]=1, ["/ow"]=1,
         ["/custom"]=1, ["/maps"]=1, ["/bots"]=1, ["/ai"]=1, ["/dmg"]=1, ["/resp"]=1,
         ["/ff"]=1, ["/bal"]=1, ["/noresp"]=1, ["/buff"]=1,
-        ["/god"]=1, ["/ship"]=1,
+        ["/god"]=1, ["/ship"]=1, ["/group"]=1, ["/live"]=1,
         ["/allybots"]=1, ["/enemybots"]=1, ["/teambots"]=1,
         ["/allyai"]=1, ["/enemyai"]=1, ["/teamai"]=1,
         ["/boss"]=1, ["/startboss"]=1
@@ -2502,20 +2554,44 @@ function UI.Mod:HandleCommand( chatObj, text )
 
     if cmd == "/ui" or cmd == "/panel" then if UI.ModPanelWnd then UI.ModPanelWnd:Toggle() end return true end
     if cmd == "/mod" or cmd == "/modhelp" then
-        self:Msg(chatObj, "=== GODMODE MOD v2.0 ===")
-        self:Msg(chatObj, "Modes: /pvp | /coop | /brawl | /ow | /pve [list|num|name] | /custom [bots] [ai] [map]")
-        self:Msg(chatObj, "Config: /bots <0-31> | /ai <targets|t3|t5|nightmare|portal|list> | /dmg <num> | /resp <num>")
-        self:Msg(chatObj, "Rules: /bal <0|1> (0=solo vs bots) | /ff <0|1> | /noresp <0|1> | /buff <1|2> | /maps | /status")
-        self:Msg(chatObj, "God/Ship: /god <0|1> | /ship <hull|shield|dmg|speed|energy|reset> <mult>")
-        self:Msg(chatObj, "Teams: /allybots <n> | /enemybots <n> | /teambots <n> | /allyai <preset> | /enemyai <preset> | /teamai <preset>")
-        self:Msg(chatObj, "Boss: /boss <list|name> (показать/выбрать босса) | /startboss (запустить выбранного босса)")
+        self:Msg(chatObj, "=== GODMODE MOD v7.0 ===")
+        self:Msg(chatObj, "Modes: /group <pvp|coop|practice|brawl|pve|boss> | /pvp | /coop | /brawl | /ow | /pve [list|num|name] | /custom [bots] [ai] [map]")
+        self:Msg(chatObj, "Teams: /allybots <0..15> | /enemybots <0..16> | /teambots <0..11> | /allyai <preset> | /enemyai <preset> | /teamai <preset>")
+        self:Msg(chatObj, "Live & Rules: /live (apply bots/AI in battle) | /bots <0-31> | /ai <targets|t3|t5|nightmare|portal|list> | /dmg <num> | /resp <num>")
+        self:Msg(chatObj, "God/Ship: /god <0|1> | /ship <hull|shield|dmg|speed|energy|overdrive|reset> [mult]")
+        self:Msg(chatObj, "Boss & Buffs: /boss <list|num|name> | /startboss [num|name] | /buff <1|2> | /maps | /status")
         return true
     end
 
     if cmd == "/status" then
-        self:Msg(chatObj, string.format("Bots=%d | AI=%s | Dmg=x%.2f | Resp=x%.2f | Bal=%s | FF=%s | NoResp=%s | Map=%s",
-            _G.ModCfg.bots, tostring(_G.ModCfg.ai), _G.ModCfg.dmg, _G.ModCfg.resp,
-            tostring(_G.ModCfg.bal), tostring(_G.ModCfg.ff), tostring(_G.ModCfg.noresp), tostring(_G.ModCfg.map)))
+        local grp = UI.ModPanelWnd and UI.ModPanelWnd:GetGroup() or tostring(_G.ModCfg.currentGroup)
+        local g = UI.ModPanelWnd and UI.ModPanelWnd:GetGroupCfg() or {}
+        local s = _G.ModCfg.ship or {}
+        self:Msg(chatObj, string.format("Group=%s | Ally=%s(%s) | Enemy=%s(%s) | Team=%s(%s) | God=%s | Hull=%.1fx Dmg=%.1fx Spd=%.1fx",
+            tostring(grp), tostring(g.allyBots or 0), tostring(g.allyAi or "-"),
+            tostring(g.enemyBots or 0), tostring(g.enemyAi or "-"),
+            tostring(g.teamBots or 0), tostring(g.teamAi or "-"),
+            tostring(s.godMode), tonumber(s.hullMult or 1), tonumber(s.dmgMult or 1), tonumber(s.speedMult or 1)))
+        return true
+    end
+
+    if cmd == "/group" then
+        local gName = args[2] and string.lower(args[2]) or ""
+        if UI.ModPanelWnd and UI.ModPanelWnd:SetGroup(gName) then
+            self:Msg(chatObj, "Active group set to: " .. gName)
+        else
+            self:Msg(chatObj, "Usage: /group <pvp|coop|practice|brawl|pve|boss>")
+        end
+        return true
+    end
+
+    if cmd == "/live" then
+        if UI.ModPanelWnd and type(UI.ModPanelWnd.ApplyLiveBattleSettings) == "function" then
+            UI.ModPanelWnd:ApplyLiveBattleSettings()
+            self:Msg(chatObj, "Live bot/AI settings applied!")
+        else
+            self:Msg(chatObj, "Mod panel not loaded")
+        end
         return true
     end
 
@@ -2523,6 +2599,17 @@ function UI.Mod:HandleCommand( chatObj, text )
         local n = tonumber(args[2])
         if n and n >= 0 and n <= 31 then
             _G.ModCfg.bots = math.floor(n)
+            if UI.ModPanelWnd then
+                local g = UI.ModPanelWnd:GetGroupCfg()
+                if UI.ModPanelWnd:IsTeamOnlyGroup() then
+                    g.teamBots = math.max(0, math.min(11, math.floor(n)))
+                else
+                    local ally = math.floor(n / 2)
+                    g.allyBots = math.max(0, math.min(15, ally))
+                    g.enemyBots = math.max(0, math.min(16, math.floor(n) - g.allyBots))
+                end
+                UI.ModPanelWnd:SetBots(0, "enemy")
+            end
             self:Msg(chatObj, "Bots count set to: " .. _G.ModCfg.bots)
         else
             self:Msg(chatObj, "Usage: /bots <0..31>")
@@ -2534,7 +2621,9 @@ function UI.Mod:HandleCommand( chatObj, text )
         local n = tonumber(args[2])
         if n and n > 0 and n <= 100 then
             _G.ModCfg.dmg = n
-            self:Msg(chatObj, "Damage multiplier set to: x" .. tostring(n) .. " (applies in Custom Lobby)")
+            if _G.ModCfg.ship then _G.ModCfg.ship.dmgMult = n end
+            if UI.ModPanelWnd then UI.ModPanelWnd:ApplyShipStats() end
+            self:Msg(chatObj, "Damage multiplier set to: x" .. tostring(n))
         else
             self:Msg(chatObj, "Usage: /dmg <0.1..100> (current: x" .. tostring(_G.ModCfg.dmg) .. ")")
         end
@@ -2572,12 +2661,13 @@ function UI.Mod:HandleCommand( chatObj, text )
 
     if cmd == "/ai" then
         if args[2] == "list" or not args[2] then
-            self:Msg(chatObj, "AI presets: targets, t3, t5, nightmare, portal, bzs5, bzs4, lobby3, Hard, Harder")
+            self:Msg(chatObj, "AI presets: targets, t3, t5, nightmare, portal, bzs5, bzs4, bzs3, Hard, Harder")
             return true
         end
         local found = self:ResolveAi(args[2])
         if found then
             _G.ModCfg.ai = found
+            if UI.ModPanelWnd then UI.ModPanelWnd:SetAi("enemy", found) end
             self:Msg(chatObj, "AI preset set to: " .. found)
         else
             self:Msg(chatObj, "AI preset not found: " .. tostring(args[2]))
@@ -2605,9 +2695,17 @@ function UI.Mod:HandleCommand( chatObj, text )
     end
 
     if cmd == "/god" then
-        local en = (args[2] == "1" or args[2] == "true" or args[2] == "on")
+        local en
+        if args[2] == nil then
+            en = not (_G.ModCfg.ship and _G.ModCfg.ship.godMode)
+        else
+            en = (args[2] == "1" or args[2] == "true" or args[2] == "on")
+        end
         if UI.ModPanelWnd then
-            local ok = pcall(function() UI.ModPanelWnd:ApplyGodMode(en) end)
+            local ok = pcall(function()
+                UI.ModPanelWnd:ApplyGodMode(en)
+                UI.ModPanelWnd:ApplyShipStats()
+            end)
             self:Msg(chatObj, "God Mode = " .. tostring(en) .. (ok and "" or " (ERR)"))
         else
             self:Msg(chatObj, "Mod panel not loaded")
@@ -2616,43 +2714,60 @@ function UI.Mod:HandleCommand( chatObj, text )
     end
 
     if cmd == "/ship" then
-        local p = nil
-        if UI.ModPanelWnd and type(UI.ModPanelWnd.GetSpaceShipList) == "function" then p = UI.ModPanelWnd:GetSpaceShipList() end
-        local defName = (type(p) == "table" and #p > 0) and p[1] or nil
-        if not defName then self:Msg(chatObj, "No ship def found"); return true end
-        local key = args[2]
-        local mult = tonumber(args[3])
+        local key = args[2] and string.lower(args[2]) or nil
         local s = _G.ModCfg and _G.ModCfg.ship
-        if not s or not key or not mult then
-            self:Msg(chatObj, "Usage: /ship <hull|shield|dmg|speed|energy|reset> <mult>")
+        if not s or not key then
+            self:Msg(chatObj, "Usage: /ship <hull|shield|dmg|speed|energy|overdrive|reset> [mult]")
             return true
         end
         if key == "reset" then
             s.hullMult = 1; s.shieldMult = 1; s.dmgMult = 1; s.speedMult = 1; s.energyMult = 1; s.godMode = false
             if UI.ModPanelWnd then pcall(function() UI.ModPanelWnd:ResetShipStats() end) end
-            self:Msg(chatObj, "Ship stats reset")
-        else
-            local ok = false
-            if key == "hull" then s.hullMult = mult; ok = true
-            elseif key == "shield" then s.shieldMult = mult; ok = true
-            elseif key == "dmg" then s.dmgMult = mult; ok = true
-            elseif key == "speed" then s.speedMult = mult; ok = true
-            elseif key == "energy" then s.energyMult = mult; ok = true
-            end
-            if ok and UI.ModPanelWnd then pcall(function() UI.ModPanelWnd:ApplyShipStats(defName) end) end
-            self:Msg(chatObj, "Ship " .. tostring(key) .. " = x" .. tostring(mult) .. " (applied to " .. tostring(defName) .. ")")
+            self:Msg(chatObj, "Ship stats reset to 1.0x")
+            return true
         end
+        if key == "overdrive" or key == "god" then
+            s.hullMult = 5.0; s.shieldMult = 5.0; s.dmgMult = 5.0; s.speedMult = 2.0; s.energyMult = 5.0
+            if UI.ModPanelWnd then
+                pcall(function()
+                    UI.ModPanelWnd:ApplyGodMode(true)
+                    UI.ModPanelWnd:ApplyShipStats()
+                end)
+            end
+            self:Msg(chatObj, "Ship OVERDRIVE applied (God Mode ON, x5 stats, x2 speed)")
+            return true
+        end
+        local mult = tonumber(args[3])
+        if not mult or mult <= 0 or mult > 100 then
+            self:Msg(chatObj, "Usage: /ship <hull|shield|dmg|speed|energy|overdrive|reset> <0.1..100>")
+            return true
+        end
+        local ok = false
+        if key == "hull" then s.hullMult = mult; ok = true
+        elseif key == "shield" then s.shieldMult = mult; ok = true
+        elseif key == "dmg" then s.dmgMult = mult; ok = true
+        elseif key == "speed" then s.speedMult = mult; ok = true
+        elseif key == "energy" then s.energyMult = mult; ok = true
+        end
+        if not ok then
+            self:Msg(chatObj, "Unknown stat: " .. tostring(key) .. " (use hull/shield/dmg/speed/energy/overdrive/reset)")
+            return true
+        end
+        if UI.ModPanelWnd then pcall(function() UI.ModPanelWnd:ApplyShipStats() end) end
+        self:Msg(chatObj, "Ship " .. tostring(key) .. " = x" .. tostring(mult) .. " (applied)")
         return true
     end
 
     if cmd == "/allybots" then
         local n = tonumber(args[2])
         if n and UI.ModPanelWnd then
+            if UI.ModPanelWnd:IsTeamOnlyGroup() then
+                UI.ModPanelWnd:SetGroup("pvp")
+            end
             local g = UI.ModPanelWnd:GetGroupCfg()
-            g.allyBots = math.max(0, math.min(15, n))
-            _G.ModCfg.bots = (g.allyBots or 0) + (g.enemyBots or 0)
-            UI.ModPanelWnd:Refresh()
-            self:Msg(chatObj, "Ally bots = " .. tostring(g.allyBots))
+            g.allyBots = math.max(0, math.min(15, math.floor(n)))
+            UI.ModPanelWnd:SetBots(0, "ally")
+            self:Msg(chatObj, "Ally bots [" .. UI.ModPanelWnd:GetGroup() .. "] = " .. tostring(g.allyBots))
         else
             self:Msg(chatObj, "Usage: /allybots <0..15>")
         end
@@ -2662,11 +2777,13 @@ function UI.Mod:HandleCommand( chatObj, text )
     if cmd == "/enemybots" then
         local n = tonumber(args[2])
         if n and UI.ModPanelWnd then
+            if UI.ModPanelWnd:IsTeamOnlyGroup() then
+                UI.ModPanelWnd:SetGroup("pvp")
+            end
             local g = UI.ModPanelWnd:GetGroupCfg()
-            g.enemyBots = math.max(0, math.min(16, n))
-            _G.ModCfg.bots = (g.allyBots or 0) + (g.enemyBots or 0)
-            UI.ModPanelWnd:Refresh()
-            self:Msg(chatObj, "Enemy bots = " .. tostring(g.enemyBots))
+            g.enemyBots = math.max(0, math.min(16, math.floor(n)))
+            UI.ModPanelWnd:SetBots(0, "enemy")
+            self:Msg(chatObj, "Enemy bots [" .. UI.ModPanelWnd:GetGroup() .. "] = " .. tostring(g.enemyBots))
         else
             self:Msg(chatObj, "Usage: /enemybots <0..16>")
         end
@@ -2676,11 +2793,13 @@ function UI.Mod:HandleCommand( chatObj, text )
     if cmd == "/teambots" then
         local n = tonumber(args[2])
         if n and UI.ModPanelWnd then
+            if not UI.ModPanelWnd:IsTeamOnlyGroup() then
+                UI.ModPanelWnd:SetGroup("pve")
+            end
             local g = UI.ModPanelWnd:GetGroupCfg()
-            g.teamBots = math.max(0, math.min(11, n))
-            _G.ModCfg.bots = g.teamBots
-            UI.ModPanelWnd:Refresh()
-            self:Msg(chatObj, "Team bots = " .. tostring(g.teamBots))
+            g.teamBots = math.max(0, math.min(11, math.floor(n)))
+            UI.ModPanelWnd:SetBots(0, "team")
+            self:Msg(chatObj, "Team bots [" .. UI.ModPanelWnd:GetGroup() .. "] = " .. tostring(g.teamBots))
         else
             self:Msg(chatObj, "Usage: /teambots <0..11>")
         end
@@ -2688,54 +2807,71 @@ function UI.Mod:HandleCommand( chatObj, text )
     end
 
     if cmd == "/allyai" then
-        local name = args[2]
-        if name and UI.ModPanelWnd then
-            local ok = pcall(function() UI.ModPanelWnd:SetAi("ally", name) end)
-            self:Msg(chatObj, "Ally AI = " .. tostring(name) .. (ok and "" or " (invalid)"))
+        if args[2] == "list" or not args[2] then
+            self:Msg(chatObj, "Usage: /allyai <targets|t3|t5|nightmare|portal|bzs5|list>")
+            return true
+        end
+        local resolved = self:ResolveAi(args[2])
+        if resolved and UI.ModPanelWnd and UI.ModPanelWnd:SetAi("ally", resolved) then
+            self:Msg(chatObj, "Ally AI [" .. UI.ModPanelWnd:GetGroup() .. "] = " .. tostring(resolved))
         else
-            self:Msg(chatObj, "Usage: /allyai <targets|t3|t5|nightmare|portal|list>")
+            self:Msg(chatObj, "Invalid AI preset: " .. tostring(args[2]))
         end
         return true
     end
 
     if cmd == "/enemyai" then
-        local name = args[2]
-        if name and UI.ModPanelWnd then
-            local ok = pcall(function() UI.ModPanelWnd:SetAi("enemy", name) end)
-            self:Msg(chatObj, "Enemy AI = " .. tostring(name) .. (ok and "" or " (invalid)"))
+        if args[2] == "list" or not args[2] then
+            self:Msg(chatObj, "Usage: /enemyai <targets|t3|t5|nightmare|portal|bzs5|list>")
+            return true
+        end
+        local resolved = self:ResolveAi(args[2])
+        if resolved and UI.ModPanelWnd and UI.ModPanelWnd:SetAi("enemy", resolved) then
+            self:Msg(chatObj, "Enemy AI [" .. UI.ModPanelWnd:GetGroup() .. "] = " .. tostring(resolved))
         else
-            self:Msg(chatObj, "Usage: /enemyai <targets|t3|t5|nightmare|portal|list>")
+            self:Msg(chatObj, "Invalid AI preset: " .. tostring(args[2]))
         end
         return true
     end
 
     if cmd == "/teamai" then
-        local name = args[2]
-        if name and UI.ModPanelWnd then
-            local ok = pcall(function() UI.ModPanelWnd:SetAi("team", name) end)
-            self:Msg(chatObj, "Team AI = " .. tostring(name) .. (ok and "" or " (invalid)"))
+        if args[2] == "list" or not args[2] then
+            self:Msg(chatObj, "Usage: /teamai <targets|t3|t5|nightmare|portal|bzs5|list>")
+            return true
+        end
+        local resolved = self:ResolveAi(args[2])
+        if resolved and UI.ModPanelWnd and UI.ModPanelWnd:SetAi("team", resolved) then
+            self:Msg(chatObj, "Team AI [" .. UI.ModPanelWnd:GetGroup() .. "] = " .. tostring(resolved))
         else
-            self:Msg(chatObj, "Usage: /teamai <targets|t3|t5|nightmare|portal|list>")
+            self:Msg(chatObj, "Invalid AI preset: " .. tostring(args[2]))
         end
         return true
     end
 
     if cmd == "/boss" then
+        local bl = UI.ModPanelWnd and UI.ModPanelWnd.bossList
         if args[2] == "list" or not args[2] then
-            local bl = UI.ModPanelWnd and UI.ModPanelWnd.bossList
             if type(bl) == "table" then
                 for idx, b in ipairs(bl) do
-                    if idx <= 12 then self:Msg(chatObj, string.format("%d) %s", idx, tostring(b.label))) end
+                    self:Msg(chatObj, string.format("%d) %s [%s]", idx, tostring(b.label), tostring(b.mission)))
                 end
             end
             return true
         end
-        local low = string.lower(args[2])
-        local bl = UI.ModPanelWnd and UI.ModPanelWnd.bossList
         if type(bl) == "table" then
+            local idxNum = tonumber(args[2])
+            if idxNum and bl[idxNum] then
+                _G.ModCfg.bossIdx = idxNum
+                if UI.ModPanelWnd then UI.ModPanelWnd:Refresh() end
+                self:Msg(chatObj, "Boss selected: " .. tostring(bl[idxNum].label))
+                return true
+            end
+            local low = string.lower(args[2])
             for idx, b in ipairs(bl) do
-                if string.find(string.lower(tostring(b.label)), low, 1, true) then
+                if string.find(string.lower(tostring(b.label)), low, 1, true)
+                or string.find(string.lower(tostring(b.mission)), low, 1, true) then
                     _G.ModCfg.bossIdx = idx
+                    if UI.ModPanelWnd then UI.ModPanelWnd:Refresh() end
                     self:Msg(chatObj, "Boss selected: " .. tostring(b.label))
                     return true
                 end
@@ -2747,8 +2883,25 @@ function UI.Mod:HandleCommand( chatObj, text )
 
     if cmd == "/startboss" then
         if UI.ModPanelWnd then
-            local ok = pcall(function() UI.ModPanelWnd:OnBtnClick(UI.ModBtn_StartBoss) end)
-            self:Msg(chatObj, "Start Boss request sent" .. (ok and "" or " (ERR)"))
+            local bl = UI.ModPanelWnd.bossList or {}
+            if args[2] then
+                local idxNum = tonumber(args[2])
+                if idxNum and bl[idxNum] then
+                    _G.ModCfg.bossIdx = idxNum
+                else
+                    local low = string.lower(args[2])
+                    for idx, b in ipairs(bl) do
+                        if string.find(string.lower(tostring(b.label)), low, 1, true)
+                        or string.find(string.lower(tostring(b.mission)), low, 1, true) then
+                            _G.ModCfg.bossIdx = idx
+                            break
+                        end
+                    end
+                end
+            end
+            local bEntry = bl[_G.ModCfg.bossIdx or 1] or bl[1]
+            local ok = pcall(function() UI.ModPanelWnd:LaunchBossMission(bEntry) end)
+            self:Msg(chatObj, "Start Boss (" .. tostring(bEntry and bEntry.mission) .. ")" .. (ok and " sent" or " (ERR)"))
         else
             self:Msg(chatObj, "Mod panel not loaded")
         end
@@ -2761,19 +2914,26 @@ function UI.Mod:HandleCommand( chatObj, text )
     end
 
     if cmd == "/pvp" then
+        if UI.ModPanelWnd then UI.ModPanelWnd:SetGroup("pvp"); UI.ModPanelWnd:SaveLiveConfig() end
         UI.GameplayWnd:PrepareAndStartArcade()
         self:Msg(chatObj, "Starting PvP Arcade...")
         return true
     end
 
     if cmd == "/coop" or cmd == "/train" then
-        UI.GameplayWnd:SetGameplay({ mmParams = { practice = 1, region = UI:GetGameRegion() } })
+        if UI.ModPanelWnd then
+            UI.ModPanelWnd:SetGroup(cmd == "/coop" and "coop" or "practice")
+            UI.ModPanelWnd:SaveLiveConfig()
+        end
+        local mm = (cmd == "/coop") and { coop_vs_ai = 1, region = UI:GetGameRegion() } or { practice = 1, region = UI:GetGameRegion() }
+        UI.GameplayWnd:SetGameplay({ mmParams = mm })
         UI.GameplayWnd:StartMatchMaking()
-        self:Msg(chatObj, "Starting Training / Bot match...")
+        self:Msg(chatObj, "Starting " .. (cmd == "/coop" and "Coop vs AI" or "Practice") .. "...")
         return true
     end
 
     if cmd == "/brawl" then
+        if UI.ModPanelWnd then UI.ModPanelWnd:SetGroup("brawl"); UI.ModPanelWnd:SaveLiveConfig() end
         UI.GameplayWnd:SetGameplay({ mmParams = { brawl = true, region = UI:GetGameRegion() } })
         UI.GameplayWnd:StartMatchMaking()
         self:Msg(chatObj, "Starting Brawl...")
@@ -2781,6 +2941,7 @@ function UI.Mod:HandleCommand( chatObj, text )
     end
 
     if cmd == "/ow" then
+        if UI.ModPanelWnd then UI.ModPanelWnd:SaveLiveConfig() end
         UI.GameplayWnd:PrepareAndStartFreeSpace(1, -1)
         self:Msg(chatObj, "Undocking to Open Space...")
         return true
@@ -2804,8 +2965,13 @@ function UI.Mod:HandleCommand( chatObj, text )
                 end
             end
         end
-        UI.GameplayWnd:SetGameplay({ mmParams = { pve = 1, pve_mission = target, region = UI:GetGameRegion(), scheduled = false } })
-        UI.GameplayWnd:StartMatchMaking()
+        _G.ModCfg.pveMission = target
+        if UI.ModPanelWnd and type(UI.ModPanelWnd.LaunchPveMission) == "function" then
+            UI.ModPanelWnd:LaunchPveMission(target)
+        else
+            UI.GameplayWnd:SetGameplay({ mmParams = { pve = 1, pve_mission = target, region = UI:GetGameRegion(), scheduled = false } })
+            UI.GameplayWnd:StartMatchMaking()
+        end
         self:Msg(chatObj, "Starting PvE: " .. tostring(target))
         return true
     end
