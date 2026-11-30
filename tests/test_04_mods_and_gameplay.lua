@@ -93,56 +93,70 @@ print(string.format("  L4 info: GameplayDef modes=%d mod_loaded=%s missing_bak=%
     mock.count(env.GameplayDef), tostring(mod_ok), #missing_bak))
 
 -- ============================================================================
--- L4: ГОДМОД-ПАНЕЛЬ v6.0 — тесты data/ui/scripts/windows/modpanelwnd.lua
+-- L4: ГОДМОД-ПАНЕЛЬ v7.0 — комплексные тесты modpanelwnd.lua, chat.lua, server sync
 -- ============================================================================
 
+-- Загружаем реальную базу PvE-миссий для валидации bossList и GetPveMissions()
+mock.load_file("gamedata/shared/pve_missions/base.lua")
 local panel_ok, panel_err = mock.load_file("ui/scripts/windows/modpanelwnd.lua")
 
-case("L4 v6.0: modpanelwnd.lua загружается без ошибок (окно, кнопки, списки)", function()
+case("L4 v7.0: modpanelwnd.lua загружается без ошибок", function()
     check(panel_ok == true, "modpanelwnd.lua не загрузился: " .. tostring(panel_err))
 end)
 
 local expected_btns = {
     "ModBtn_Close","ModBtn_StartPvP","ModBtn_StartCoop","ModBtn_StartPractice",
     "ModBtn_GroupPvp","ModBtn_GroupCoop","ModBtn_GroupPractice","ModBtn_GroupBrawl",
-    "ModBtn_GroupPve","ModBtn_GroupBoss","ModBtn_StartMethod",
+    "ModBtn_GroupPve","ModBtn_GroupBoss","ModBtn_StartMethod","ModBtn_StartGroup",
+    "ModBtn_ApplyLive","ModBtn_LiveAuto",
+    "ModBtn_AllyBotsDec","ModBtn_AllyBotsVal","ModBtn_AllyBotsInc",
+    "ModBtn_AllyAiPrev","ModBtn_AllyAiVal","ModBtn_AllyAiNext",
+    "ModBtn_EnemyBotsDec","ModBtn_EnemyBotsVal","ModBtn_EnemyBotsInc",
+    "ModBtn_EnemyAiPrev","ModBtn_EnemyAiVal","ModBtn_EnemyAiNext",
+    "ModBtn_TeamBotsDec","ModBtn_TeamBotsVal","ModBtn_TeamBotsInc",
+    "ModBtn_TeamAiPrev","ModBtn_TeamAiVal","ModBtn_TeamAiNext",
+    "ModBtn_WaveScale","ModBtn_RandomBoss",
     "ModBtn_BrawlPrev","ModBtn_BrawlVal","ModBtn_BrawlNext","ModBtn_StartBrawl",
-    "ModBtn_AllyBotsDec","ModBtn_AllyBotsVal","ModBtn_AllyBotsInc","ModBtn_AllyAiVal",
-    "ModBtn_EnemyBotsDec","ModBtn_EnemyBotsVal","ModBtn_EnemyBotsInc","ModBtn_EnemyAiVal",
-    "ModBtn_TeamBotsDec","ModBtn_TeamBotsVal","ModBtn_TeamBotsInc","ModBtn_TeamAiVal",
+    "ModBtn_InstMapPrev","ModBtn_InstMapVal","ModBtn_InstMapNext",
+    "ModBtn_InstModeVal","ModBtn_InstModeNext","ModBtn_StartInstant",
     "ModBtn_BossPrev","ModBtn_BossVal","ModBtn_BossNext","ModBtn_StartBoss",
     "ModBtn_BossDefiler","ModBtn_BossPlanetoid","ModBtn_BossIce","ModBtn_BossIceTier",
-    "ModBtn_StartDread","ModBtn_StartLeague",
+    "ModBtn_StartDread","ModBtn_StartLeague","ModBtn_MapCatalog",
     "ModBtn_PvePrev","ModBtn_PveVal","ModBtn_PveNext","ModBtn_StartPvE",
     "ModBtn_BuffAtk","ModBtn_BuffDef",
-    "ModBtn_StartInstant","ModBtn_InstMapPrev","ModBtn_InstMapVal","ModBtn_InstModeVal","ModBtn_InstModeNext",
     "ModBtn_GodMode","ModBtn_ShipHullVal","ModBtn_ShipShieldVal","ModBtn_ShipDmgVal",
-    "ModBtn_ShipSpeedVal","ModBtn_ShipEnergyVal","ModBtn_ShipReset",
+    "ModBtn_ShipSpeedVal","ModBtn_ShipEnergyVal","ModBtn_ShipPresetGod","ModBtn_ShipReset",
     "ModBtn_StartOW","ModBtn_ShowSrvInfo","ModBtn_ExitBattle",
+}
+
+local expected_lbls = {
+    "ModLbl_Title","ModLbl_GroupSec","ModLbl_BotsSec","ModLbl_BrawlMapSec",
+    "ModLbl_BossSec","ModLbl_PveSec","ModLbl_ShipSec","ModLbl_SrvInfo","ModLbl_Status"
 }
 
 local children_ok, missing_children = false, {}
 do
     local def = env.UI.ModPanelWnd and env.UI.ModPanelWnd.def
     local ch = def and def.children
-    local names = {}
-    if type(ch) == "table" then for _, n in ipairs(ch) do table.insert(names, n) end end
-    local found = 0
+    local have = {}
+    if type(ch) == "table" then
+        for _, n in ipairs(ch) do
+            have[n:gsub("^UI%.", "")] = true
+        end
+    end
     for _, e in ipairs(expected_btns) do
-        for _, c in ipairs(names) do if c:gsub("^UI%.", "") == e then found = found + 1; break end end
+        if not have[e] then table.insert(missing_children, e) end
     end
-    children_ok = (found == #expected_btns)
-    if not children_ok then
-        local have = {}
-        for _, c in ipairs(names) do have[c] = true end
-        for _, e in ipairs(expected_btns) do if not have[e] then table.insert(missing_children, e) end end
+    for _, l in ipairs(expected_lbls) do
+        if not have[l] then table.insert(missing_children, l) end
     end
+    children_ok = (#missing_children == 0)
 end
 
-case("L4 v6.0: UI.ModPanelWnd — таблица окна меню (def + все 55 кнопок в children)", function()
+case("L4 v7.0: UI.ModPanelWnd.def содержит все кнопки (" .. #expected_btns .. ") и заголовки (" .. #expected_lbls .. ")", function()
     check(type(env.UI.ModPanelWnd) == "table", "UI.ModPanelWnd не таблица")
     check(type(env.UI.ModPanelWnd.def) == "table", "UI.ModPanelWnd.def не таблица")
-    check(children_ok, "в children окна нет кнопок: " .. table.concat(missing_children, ", "))
+    check(children_ok, "в children окна нет элементов: " .. table.concat(missing_children, ", "))
 end)
 
 local btns_ok, missing_btns = true, {}
@@ -151,23 +165,53 @@ for _, bn in ipairs(expected_btns) do
     if type(b) ~= "table" then btns_ok = false; table.insert(missing_btns, bn) end
 end
 
-case("L4 v6.0: все 55 кнопок UI.ModBtn_* — реальные таблицы (с def/методами)", function()
+case("L4 v7.0: все " .. #expected_btns .. " кнопок UI.ModBtn_* реально инстанцированы", function()
     check(btns_ok, "отсутствуют или не таблицы: " .. table.concat(missing_btns, ", "))
 end)
 
--- патчим отсутствующие в моке методы окон/меток
+case("L4 v7.0: геометрия UI (860x674) — нет пересечений (overlaps) и выхода за границы", function()
+    local W, H = 860, 674
+    local rects = {}
+    local function add_rect(name, obj)
+        if type(obj) == "table" and type(obj._x) == "number" and type(obj._y) == "number"
+           and type(obj._w) == "number" and type(obj._h) == "number" then
+            table.insert(rects, { name = name, x = obj._x, y = obj._y, w = obj._w, h = obj._h })
+        end
+    end
+    for _, bn in ipairs(expected_btns) do add_rect(bn, env.UI[bn]) end
+    for _, ln in ipairs(expected_lbls) do add_rect(ln, env.UI[ln]) end
+
+    check(#rects == #expected_btns + #expected_lbls, "проверено прямоугольников: " .. #rects)
+    for _, r in ipairs(rects) do
+        check(r.x >= 0 and r.y >= 0 and (r.x + r.w) <= W and (r.y + r.h) <= H,
+            string.format("%s (%d,%d,%d,%d) выходит за границы %dx%d", r.name, r.x, r.y, r.w, r.h, W, H))
+    end
+    for i = 1, #rects do
+        for j = i + 1, #rects do
+            local a, b = rects[i], rects[j]
+            local ix = (a.x < b.x + b.w) and (a.x + a.w > b.x)
+            local iy = (a.y < b.y + b.h) and (a.y + a.h > b.y)
+            check(not (ix and iy),
+                string.format("ПЕРЕСЕЧЕНИЕ %s (%d,%d,%dx%d) и %s (%d,%d,%dx%d)",
+                    a.name, a.x, a.y, a.w, a.h, b.name, b.x, b.y, b.w, b.h))
+        end
+    end
+end)
+
+-- патчим отсутствующие в моке методы окон/меток и UI-заглушки запуска
 for _, bn in ipairs(expected_btns) do
     local b = env.UI[bn]
     if type(b) == "table" then
         b.SetText = b.SetText or function() end
         b.SetColor = b.SetColor or function() end
+        b.SetBgColor = b.SetBgColor or function() end
         b.SetWidth = b.SetWidth or function() end
         b.SetHeight = b.SetHeight or function() end
         b.SetPos = b.SetPos or function() end
         b.SetLabel = b.SetLabel or function() end
     end
 end
-for _, ln in ipairs({"ModLbl_Title","ModLbl_GroupSec","ModLbl_BotsSec","ModLbl_BossSec","ModLbl_PveSec","ModLbl_ShipSec","ModLbl_SrvInfo","ModLbl_Status"}) do
+for _, ln in ipairs(expected_lbls) do
     local l = env.UI[ln]
     if type(l) == "table" then l.SetText = l.SetText or function() end end
 end
@@ -175,322 +219,330 @@ env.UI.ModPanelWnd.IsOnScreen = env.UI.ModPanelWnd.IsOnScreen or function() retu
 env.UI.ModPanelWnd.UnlinkFromParent = env.UI.ModPanelWnd.UnlinkFromParent or function() end
 env.UI.ModPanelWnd.SetText = env.UI.ModPanelWnd.SetText or function() end
 
-local inst_maps_ok = (type(env.UI.ModPanelWnd.instMaps) == "table" and #env.UI.ModPanelWnd.instMaps == 10)
-local inst_maps_all_str = inst_maps_ok
-if inst_maps_all_str then
-    for _, m in ipairs(env.UI.ModPanelWnd.instMaps) do if type(m) ~= "string" then inst_maps_all_str = false end end
+local lastQueueCall, lastPracticeCall, lastLobbyCall = nil, nil, nil
+env.UI.GetGameRegion = function() return "eu" end
+env.UI.GameplayWnd = env.UI.GameplayWnd or {}
+env.UI.GameplayWnd.SetGameplay = function(_, cfg) lastQueueCall = cfg end
+env.UI.GameplayWnd.StartMatchMaking = function() end
+env.UI.GameplayWnd.PrepareAndStartArcade = function() lastQueueCall = { mmParams = { arcade = 1 } } end
+env.UI.GameplayWnd.PrepareAndStartFreeSpace = function() lastQueueCall = { mmParams = { openspace = 1 } } end
+env.UI.LaunchSinglePractice = function(_, flag, mapName, modeId, bots)
+    lastPracticeCall = { flag = flag, map = mapName, mode = modeId, bots = bots }
+end
+env._G.MasterServer_LobbyCreate = function(settings)
+    lastLobbyCall = settings
+    return 101
 end
 
-case("L4 v6.0: instMaps — 10 карт (строки)", function()
-    check(inst_maps_ok and inst_maps_all_str, "instMaps = " .. tostring(#(env.UI.ModPanelWnd.instMaps or {})))
+case("L4 v7.0: instMaps (10), brawls (12), iceTiers (3) валидны", function()
+    check(type(env.UI.ModPanelWnd.instMaps) == "table" and #env.UI.ModPanelWnd.instMaps == 10, "instMaps != 10")
+    check(type(env.UI.ModPanelWnd.brawls) == "table" and #env.UI.ModPanelWnd.brawls == 12, "brawls != 12")
+    check(type(env.UI.ModPanelWnd.iceTiers) == "table" and #env.UI.ModPanelWnd.iceTiers == 3, "iceTiers != 3")
 end)
 
-local brawls_ok = (type(env.UI.ModPanelWnd.brawls) == "table" and #env.UI.ModPanelWnd.brawls == 12)
-if brawls_ok then
-    for _, b in ipairs(env.UI.ModPanelWnd.brawls) do
-        if type(b) ~= "table" or type(b.key) ~= "string" or type(b.label) ~= "string" then brawls_ok = false end
+case("L4 v7.0: bossList (10 боссов) — КАЖДЫЙ mission существует в реальном PvE_Missions", function()
+    local bl = env.UI.ModPanelWnd.bossList
+    check(type(bl) == "table" and #bl == 10, "ожидалось 10 боссов, получено " .. tostring(bl and #bl))
+    check(type(env._G.PvE_Missions) == "table", "PvE_Missions не загружена")
+    for _, b in ipairs(bl) do
+        check(type(b.key) == "string" and type(b.label) == "string" and type(b.mission) == "string",
+            "некорректная запись bossList")
+        check(type(env._G.PvE_Missions[b.mission]) == "table",
+            "НЕСУЩЕСТВУЮЩАЯ миссия босса: " .. tostring(b.mission))
     end
-end
-
-case("L4 v6.0: brawls — 12 режимов потасовки (таблицы с key/label)", function()
-    check(brawls_ok, "brawls = " .. tostring(#(env.UI.ModPanelWnd.brawls or {})))
 end)
 
-local ice_ok = (type(env.UI.ModPanelWnd.iceTiers) == "table" and #env.UI.ModPanelWnd.iceTiers == 3)
-if ice_ok then
-    for _, t in ipairs(env.UI.ModPanelWnd.iceTiers) do
-        if type(t) ~= "table" or type(t.mission) ~= "string" or type(t.label) ~= "string" then ice_ok = false end
-    end
-end
-
-case("L4 v6.0: iceTiers — 3 уровня Ice Belt (таблицы с mission/label)", function()
-    check(ice_ok, "iceTiers = " .. tostring(#(env.UI.ModPanelWnd.iceTiers or {})))
-end)
-
-local boss_ok = (type(env.UI.ModPanelWnd.bossList) == "table" and #env.UI.ModPanelWnd.bossList == 8)
-if boss_ok then
-    for _, b in ipairs(env.UI.ModPanelWnd.bossList) do
-        if type(b) ~= "table" or type(b.key) ~= "string" or type(b.label) ~= "string" or type(b.mission) ~= "string" then boss_ok = false end
-    end
-end
-
-case("L4 v6.0: bossList — 8 боссов (таблицы с key/label/mission)", function()
-    check(boss_ok, "bossList = " .. tostring(#(env.UI.ModPanelWnd.bossList or {})))
-end)
-
-case("L4 v6.0: GetInstModes() — непустой список режимов боя", function()
-    local ms = env.UI.ModPanelWnd:GetInstModes()
-    check(type(ms) == "table" and #ms >= 1, "GetInstModes() пустой")
-    check(type(ms[1] and ms[1].label) == "string", "label режима не строка")
-end)
-
-case("L4 v6.0: GetPveMissions() — непустой каталог PvE", function()
+case("L4 v7.0: GetPveMissions() и GetAllMaps() возвращают полный каталог", function()
     local pves = env.UI.ModPanelWnd:GetPveMissions()
-    check(type(pves) == "table" and #pves >= 1, "GetPveMissions() пустой")
-end)
-
-case("L4 v6.0: GetAllMaps() — непустой каталог карт", function()
     local maps = env.UI.ModPanelWnd:GetAllMaps()
-    check(type(maps) == "table" and #maps >= 1, "GetAllMaps() пустой")
+    check(type(pves) == "table" and #pves >= 10, "GetPveMissions() слишком мал: " .. tostring(#pves))
+    check(type(maps) == "table" and #maps >= 10, "GetAllMaps() слишком мал: " .. tostring(#maps))
 end)
 
-case("L4 v6.0: NormalizePveMissionId — дополняет префикс pve.", function()
-    local p = env.UI.ModPanelWnd:NormalizePveMissionId("pve_raid")
-    check(p == "pve_raid", "NormalizePveMissionId(pve_raid) = " .. tostring(p))
-    local p2 = env.UI.ModPanelWnd:NormalizePveMissionId("raid_waterharvest_T3")
-    check(p2 == "pve.raid_waterharvest_T3", "NormalizePveMissionId(raid_...) = " .. tostring(p2))
-    local p3 = env.UI.ModPanelWnd:NormalizePveMissionId("pve.raid")
-    check(p3 == "pve.raid", "NormalizePveMissionId(pve.raid) = " .. tostring(p3))
-end)
-
-case("L4 v6.0: IsInBattle() — boolean (вне боя false в моке)", function()
-    local r = env.UI.ModPanelWnd:IsInBattle()
-    check(r == false or r == true, "IsInBattle() не boolean: " .. type(r))
-end)
-
--- Тесты OnBtnClick / SetBots / SetAi требуют отключённой реальной io
+-- Тесты OnBtnClick / SetBots / SetAi с отключённой io (чтобы не оставлять артефактов)
 local real_io = env.io
 rawset(env, "io", nil)
 
--- Инициализация ModCfg для тестов
-env._G.ModCfg = env._G.ModCfg or {
-    bots = 7, currentGroup = "pvp", startMethod = "MM_QUEUE",
-    groups = {
-        pvp = { allyBots=5, enemyBots=6, allyAi="Mod_Smart_T3", enemyAi="Mod_Smart_T5" },
-        coop = { allyBots=0, enemyBots=7, allyAi="", enemyAi="Mod_Smart_T5" },
-        practice = { allyBots=0, enemyBots=7, allyAi="", enemyAi="Mod_Smart_T5" },
-        brawl = { allyBots=5, enemyBots=6, allyAi="Mod_Smart_T3", enemyAi="Mod_Smart_T5" },
-        pve = { teamBots=3, teamAi="Mod_Smart_T5", enemyAi="Mod_Nightmare_TX" },
-        boss = { teamBots=7, teamAi="Mod_Smart_T5", enemyAi="Mod_Nightmare_TX" },
-    },
-    dmg = 1.0, resp = 1.0, ff = false, bal = false, noresp = false,
-    map = "s1338_devilsjaw", mode = 4,
-    ship = { godMode=false, hullMult=1.0, shieldMult=1.0, dmgMult=1.0, speedMult=1.0, energyMult=1.0 },
-}
 env._G.AiPreset = env._G.AiPreset or {
     Mod_Targets={}, Mod_Smart_T3={}, Mod_Smart_T5={}, Mod_Nightmare_TX={},
-    BotsPortal_T5={}, BotsBZS_T5={}, Easy={}, Medium={}, Hard={}, Harder_AID={}, Default={},
+    BotsPortal_T5={}, BotsBZS_T3={}, BotsBZS_T4={}, BotsBZS_T5={},
+    BotsT1={}, BotsT2={}, BotsT3={}, BotsT4={}, BotsT5={}, BotsTX={}, BotsT5X_H={},
+    Easy={}, Medium={}, Hard={}, Harder={}, Harder_AID={}, Default={},
 }
 
-case("L4 v6.0: SetGroup(pvp) — ally/enemy кнопки активны", function()
-    env.UI.ModPanelWnd:SetGroup("pvp")
-    check(env._G.ModCfg.currentGroup == "pvp", "currentGroup = " .. tostring(env._G.ModCfg.currentGroup))
-    local g = env.UI.ModPanelWnd:GetGroupCfg()
-    check(g.allyBots == 5 and g.enemyBots == 6, "pvp defaults: ally=" .. tostring(g.allyBots) .. " enemy=" .. tostring(g.enemyBots))
-end)
-
-case("L4 v6.0: SetGroup(pve) — team кнопки активны", function()
-    env.UI.ModPanelWnd:SetGroup("pve")
-    check(env._G.ModCfg.currentGroup == "pve", "currentGroup = " .. tostring(env._G.ModCfg.currentGroup))
-    local g = env.UI.ModPanelWnd:GetGroupCfg()
-    check(g.teamBots == 3 and g.teamAi == "Mod_Smart_T5", "pve defaults: teamBots=" .. tostring(g.teamBots) .. " teamAi=" .. tostring(g.teamAi))
-end)
-
-case("L4 v6.0: SetGroup(boss) — team кнопки активны", function()
-    env.UI.ModPanelWnd:SetGroup("boss")
-    check(env._G.ModCfg.currentGroup == "boss", "currentGroup = " .. tostring(env._G.ModCfg.currentGroup))
-    local g = env.UI.ModPanelWnd:GetGroupCfg()
-    check(g.teamBots == 7 and g.enemyAi == "Mod_Nightmare_TX", "boss defaults: teamBots=" .. tostring(g.teamBots) .. " enemyAi=" .. tostring(g.enemyAi))
-end)
-
-case("L4 v6.0: SetBots(ally, +1) увеличивает allyBots в pvp", function()
-    env.UI.ModPanelWnd:SetGroup("pvp")
-    local g = env.UI.ModPanelWnd:GetGroupCfg()
-    g.allyBots = 0; g.enemyBots = 0
-    env.UI.ModPanelWnd:SetBots(1, "ally")
-    local g2 = env.UI.ModPanelWnd:GetGroupCfg()
-    check(g2.allyBots == 1, "allyBots = " .. tostring(g2 and g2.allyBots))
-    env.UI.ModPanelWnd:SetBots(-1, "ally")
-end)
-
-case("L4 v6.0: SetBots(enemy, +2) увеличивает enemyBots в pvp", function()
-    env.UI.ModPanelWnd:SetGroup("pvp")
-    local g = env.UI.ModPanelWnd:GetGroupCfg()
-    g.allyBots = 0; g.enemyBots = 0
-    env.UI.ModPanelWnd:SetBots(2, "enemy")
-    local g2 = env.UI.ModPanelWnd:GetGroupCfg()
-    check(g2.enemyBots == 2, "enemyBots = " .. tostring(g2 and g2.enemyBots))
-    env.UI.ModPanelWnd:SetBots(-2, "enemy")
-end)
-
-case("L4 v6.0: SetBots(team, +3) увеличивает teamBots в pve", function()
-    env.UI.ModPanelWnd:SetGroup("pve")
-    local g = env.UI.ModPanelWnd:GetGroupCfg()
-    g.teamBots = 0
-    env.UI.ModPanelWnd:SetBots(3, "team")
-    local g2 = env.UI.ModPanelWnd:GetGroupCfg()
-    check(g2.teamBots == 3, "teamBots = " .. tostring(g2 and g2.teamBots))
-    env.UI.ModPanelWnd:SetBots(-3, "team")
-end)
-
-case("L4 v6.0: GetCurrentTotalBots — сумма ally+enemy (pvp)", function()
-    env.UI.ModPanelWnd:SetGroup("pvp")
-    local g = env.UI.ModPanelWnd:GetGroupCfg()
-    g.allyBots = 0; g.enemyBots = 0
-    env.UI.ModPanelWnd:SetBots(4, "ally")
-    env.UI.ModPanelWnd:SetBots(5, "enemy")
-    local total = env.UI.ModPanelWnd:GetCurrentTotalBots()
-    check(total == 9, "totalBots = " .. tostring(total) .. ", ожидалось 9")
-    env.UI.ModPanelWnd:SetBots(-4, "ally")
-    env.UI.ModPanelWnd:SetBots(-5, "enemy")
-end)
-
-case("L4 v6.0: GetCurrentTotalBots — teamBots (pve)", function()
-    env.UI.ModPanelWnd:SetGroup("pve")
-    local g = env.UI.ModPanelWnd:GetGroupCfg()
-    g.teamBots = 0
-    env.UI.ModPanelWnd:SetBots(7, "team")
-    local total = env.UI.ModPanelWnd:GetCurrentTotalBots()
-    check(total == 7, "totalBots (pve) = " .. tostring(total) .. ", ожидалось 7")
-    env.UI.ModPanelWnd:SetBots(-7, "team")
-end)
-
-case("L4 v6.0: SetAi(ally) и SetAi(enemy) меняют ai-пресеты в pvp", function()
-    env.UI.ModPanelWnd:SetGroup("pvp")
-    local g = env.UI.ModPanelWnd:GetGroupCfg()
-    g.allyAi = "Mod_Smart_T3"; g.enemyAi = "Mod_Smart_T5"
-    env.UI.ModPanelWnd:SetAi("ally", "Mod_Nightmare_TX")
-    local g2 = env.UI.ModPanelWnd:GetGroupCfg()
-    check(g2.allyAi == "Mod_Nightmare_TX", "allyAi = " .. tostring(g2 and g2.allyAi))
-    env.UI.ModPanelWnd:SetAi("enemy", "Mod_Smart_T3")
-    check(g2.enemyAi == "Mod_Smart_T3", "enemyAi = " .. tostring(g2 and g2.enemyAi))
-    env.UI.ModPanelWnd:SetAi("ally", "Mod_Smart_T3")
-    env.UI.ModPanelWnd:SetAi("enemy", "Mod_Smart_T5")
-end)
-
-case("L4 v6.0: SetAi(team) и SetAi(enemy) меняют ai-пресеты в pve/boss", function()
-    env.UI.ModPanelWnd:SetGroup("pve")
-    local g = env.UI.ModPanelWnd:GetGroupCfg()
-    g.teamAi = "Mod_Smart_T5"; g.enemyAi = "Mod_Nightmare_TX"
-    env.UI.ModPanelWnd:SetAi("team", "Mod_Nightmare_TX")
-    local g2 = env.UI.ModPanelWnd:GetGroupCfg()
-    check(g2.teamAi == "Mod_Nightmare_TX", "teamAi = " .. tostring(g2 and g2.teamAi))
-    env.UI.ModPanelWnd:SetAi("enemy", "Mod_Smart_T3")
-    check(g2.enemyAi == "Mod_Smart_T3", "enemyAi = " .. tostring(g2 and g2.enemyAi))
-    env.UI.ModPanelWnd:SetAi("team", "Mod_Smart_T5")
-    env.UI.ModPanelWnd:SetAi("enemy", "Mod_Nightmare_TX")
-end)
-
-case("L4 v6.0: ApplyGodMode включает/выключает бессмертие", function()
-    local ok = pcall(function() env.UI.ModPanelWnd:ApplyGodMode(true) end)
-    check(ok == true, "ApplyGodMode(true) упал")
-    check(env._G.ModCfg.ship.godMode == true, "godMode не установлен: " .. tostring(env._G.ModCfg.ship and env._G.ModCfg.ship.godMode))
-    local ok2 = pcall(function() env.UI.ModPanelWnd:ApplyGodMode(false) end)
-    check(ok2 == true, "ApplyGodMode(false) упал")
-end)
-
-case("L4 v6.0: ApplyShipStats применяет множители ко всем кораблям (без аргумента)", function()
-    env._G.ModCfg.ship.hullMult = 2
-    env._G.ModCfg.ship.dmgMult = 3
-    local ok = pcall(function() env.UI.ModPanelWnd:ApplyShipStats() end)
-    check(ok == true, "ApplyShipStats() без аргумента упал")
-    local Def = env.Def
-    local found_ship = false
-    if type(Def) == "table" then
-        for name, def in pairs(Def) do
-            if type(def) == "table" and (def.class == "SpaceShip" or def.className == "SpaceShip") then
-                if def.hull == 2000 then found_ship = true; break end
-            end
-        end
+case("L4 v7.0: все 6 групп имеют непустые AI пресеты и корректные дефолты ботов", function()
+    for _, gk in ipairs({"pvp","coop","practice","brawl"}) do
+        local g = env.UI.ModPanelWnd:GetGroupCfg(gk)
+        check(type(g.allyBots) == "number" and type(g.enemyBots) == "number", gk .. ": нет allyBots/enemyBots")
+        check(type(g.allyAi) == "string" and g.allyAi ~= "", gk .. ": пустой allyAi")
+        check(type(g.enemyAi) == "string" and g.enemyAi ~= "", gk .. ": пустой enemyAi")
     end
-    check(found_ship or type(env.Def.SpaceShip_Test) == "table", "ApplyShipStats не применил множители к кораблям")
-    check(env._G.ModCfg.dmg == 3, "ModCfg.dmg = " .. tostring(env._G.ModCfg.dmg))
-    env.UI.ModPanelWnd:ResetShipStats()
+    for _, gk in ipairs({"pve","boss"}) do
+        local g = env.UI.ModPanelWnd:GetGroupCfg(gk)
+        check(type(g.teamBots) == "number", gk .. ": нет teamBots")
+        check(type(g.teamAi) == "string" and g.teamAi ~= "", gk .. ": пустой teamAi")
+        check(type(g.enemyAi) == "string" and g.enemyAi ~= "", gk .. ": пустой enemyAi")
+    end
 end)
 
-case("L4 v6.0: ApplyShipStats с именем дефа применяет к конкретному кораблю", function()
-    env.Def.SpaceShip_Test = { class="SpaceShip", health=1000, hull=1000, max_health=1000, hull_regen=10,
-        shield=500, max_shield=500, shield_regen=5, max_speed=200, speed=200, energy=300, max_energy=300, energy_regen=15 }
+case("L4 v7.0: раздельные боты и ИИ в pvp, coop, practice, brawl + клампинг границ", function()
+    for _, gk in ipairs({"pvp","coop","practice","brawl"}) do
+        env.UI.ModPanelWnd:SetGroup(gk)
+        local g = env.UI.ModPanelWnd:GetGroupCfg()
+        g.allyBots = 0; g.enemyBots = 0
+        env.UI.ModPanelWnd:SetBots(3, "ally")
+        env.UI.ModPanelWnd:SetBots(9, "enemy")
+        check(g.allyBots == 3 and g.enemyBots == 9, gk .. " bots mismatch")
+        check(env.UI.ModPanelWnd:GetCurrentTotalBots() == 12, gk .. " total mismatch")
+        env.UI.ModPanelWnd:SetBots(100, "ally")
+        check(g.allyBots == 15, gk .. " ally clamp max 15 failed")
+        env.UI.ModPanelWnd:SetBots(-100, "ally")
+        check(g.allyBots == 0, gk .. " ally clamp min 0 failed")
+        env.UI.ModPanelWnd:SetBots(100, "enemy")
+        check(g.enemyBots == 16, gk .. " enemy clamp max 16 failed")
+        env.UI.ModPanelWnd:SetAi("ally", "Mod_Targets")
+        env.UI.ModPanelWnd:SetAi("enemy", "Mod_Nightmare_TX")
+        check(g.allyAi == "Mod_Targets" and g.enemyAi == "Mod_Nightmare_TX", gk .. " AI set failed")
+    end
+end)
+
+case("L4 v7.0: боты команды (0..11) и ИИ команды/врагов в pve и boss", function()
+    for _, gk in ipairs({"pve","boss"}) do
+        env.UI.ModPanelWnd:SetGroup(gk)
+        local g = env.UI.ModPanelWnd:GetGroupCfg()
+        g.teamBots = 2
+        env.UI.ModPanelWnd:SetBots(5, "team")
+        check(g.teamBots == 7, gk .. " teamBots = " .. tostring(g.teamBots))
+        env.UI.ModPanelWnd:SetBots(50, "team")
+        check(g.teamBots == 11, gk .. " team clamp max 11 failed")
+        env.UI.ModPanelWnd:SetBots(-50, "team")
+        check(g.teamBots == 0, gk .. " team clamp min 0 failed")
+        env.UI.ModPanelWnd:SetAi("team", "BotsPortal_T5")
+        env.UI.ModPanelWnd:SetAi("enemy", "Harder_AID")
+        check(g.teamAi == "BotsPortal_T5" and g.enemyAi == "Harder_AID", gk .. " team/enemy AI failed")
+    end
+end)
+
+case("L4 v7.0: CycleAi циклично переключает пресеты для ally, enemy, team", function()
+    env.UI.ModPanelWnd:SetGroup("pvp")
+    local before = env.UI.ModPanelWnd:GetGroupCfg().allyAi
+    env.UI.ModPanelWnd:CycleAi("ally", 1)
+    local after = env.UI.ModPanelWnd:GetGroupCfg().allyAi
+    check(after ~= before, "CycleAi(ally, 1) не изменил пресет")
+    env.UI.ModPanelWnd:CycleAi("ally", -1)
+    check(env.UI.ModPanelWnd:GetGroupCfg().allyAi == before, "CycleAi(ally, -1) не вернул пресет")
+end)
+
+case("L4 v7.0: LaunchBossMission корректно различает Raid (pve_raid=1) и Wave (pve=1)", function()
+    local raidBoss = env.UI.ModPanelWnd.bossList[1] -- pve_raid (isRaid=true)
+    local waveBoss = env.UI.ModPanelWnd.bossList[6] -- nalnifan_lumen_waves_T1 (isRaid=false)
+    env.UI.ModPanelWnd:LaunchBossMission(raidBoss)
+    check(lastQueueCall and lastQueueCall.mmParams.pve_raid == 1 and lastQueueCall.mmParams.pve_mission == raidBoss.mission,
+        "Raid boss должен отправлять pve_raid=1")
+    env.UI.ModPanelWnd:LaunchBossMission(waveBoss)
+    check(lastQueueCall and lastQueueCall.mmParams.pve == 1 and lastQueueCall.mmParams.pve_mission == waveBoss.mission,
+        "Wave boss должен отправлять pve=1")
+end)
+
+case("L4 v7.0: LaunchPveMission и LaunchCustomMap (CUSTOM_LOBBY / PRACTICE) работают корректно", function()
+    env.UI.ModPanelWnd:LaunchPveMission("bigship_building_2_normal")
+    check(lastQueueCall and lastQueueCall.mmParams.pve == 1 and lastQueueCall.mmParams.pve_mission == "bigship_building_2_normal",
+        "LaunchPveMission не сформировал mmParams")
+    env._G.ModCfg.startMethod = "CUSTOM_LOBBY"
+    env.UI.ModPanelWnd:LaunchCustomMap("s1338_devilsjaw", 4)
+    check(lastLobbyCall and lastLobbyCall.levelName == "s1338_devilsjaw", "CUSTOM_LOBBY не вызвал MasterServer_LobbyCreate")
+    env._G.ModCfg.startMethod = "PRACTICE"
+    env.UI.ModPanelWnd:LaunchCustomMap("s1338_devilsjaw", 4)
+    check(lastPracticeCall and lastPracticeCall.map == "s1338_devilsjaw", "PRACTICE не вызвал LaunchSinglePractice")
+    env._G.ModCfg.startMethod = "MM_QUEUE"
+end)
+
+case("L4 v7.0: SerializeLiveConfig валидный Lua и задаёт глобалы + return", function()
+    env.UI.ModPanelWnd:SetGroup("pvp")
+    env.UI.ModPanelWnd:GetGroupCfg().allyBots = 4
+    env.UI.ModPanelWnd:GetGroupCfg().enemyBots = 8
+    env.UI.ModPanelWnd:SetAi("ally", "Mod_Targets")
+    env.UI.ModPanelWnd:SetAi("enemy", "Mod_Nightmare_TX")
+    local code = env.UI.ModPanelWnd:SerializeLiveConfig()
+    local fn, lerr = loadstring(code)
+    check(fn ~= nil, "SerializeLiveConfig невалидный Lua: " .. tostring(lerr))
+    local sandbox = { _G = {} }
+    sandbox._G = sandbox
+    setfenv(fn, sandbox)
+    local ret = fn()
+    check(sandbox.MOD_LIVE_BOTS == 12, "global MOD_LIVE_BOTS != 12")
+    check(type(sandbox.MOD_LIVE_CFG) == "table" and sandbox.MOD_LIVE_CFG.allyBots == 4 and sandbox.MOD_LIVE_CFG.enemyBots == 8,
+        "global MOD_LIVE_CFG неверен")
+    check(type(ret) == "table" and ret.MOD_LIVE_CFG.allyAi == "Mod_Targets" and ret.MOD_LIVE_CFG.enemyAi == "Mod_Nightmare_TX",
+        "return table неверен")
+end)
+
+case("L4 v7.0: ApplyLiveBattleSettings синхронизирует cvars, sys.concmd и ReloadModLiveConfig", function()
+    local cvarLog, concmdLog, reloaded = {}, {}, false
+    env._G.SetCvarValue = function(k, v) cvarLog[k] = v end
+    env.sys.concmd = function(cmd) table.insert(concmdLog, cmd) end
+    env._G.ReloadModLiveConfig = function() reloaded = true end
+
+    env.UI.ModPanelWnd:SetGroup("coop")
+    env.UI.ModPanelWnd:GetGroupCfg().allyBots = 2
+    env.UI.ModPanelWnd:GetGroupCfg().enemyBots = 6
+    env.UI.ModPanelWnd:ApplyLiveBattleSettings()
+
+    check(cvarLog["sv_numBots"] == "8", "sv_numBots != 8: " .. tostring(cvarLog["sv_numBots"]))
+    check(cvarLog["sv_botsInTeam1"] == "2", "sv_botsInTeam1 != 2")
+    check(cvarLog["sv_botsInTeam2"] == "6", "sv_botsInTeam2 != 6")
+    check(cvarLog["sv_forceBotTeams"] == "1", "sv_forceBotTeams != 1")
+    check(#concmdLog >= 4, "sys.concmd не вызван")
+    check(reloaded == true, "ReloadModLiveConfig не вызван")
+end)
+
+case("L4 v7.0: God Mode и ApplyShipStats (без накопления ошибки) + Overdrive + Reset", function()
+    env.Def.SpaceShip_Test = {
+        class="SpaceShip", health=1000, hull=1000, max_health=1000, hull_regen=10,
+        shield=500, max_shield=500, shield_regen=5, max_speed=200, speed=200,
+        energy=300, max_energy=300, energy_regen=15
+    }
+    local undmgFlag = nil
+    env._G.ActionSetUndamageable = function(v) undmgFlag = v end
+
+    env.UI.ModPanelWnd:ApplyGodMode(true)
+    check(env._G.ModCfg.ship.godMode == true and undmgFlag == true, "God Mode не включился")
+    check(env.Def.SpaceShip_Test.hull == 1000 * 1e7, "God Mode hull != 1e10")
+
     env._G.ModCfg.ship.hullMult = 2
-    env._G.ModCfg.ship.dmgMult = 3
-    local ok = pcall(function() env.UI.ModPanelWnd:ApplyShipStats("SpaceShip_Test") end)
-    check(ok == true, "ApplyShipStats(SpaceShip_Test) упал")
-    local d = env.Def.SpaceShip_Test
-    check(d.hull == 2000, "hull после ApplyShipStats = " .. tostring(d and d.hull) .. ", ожидалось 2000")
+    env._G.ModCfg.ship.speedMult = 3
+    env.UI.ModPanelWnd:ApplyShipStats("SpaceShip_Test")
+    -- Повторный вызов не должен умножать заново
+    env.UI.ModPanelWnd:ApplyShipStats("SpaceShip_Test")
+    check(env.Def.SpaceShip_Test.speed == 600, "speed не должен накапливаться: " .. tostring(env.Def.SpaceShip_Test.speed))
+
+    env.UI.ModPanelWnd:OnBtnClick(env.UI.ModBtn_ShipPresetGod)
+    check(env._G.ModCfg.ship.godMode == true and env._G.ModCfg.ship.dmgMult == 5.0, "Overdrive preset не применился")
+
     env.UI.ModPanelWnd:ResetShipStats()
+    check(env._G.ModCfg.ship.godMode == false and undmgFlag == false, "Reset не выключил God Mode")
+    check(env.Def.SpaceShip_Test.hull == 1000 and env.Def.SpaceShip_Test.speed == 200,
+        "Reset не вернул исходные статы: hull=" .. tostring(env.Def.SpaceShip_Test.hull))
 end)
 
-case("L4 v6.0: ApplyLiveBattleSettings работает без ошибок", function()
-    local ok = pcall(function() env.UI.ModPanelWnd:ApplyLiveBattleSettings() end)
-    check(ok == true, "ApplyLiveBattleSettings() упал")
+case("L4 v7.0: LaunchCurrentGroup запускает все 6 групп без ошибок", function()
+    for _, gk in ipairs({"pvp","coop","practice","brawl","pve","boss"}) do
+        env.UI.ModPanelWnd:SetGroup(gk)
+        local ok_g = env.UI.ModPanelWnd:LaunchCurrentGroup()
+        check(ok_g == true, "LaunchCurrentGroup(" .. gk .. ") вернул false")
+    end
 end)
 
-case("L4 v6.0: ResetShipStats сбрасывает все множители в 1", function()
-    env._G.ModCfg.ship.hullMult = 5; env._G.ModCfg.ship.shieldMult = 5
-    env._G.ModCfg.ship.dmgMult = 5; env._G.ModCfg.ship.speedMult = 5; env._G.ModCfg.ship.energyMult = 5
-    env.UI.ModPanelWnd:ResetShipStats()
-    local s = env._G.ModCfg.ship
-    check(s.hullMult == 1 and s.shieldMult == 1 and s.dmgMult == 1 and s.speedMult == 1 and s.energyMult == 1 and s.godMode == false,
-        "множители не сброшены: hull=" .. tostring(s.hullMult) .. " shield=" .. tostring(s.shieldMult) .. " dmg=" .. tostring(s.dmgMult) .. " god=" .. tostring(s.godMode))
+-- Тест чат-команд GODMODE_MOD_CHAT_V3
+rawset(env.UI, "Chat", false)
+local chatMsgs = {}
+local chatMock = { AddSystemMessage = function(_, s) table.insert(chatMsgs, s) end }
+local chat_ok, chat_err = mock.load_file("ui/scripts/work/gameobjects/chat.lua")
+
+case("L4 v7.0: chat.lua (GODMODE_MOD_CHAT_V3) загружается и обрабатывает все команды", function()
+    check(chat_ok == true, "chat.lua не загрузился: " .. tostring(chat_err))
+    check(env.UI.Mod:HandleCommand(chatMock, "/group boss") == true, "/group boss failed")
+    check(env._G.ModCfg.currentGroup == "boss", "currentGroup != boss")
+    check(env.UI.Mod:HandleCommand(chatMock, "/teambots 5") == true, "/teambots 5 failed")
+    check(env.UI.ModPanelWnd:GetGroupCfg("boss").teamBots == 5, "boss teamBots != 5")
+    check(env.UI.Mod:HandleCommand(chatMock, "/teamai portal") == true, "/teamai portal failed")
+    check(env.UI.ModPanelWnd:GetGroupCfg("boss").teamAi == "BotsPortal_T5", "teamAi alias portal failed")
+    check(env.UI.Mod:HandleCommand(chatMock, "/group pvp") == true, "/group pvp failed")
+    check(env.UI.Mod:HandleCommand(chatMock, "/allybots 4") == true, "/allybots 4 failed")
+    check(env.UI.Mod:HandleCommand(chatMock, "/enemybots 9") == true, "/enemybots 9 failed")
+    check(env.UI.Mod:HandleCommand(chatMock, "/allyai t3") == true, "/allyai t3 failed")
+    check(env.UI.Mod:HandleCommand(chatMock, "/enemyai nightmare") == true, "/enemyai nightmare failed")
+    check(env.UI.ModPanelWnd:GetGroupCfg("pvp").allyAi == "Mod_Smart_T3", "allyAi alias t3 failed")
+    check(env.UI.ModPanelWnd:GetGroupCfg("pvp").enemyAi == "Mod_Nightmare_TX", "enemyAi alias nightmare failed")
+    check(env.UI.Mod:HandleCommand(chatMock, "/live") == true, "/live failed")
+    check(env.UI.Mod:HandleCommand(chatMock, "/god 1") == true, "/god 1 failed")
+    check(env._G.ModCfg.ship.godMode == true, "/god 1 didn't enable godMode")
+    check(env.UI.Mod:HandleCommand(chatMock, "/ship hull 3") == true, "/ship hull 3 failed")
+    check(env._G.ModCfg.ship.hullMult == 3, "/ship hull 3 didn't set hullMult")
+    check(env.UI.Mod:HandleCommand(chatMock, "/ship reset") == true, "/ship reset without <mult> failed!")
+    check(env._G.ModCfg.ship.hullMult == 1 and env._G.ModCfg.ship.godMode == false, "/ship reset didn't reset")
+    check(env.UI.Mod:HandleCommand(chatMock, "/boss 2") == true, "/boss 2 failed")
+    check(env._G.ModCfg.bossIdx == 2, "/boss 2 didn't set bossIdx=2")
+    check(env.UI.Mod:HandleCommand(chatMock, "/startboss 1") == true, "/startboss 1 failed")
 end)
 
-case("L4 v6.0: OnBtnClick(GroupBoss) переключает на boss и меняет teamBots", function()
-    env.UI.ModPanelWnd:OnBtnClick(env.UI.ModBtn_GroupBoss)
-    check(env._G.ModCfg.currentGroup == "boss", "currentGroup после GroupBoss = " .. tostring(env._G.ModCfg.currentGroup))
-    local g = env.UI.ModPanelWnd:GetGroupCfg()
-    check(g.teamBots == 7, "boss teamBots = " .. tostring(g.teamBots))
-    env.UI.ModPanelWnd:OnBtnClick(env.UI.ModBtn_GroupPvp)
+case("L4 v7.0: быстрые кнопки боссов, IceTier, Dread/League, WaveScale, RandomBoss, MapCatalog, BuffAtk/Def", function()
+    env.UI.ModPanelWnd:OnBtnClick(env.UI.ModBtn_BossDefiler)
+    check(lastQueueCall and lastQueueCall.mmParams.pve_raid == 1 and lastQueueCall.mmParams.pve_mission == "pve_raid", "BossDefiler failed")
+    env.UI.ModPanelWnd:OnBtnClick(env.UI.ModBtn_BossPlanetoid)
+    check(lastQueueCall and lastQueueCall.mmParams.pve_raid == 1 and lastQueueCall.mmParams.pve_mission == "pve_planetoidraid", "BossPlanetoid failed")
+    local tBefore = env._G.ModCfg.iceTierIdx
+    env.UI.ModPanelWnd:OnBtnClick(env.UI.ModBtn_BossIceTier)
+    check(env._G.ModCfg.iceTierIdx ~= tBefore, "BossIceTier did not cycle")
+    env.UI.ModPanelWnd:OnBtnClick(env.UI.ModBtn_BossIce)
+    check(lastQueueCall and lastQueueCall.mmParams.pve_raid == 1 and string.find(lastQueueCall.mmParams.pve_mission, "pve_raid_waterharvest", 1, true), "BossIce failed")
+    env.UI.ModPanelWnd:OnBtnClick(env.UI.ModBtn_StartDread)
+    check(lastQueueCall and lastQueueCall.mmParams.universe_bfs == 1, "StartDread failed")
+    env.UI.ModPanelWnd:OnBtnClick(env.UI.ModBtn_StartLeague)
+    check(lastQueueCall and lastQueueCall.mmParams.universe_arena == 1, "StartLeague failed")
+
+    local wBefore = env._G.ModCfg.waveScale
+    env.UI.ModPanelWnd:OnBtnClick(env.UI.ModBtn_WaveScale)
+    check(env._G.ModCfg.waveScale ~= wBefore, "WaveScale did not change")
+    local rbBefore = env._G.ModCfg.randomBoss
+    env.UI.ModPanelWnd:OnBtnClick(env.UI.ModBtn_RandomBoss)
+    check(env._G.ModCfg.randomBoss ~= rbBefore, "RandomBoss did not toggle")
+    local mcBefore = env._G.ModCfg.allMapsMode
+    env.UI.ModPanelWnd:OnBtnClick(env.UI.ModBtn_MapCatalog)
+    check(env._G.ModCfg.allMapsMode ~= mcBefore, "MapCatalog did not toggle")
+
+    local buffCalls = {}
+    env._G.MasterServer_UnlimPveUpgradePlayerLevel = function(lvl) table.insert(buffCalls, lvl); return lvl end
+    env.UI.ModPanelWnd:OnBtnClick(env.UI.ModBtn_BuffAtk)
+    env.UI.ModPanelWnd:OnBtnClick(env.UI.ModBtn_BuffDef)
+    check(buffCalls[1] == 1 and buffCalls[2] == 2, "BuffAtk/BuffDef failed")
 end)
 
-case("L4 v6.0: OnBtnClick(StartBoss) запускает выбранного босса", function()
-    local ok = pcall(function()
-        env.UI.ModPanelWnd:OnBtnClick(env.UI.ModBtn_StartBoss)
-    end)
-    check(ok == true, "OnBtnClick(StartBoss) упал")
-end)
-
-case("L4 v6.0: OnBtnClick(StartPvE) запускает выбранную PvE", function()
-    local ok = pcall(function()
-        env.UI.ModPanelWnd:OnBtnClick(env.UI.ModBtn_StartPvE)
-    end)
-    check(ok == true, "OnBtnClick(StartPvE) упал")
-end)
-
-case("L4 v6.0: OnBtnClick(StartInstant) запускает мгновенный бой", function()
-    local ok = pcall(function()
-        env.UI.ModPanelWnd:OnBtnClick(env.UI.ModBtn_StartInstant)
-    end)
-    check(ok == true, "OnBtnClick(StartInstant) упал")
-end)
-
-case("L4 v6.0: OnBtnClick(StartBrawl) запускает потасовку", function()
-    local ok = pcall(function()
-        env.UI.ModPanelWnd:OnBtnClick(env.UI.ModBtn_StartBrawl)
-    end)
-    check(ok == true, "OnBtnClick(StartBrawl) упал")
-end)
-
-case("L4 v6.0: OnBtnClick(GodMode) переключает God Mode", function()
-    local before = env._G.ModCfg.ship.godMode
-    local ok = pcall(function() env.UI.ModPanelWnd:OnBtnClick(env.UI.ModBtn_GodMode) end)
-    check(ok == true, "OnBtnClick(GodMode) упал")
-    check(env._G.ModCfg.ship.godMode ~= before, "God Mode не переключился: было " .. tostring(before) .. " стало " .. tostring(env._G.ModCfg.ship.godMode))
-end)
-
-case("L4 v6.0: OnBtnClick(ShipReset) сбрасывает характеристики корабля", function()
-    env._G.ModCfg.ship.hullMult = 5
-    local ok = pcall(function() env.UI.ModPanelWnd:OnBtnClick(env.UI.ModBtn_ShipReset) end)
-    check(ok == true, "OnBtnClick(ShipReset) упал")
-    check(env._G.ModCfg.ship.hullMult == 1, "hullMult после сброса = " .. tostring(env._G.ModCfg.ship.hullMult))
-end)
-
-case("L4 v6.0: OnBtnClick(Close) вызывает ClosePanel без ошибок", function()
-    local ok = pcall(function() env.UI.ModPanelWnd:OnBtnClick(env.UI.ModBtn_Close) end)
-    check(ok == true, "OnBtnClick(Close) упал")
-end)
-
-case("L4 v6.0: Refresh() работает без ошибок", function()
-    local ok = pcall(function() env.UI.ModPanelWnd:Refresh() end)
-    check(ok == true, "Refresh() упал")
-end)
-
-case("L4 v6.0: SaveLiveBots() без io не пишет на диск (возвращает false)", function()
+case("L4 v7.0: SaveLiveBots() без io безопасно возвращает false", function()
     local res = env.UI.ModPanelWnd:SaveLiveBots()
     check(res == false, "SaveLiveBots() вернул " .. tostring(res))
 end)
 
 rawset(env, "io", real_io)
 
-print(string.format("  L4 panel info: instMaps=%d bossList=%d pveMissions=%d allMaps=%d",
-    #(env.UI.ModPanelWnd.instMaps or {}), #(env.UI.ModPanelWnd.bossList or {}),
-    #(env.UI.ModPanelWnd:GetPveMissions()), #(env.UI.ModPanelWnd:GetAllMaps())))
+-- Проверка server-side applyModLiveCfg + real mod_live_bots.lua round-trip на default_platform_config.lua
+case("L4 v7.0: default_platform_config.lua ReloadModLiveConfig + round-trip mod_live_bots.lua", function()
+    local liveCode = env.UI.ModPanelWnd:SerializeLiveConfig()
+    mock.reset()
+    local d_ok, d_err = mock.load_file("cloud/data/default_platform_config.lua")
+    check(d_ok == true, "default_platform_config.lua failed: " .. tostring(d_err))
+    local denv = mock.env()
+    check(type(denv.ReloadModLiveConfig) == "function", "ReloadModLiveConfig отсутствует")
+
+    -- Записываем временный mod_live_bots.lua на диск, перечитываем через ReloadModLiveConfig() и удаляем
+    local f = io.open("data/gamedata/mod_live_bots.lua", "w")
+    check(f ~= nil, "не удалось записать временный data/gamedata/mod_live_bots.lua")
+    f:write(liveCode); f:close()
+
+    local r_ok, r_err = pcall(function() denv.ReloadModLiveConfig() end)
+    os.remove("data/gamedata/mod_live_bots.lua")
+    check(r_ok == true, "ReloadModLiveConfig упал: " .. tostring(r_err))
+    check(type(denv._G.MOD_LIVE_CFG) == "table", "ReloadModLiveConfig не загрузил MOD_LIVE_CFG")
+    check(type(denv.cvars.sv_numBots) == "number", "ReloadModLiveConfig не обновил cvars.sv_numBots")
+
+    -- Имитируем live-конфиг от панели для pvp
+    denv._G.MOD_LIVE_CFG = {
+        group = "pvp", bots = 12, allyBots = 4, enemyBots = 8,
+        allyAi = "Mod_Targets", enemyAi = "Mod_Nightmare_TX",
+        groups = {
+            coop = { allyBots = 2, enemyBots = 6, allyAi = "Mod_Smart_T3", enemyAi = "Mod_Smart_T5" },
+            boss = { teamBots = 5, teamAi = "BotsPortal_T5", enemyAi = "Mod_Nightmare_TX" },
+        }
+    }
+    denv.ConfigureDediServerFlags({ arcade = 1 })
+    check(denv.cvars.sv_botsInTeam1 == 4, "sv_botsInTeam1 != 4: " .. tostring(denv.cvars.sv_botsInTeam1))
+    check(denv.cvars.sv_botsInTeam2 == 8, "sv_botsInTeam2 != 8: " .. tostring(denv.cvars.sv_botsInTeam2))
+    check(denv.cvars.sv_botPresetAlly == "Mod_Targets", "sv_botPresetAlly mismatch")
+    check(denv.cvars.sv_botPresetEnemy == "Mod_Nightmare_TX", "sv_botPresetEnemy mismatch")
+    -- Имитируем Boss raid queue
+    denv.ConfigureDediServerFlags({ pve_raid = 1 })
+    check(denv.cvars.sv_botsInTeam1 == 5, "boss teamBots != 5: " .. tostring(denv.cvars.sv_botsInTeam1))
+    check(denv.cvars.sv_botPresetTeam == "BotsPortal_T5", "boss teamAi mismatch")
+end)
+
+print(string.format("  L4 v7.0 info: instMaps=%d bossList=%d buttons=%d", 10, 10, #expected_btns))

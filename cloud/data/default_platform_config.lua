@@ -874,7 +874,7 @@ function ConfigureMatchmaker()
 		regionLocalizedTimeInQueue = 10,
 		maxTimeInQueue = 10,
 		levelsDesc = {},
-		special = { pve_raid = 1, gameMode = 7 },
+		special = { botsCount = 7, pve_raid = 1, gameMode = 7 },
 		query = { ["mmParams.pve_raid"] = 1 },
 		--squadFilter = 4, -- wings only, now use cvar in shard mm_raidSquadFilter
 	}
@@ -1393,58 +1393,110 @@ function ConfigureDediServer()
 end
 
 --
-local function applyModLiveCfg(cfg)
+local function inferGroupFromQueueFlags(queueFlags, fallback)
+    if type(queueFlags) ~= "table" then return fallback or "pvp" end
+    if queueFlags.pve_raid then return "boss" end
+    if queueFlags.pve then return "pve" end
+    if queueFlags.coop_vs_ai then return "coop" end
+    if queueFlags.gameMode == 5 or queueFlags.practice then return "practice" end
+    if queueFlags.brawl or queueFlags.hunger_games or queueFlags.one_against_all
+       or queueFlags.zombie or queueFlags.close_distance or queueFlags.three_teams_dm then
+        return "brawl"
+    end
+    if queueFlags.arcade then return "pvp" end
+    return fallback or "pvp"
+end
+
+local function loadModLiveFile(path)
+    local ok, res = pcall(dofile, path)
+    if ok and type(res) == "table" then
+        if type(res.MOD_LIVE_BOTS) == "number" then _G.MOD_LIVE_BOTS = res.MOD_LIVE_BOTS end
+        if type(res.MOD_LIVE_CFG) == "table" then _G.MOD_LIVE_CFG = res.MOD_LIVE_CFG end
+    end
+end
+
+function applyModLiveCfg(cfg, queueFlags)
     if type(cfg) ~= "table" then return end
     local groups = cfg.groups
-    if type(groups) == "table" then
-        local pvp = groups.pvp
-        if type(pvp) == "table" then
-            if type(pvp.allyBots) == "number" then cvars.sv_botsInTeam1 = pvp.allyBots end
-            if type(pvp.enemyBots) == "number" then cvars.sv_botsInTeam2 = pvp.enemyBots end
+    local activeGroup = inferGroupFromQueueFlags(queueFlags, cfg.group or "pvp")
+    local gc = (type(groups) == "table" and groups[activeGroup]) or nil
+
+    if activeGroup == "pve" or activeGroup == "boss" then
+        local tb = tonumber(gc and gc.teamBots) or tonumber(cfg.teamBots) or tonumber(cfg.bots) or 3
+        cvars.sv_botsInTeam1 = tb
+        cvars.sv_numBots = tb
+        cvars.sv_forceBotTeams = 1
+        local tai = (gc and gc.teamAi) or cfg.teamAi or cfg.ai
+        local eai = (gc and gc.enemyAi) or cfg.enemyAi or cfg.ai
+        if type(tai) == "string" and tai ~= "" then
+            cvars.sv_botPresetTeam = tai
+            cvars.bot_preset_name = tai
         end
-        local pve = groups.pve or groups.boss
-        if type(pve) == "table" and type(pve.teamBots) == "number" then
-            cvars.sv_botsInTeam1 = pve.teamBots
+        if type(eai) == "string" and eai ~= "" then
+            cvars.sv_botPresetEnemy = eai
+        end
+    else
+        local ab = tonumber(gc and gc.allyBots) or tonumber(cfg.allyBots) or 0
+        local eb = tonumber(gc and gc.enemyBots) or tonumber(cfg.enemyBots) or tonumber(cfg.bots) or 0
+        cvars.sv_botsInTeam1 = ab
+        cvars.sv_botsInTeam2 = eb
+        cvars.sv_numBots = ab + eb
+        cvars.sv_forceBotTeams = 1
+        local aai = (gc and gc.allyAi) or cfg.allyAi
+        local eai = (gc and gc.enemyAi) or cfg.enemyAi or cfg.ai
+        if type(aai) == "string" and aai ~= "" then cvars.sv_botPresetAlly = aai end
+        if type(eai) == "string" and eai ~= "" then
+            cvars.sv_botPresetEnemy = eai
+            cvars.bot_preset_name = eai
         end
     end
-    if type(cfg.ai) == "string" then cvars.bot_preset_name = cfg.ai end
+
+    if type(cfg.ai) == "string" and cfg.ai ~= "" and (cvars.bot_preset_name == nil or cvars.bot_preset_name == "") then
+        cvars.bot_preset_name = cfg.ai
+    end
+    if type(cfg.ship) == "table" then
+        if type(cfg.ship.dmgMult) == "number" then
+            cvars.sv_shipWeaponDamageCoef = cfg.ship.dmgMult
+        end
+        if cfg.ship.godMode == true then
+            cvars.sv_selfDamageCoef = 0
+            cvars.sv_teammateDamageCoef = 0
+        elseif cfg.ship.godMode == false then
+            cvars.sv_selfDamageCoef = 1
+            cvars.sv_teammateDamageCoef = 1
+        end
+    elseif type(cfg.dmg) == "number" then
+        cvars.sv_shipWeaponDamageCoef = cfg.dmg
+    end
 end
 
 function ConfigureDediServerFlags( queueFlags )
     local app = (os and os.getenv and os.getenv("LOCALAPPDATA")) or ""
-    if app ~= "" then pcall(dofile, app .. "\\Targem\\StarConflict\\mod_live_bots.lua") end
-    pcall(dofile, "data/gamedata/mod_live_bots.lua")
+    if app ~= "" then loadModLiveFile(app .. "\\Targem\\StarConflict\\mod_live_bots.lua") end
+    loadModLiveFile("data/gamedata/mod_live_bots.lua")
     if type(_G.MOD_LIVE_BOTS) == "number" then cvars.sv_numBots = _G.MOD_LIVE_BOTS end
-    applyModLiveCfg(_G.MOD_LIVE_CFG)
+    applyModLiveCfg(_G.MOD_LIVE_CFG, queueFlags)
 
-    if queueFlags.newbie ~= nil and queueFlags.newbie then
+    if type(queueFlags) == "table" and queueFlags.newbie ~= nil and queueFlags.newbie then
 		-- Переопределяет игровую настройку штрафа времени возрождения за смерть. (тип: дробное число)
 		cvars.sv_respawnTimePenalty = 0
 	end
 
-    if queueFlags.rank ~= nil then
+    if type(queueFlags) == "table" and queueFlags.rank ~= nil then
         -- Боевой ранг матча; передаётся в параметры боя и влияет на ранговые ограничения.
         cvars.sv_mmBattleRank = queueFlags.rank
     end
 end
 
 -- Перечитывает mod_live_bots.lua и применяет live-настройки ботов/ИИ (для обновления во время боя).
-function ReloadModLiveConfig()
+function ReloadModLiveConfig( queueFlags )
     local app = (os and os.getenv and os.getenv("LOCALAPPDATA")) or ""
-    if app ~= "" then pcall(dofile, app .. "\\Targem\\StarConflict\\mod_live_bots.lua") end
-    pcall(dofile, "data/gamedata/mod_live_bots.lua")
+    if app ~= "" then loadModLiveFile(app .. "\\Targem\\StarConflict\\mod_live_bots.lua") end
+    loadModLiveFile("data/gamedata/mod_live_bots.lua")
     if type(_G.MOD_LIVE_BOTS) == "number" then cvars.sv_numBots = _G.MOD_LIVE_BOTS end
-    applyModLiveCfg(_G.MOD_LIVE_CFG)
+    applyModLiveCfg(_G.MOD_LIVE_CFG, queueFlags)
 end
 
--- Перечитывает mod_live_bots.lua и применяет live-настройки ботов/ИИ (для обновления во время боя).
-function ReloadModLiveConfig()
-    local app = (os and os.getenv and os.getenv("LOCALAPPDATA")) or ""
-    if app ~= "" then pcall(dofile, app .. "\\\\Targem\\\\StarConflict\\\\mod_live_bots.lua") end
-    pcall(dofile, "data/gamedata/mod_live_bots.lua")
-    if type(_G.MOD_LIVE_BOTS) == "number" then cvars.sv_numBots = _G.MOD_LIVE_BOTS end
-    applyModLiveCfg(_G.MOD_LIVE_CFG)
-end
 
 
 --
