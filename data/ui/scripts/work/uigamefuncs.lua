@@ -210,6 +210,7 @@ UI.chatIncompatibleWnds =
 -- окна, которые показываются с затемнением поверх ангара и худа, к ним относятся также месседжбоксы
 UI.overlayWnds =
 {
+	"UI.ModPanelWnd",
 	"UI.MenuWnd",
 	"UI.OptionsWnd",
 	"UI.Yup2GoldWnd",
@@ -558,6 +559,10 @@ function UI:Update( dSysTime, dGameTime )
 	self:CheckUpdateShipsDisabledByTime()
 
 	self:CheckLogoutOnInactivity()
+
+	if UI.ModPanelWnd and UI.ModPanelWnd.OnGlobalFrame then
+		UI.ModPanelWnd:OnGlobalFrame()
+	end
 
 end
 
@@ -12386,6 +12391,15 @@ function UI:UpdateZOrder( child )
 			UI.Root:MoveChildBefore( UI.DebriefingWnd, firstOverlayWnd )
 		else
 			UI.Root:MoveChildToLastPosition( UI.DebriefingWnd )
+		end
+	end
+
+	if UI.ModPanelWnd and UI.ModPanelWnd.IsOnScreen and UI.ModPanelWnd:IsOnScreen() then
+		local firstMsgBox = UI:GetFirstMsgBox()
+		if firstMsgBox then
+			UI.Root:MoveChildBefore( UI.ModPanelWnd, firstMsgBox )
+		else
+			UI.Root:MoveChildToLastPosition( UI.ModPanelWnd )
 		end
 	end
 
@@ -35720,6 +35734,11 @@ function UI.Root:F_OnEventStartLevel( hSender, iParam0, iParam1, fParam0, fParam
 	UI.scriptedQuests = {}
 	UI.scriptedQuests_nextId = 1
 
+	if UI.ModPanelWnd then
+		if UI.ModPanelWnd.ClosePanel then UI.ModPanelWnd:ClosePanel( true ) end
+		UI.ModPanelWnd._undyingConCmdActive = false
+	end
+
 end
 
 
@@ -35751,6 +35770,10 @@ function UI.Root:F_OnEventEndLevel( hSender, iParam0, iParam1, fParam0, fParam1 
 	end
 
 	self.autoHelpTimer = -1
+	if UI.ModPanelWnd then
+		if UI.ModPanelWnd.ClosePanel then UI.ModPanelWnd:ClosePanel( true ) end
+		UI.ModPanelWnd._undyingConCmdActive = false
+	end
 	UI:HideAllWindows()
 
 end

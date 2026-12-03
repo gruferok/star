@@ -543,6 +543,468 @@ case("L4 v7.0: default_platform_config.lua ReloadModLiveConfig + round-trip mod_
     denv.ConfigureDediServerFlags({ pve_raid = 1 })
     check(denv.cvars.sv_botsInTeam1 == 5, "boss teamBots != 5: " .. tostring(denv.cvars.sv_botsInTeam1))
     check(denv.cvars.sv_botPresetTeam == "BotsPortal_T5", "boss teamAi mismatch")
+
+    -- Проверка расписания и роутинга всех 12 потасовок в default_platform_config.lua
+    local scheduled = {}
+    denv._G.BrawlManager_SetupSchedule = function(list)
+        if type(list) == "table" then
+            for _, item in ipairs(list) do
+                if type(item.gameplay) == "string" then scheduled[item.gameplay] = true end
+            end
+        end
+    end
+    -- Перезагружаем default_platform_config.lua для перехвата последнего вызова BrawlManager_SetupSchedule
+    mock.reset()
+    local denv2 = mock.env()
+    denv2._G.BrawlManager_SetupSchedule = function(list)
+        if type(list) == "table" then
+            scheduled = {}
+            for _, item in ipairs(list) do
+                if type(item.gameplay) == "string" then scheduled[item.gameplay] = true end
+            end
+        end
+    end
+    mock.load_file("cloud/data/default_platform_config.lua")
+    denv2.Shard_SetupLeagueForbiddenEquipment = function() end
+    denv2._G.Shard_SetupBattlePassActivation = function() end
+    local sh_ok, sh_err = pcall(denv2.ConfigureShard)
+    check(sh_ok == true, "ConfigureShard упал: " .. tostring(sh_err))
+    local all12 = {"gtdm","one_against_all","hunger_games","zombie","three_teams_dm","capture_the_base","sentinel","close_distance","autogen_dm","football","atdm","april_control"}
+    for _, bk in ipairs(all12) do
+        check(scheduled[bk] == true, "потасовка отсутствует в расписании BrawlManager_SetupSchedule: " .. bk)
+        denv2._G.MOD_LIVE_CFG = {
+            group = "pvp", bots = 10,
+            groups = { brawl = { allyBots = 3, enemyBots = 5, allyAi = "Mod_Smart_T3", enemyAi = "Mod_Nightmare_TX" } }
+        }
+        denv2.ConfigureDediServerFlags({ [bk] = 1 })
+        check(denv2.cvars.sv_botsInTeam1 == 3 and denv2.cvars.sv_botsInTeam2 == 5,
+            "inferGroupFromQueueFlags не распознал brawl-флаг: " .. bk)
+    end
 end)
 
-print(string.format("  L4 v7.0 info: instMaps=%d bossList=%d buttons=%d", 10, 10, #expected_btns))
+-- ============================================================================
+-- L4 v7.1: Проверка работы меню в бою, фокуса F9/ESC, реальных полей корабля и /brawl
+-- ============================================================================
+case("L4 v7.1: Battle UI интеграция (uigamefuncs, menuwnd, uipublic, user_bindings, hangarwnd)", function()
+    local function readAll(p)
+        local f = io.open(p, "rb"); check(f ~= nil, "не открыт файл: " .. p)
+        local s = f:read("*a"); f:close(); return s
+    end
+    local ug = readAll("data/ui/scripts/work/uigamefuncs.lua")
+    check(ug:find('"UI.ModPanelWnd"', 1, true) ~= nil, "UI.ModPanelWnd должен быть в UI.overlayWnds")
+    check(ug:find("UI.ModPanelWnd:OnGlobalFrame()", 1, true) ~= nil, "UI:Update должен вызывать OnGlobalFrame()")
+
+    local ub = readAll("data/gamedata/user_bindings.lua")
+    check(ub:find("OnModPanelToggleBind", 1, true) ~= nil, "user_bindings.lua должен биндить F9 -> OnModPanelToggleBind")
+
+    local mw = readAll("data/ui/scripts/windows/menuwnd.lua")
+    check(mw:find('"ModPanel"', 1, true) ~= nil, "MenuWnd должен содержать пункт ModPanel")
+    check(mw:find("function UI.MenuWnd:OnModPanel", 1, true) ~= nil, "MenuWnd должен определять OnModPanel")
+
+    local hw = readAll("data/ui/scripts/windows/hangarwnd.lua")
+    check(hw:find('"UI.ModPanelWnd"', 1, true) == nil, "UI.ModPanelWnd не должен быть привязан к HangarWnd.def.children")
+
+    local up = readAll("data/ui/scripts/public/uipublic.lua")
+    check(up:find("function UI:OnModPanelToggleBind", 1, true) ~= nil, "uipublic.lua должен определять OnModPanelToggleBind")
+
+    local hud = readAll("data/ui/scripts/windows/hudwnd.lua")
+    check(hud:find("UI.ModPanelWnd", 1, true) ~= nil, "hudwnd.lua должен учитывать открытую ModPanelWnd")
+end)
+
+case("L4 v7.1: жизненный цикл ModPanelWnd в бою, F9 без двойного срабатывания и ESC с дочерней кнопки", function()
+    mock.reset()
+    mock.load_chain()
+    local e = mock.env()
+    local saved_io = e.io
+    rawset(e, "io", nil)
+    e.UI.Keys = { KEY_ESCAPE = 27, KEY_F9 = 120 }
+    e.UI.overlayWnds = {}
+    function e.UI:AddOverlayWnd(n) table.insert(self.overlayWnds, n) end
+    function e.UI:IsEditWndActive() return false end
+
+    local rootChildren = {}
+    local hudFocusUpdates, focusValidations, pauseShown = 0, 0, 0
+    local function attachWndMethods(w)
+        w.SetPos = w.SetPos or function() end
+        w.SetWidth = w.SetWidth or function() end
+        w.SetHeight = w.SetHeight or function() end
+        w.SetColor = w.SetColor or function() end
+        w.SetText = w.SetText or function() end
+        w.IsChildOf = function(self, parent) return parent == e.UI.Root and rootChildren[self] == true end
+        w.IsOnScreen = function(self) return rootChildren[self] == true end
+        w.UnlinkFromParent = function(self) rootChildren[self] = nil end
+    end
+
+    e.UI.Root = {
+        AddChild = function(_, ch) rootChildren[ch] = true end,
+        MoveChildBefore = function() end,
+        MoveChildToLastPosition = function() end,
+    }
+    e.UI.ValidateKeyboardFocus = function() focusValidations = focusValidations + 1 end
+    e.UI.HudWnd = {
+        IsOnScreen = function() return true end,
+        UpdateKeyboardFocus = function() hudFocusUpdates = hudFocusUpdates + 1 end,
+    }
+    e.UI.MenuWnd = {
+        level = "Pause",
+        IsOnScreen = function() return rootChildren[e.UI.MenuWnd] == true end,
+        HandleCommand = function(_, cmd)
+            if cmd == "Continue" then rootChildren[e.UI.MenuWnd] = nil end
+        end,
+    }
+    e.UI.ShowMenuInternal = function(_, lvl)
+        e.UI.MenuWnd.level = lvl
+        rootChildren[e.UI.MenuWnd] = true
+        pauseShown = pauseShown + 1
+    end
+    e.UI.GetGameRegion = function() return "eu" end
+
+    mock.load_file("gamedata/shared/pve_missions/base.lua")
+    local pok, perr = mock.load_file("ui/scripts/windows/modpanelwnd.lua")
+    check(pok == true, "modpanelwnd reload failed: " .. tostring(perr))
+    attachWndMethods(e.UI.ModPanelWnd)
+    for k, v in pairs(e.UI) do
+        if type(v) == "table" and k:sub(1, 7) == "ModBtn_" then attachWndMethods(v) end
+        if type(v) == "table" and k:sub(1, 7) == "ModLbl_" then attachWndMethods(v) end
+    end
+
+    e.UI.ModPanelWnd:InstallHooks()
+    local regOk = false
+    for _, n in ipairs(e.UI.overlayWnds) do if n == "UI.ModPanelWnd" then regOk = true end end
+    check(regOk, "EnsureOverlayRegistered не добавил UI.ModPanelWnd в overlayWnds")
+    check(e.UI.ModPanelWnd.def.props.activationOrder == 0, "activationOrder должен быть 0")
+
+    -- 1. Проверка блокировки на LoginWnd
+    e.UI.LoginWnd = { IsOnScreen = function() return true end }
+    check(e.UI.ModPanelWnd:Toggle(true) == false, "ModPanelWnd не должен открываться поверх LoginWnd")
+    e.UI.LoginWnd = { IsOnScreen = function() return false end }
+
+    -- 2. Эмуляция нажатия F9 через OnModPanelToggleBind + OnGlobalFrame в тот же кадр -> ровно ОДНО открытие
+    e._G.Input_IsKeyPressed = function(k) return k == e.UI.Keys.KEY_F9 end
+    e.UI.ModPanelWnd._handledByBindThisFrame = true
+    e.UI.ModPanelWnd:Toggle(true)
+    e.UI.ModPanelWnd:OnGlobalFrame()
+    check(e.UI.ModPanelWnd:IsOnScreen() == true, "панель должна оставаться открытой (без двойного переключения)")
+    check(pauseShown == 1 and e.UI.MenuWnd:IsOnScreen() == true, "Pause MenuWnd должен открываться в бою")
+
+    -- 3. ESC с дочерней кнопки закрывает панель и возвращает фокус в бой
+    e.UI.ModBtn_Close:F_OnKeyboardKeyDown(e.UI.Keys.KEY_ESCAPE)
+    check(e.UI.ModPanelWnd:IsOnScreen() == false, "ESC с дочерней кнопки не закрыл ModPanelWnd")
+    check(e.UI.MenuWnd:IsOnScreen() == false, "авто-Pause должен закрываться вместе с панелью")
+    check(hudFocusUpdates >= 1 and focusValidations >= 1, "должен обновляться фокус HUD после закрытия")
+
+    -- 4. Fallback F9 через OnGlobalFrame при отпускании и новом нажатии
+    e._G.Input_IsKeyPressed = function() return false end
+    e.UI.ModPanelWnd:OnGlobalFrame()
+    e._G.Input_IsKeyPressed = function(k) return k == e.UI.Keys.KEY_F9 end
+    e.UI.ModPanelWnd:OnGlobalFrame()
+    check(e.UI.ModPanelWnd:IsOnScreen() == true, "OnGlobalFrame fallback F9 должен открывать панель в бою")
+    e.UI.ModPanelWnd:F_OnKeyboardKeyDown(e.UI.Keys.KEY_F9)
+    check(e.UI.ModPanelWnd:IsOnScreen() == false, "F9 в F_OnKeyboardKeyDown должен закрывать панель")
+    rawset(e, "io", saved_io)
+end)
+
+case("L4 v7.1: ApplyShipStats на реальных полях корабля (hull_health, shield_max, energy_max, damage_mul, undying)", function()
+    mock.reset()
+    mock.load_chain()
+    local e = mock.env()
+    local real_io_saved = e.io
+    rawset(e, "io", nil)
+
+    local concmds = {}
+    e.sys.concmd = function(c) table.insert(concmds, c) end
+    e.UI.HudWnd = { IsOnScreen = function() return true end }
+
+    mock.load_file("gamedata/shared/pve_missions/base.lua")
+    mock.load_file("ui/scripts/windows/modpanelwnd.lua")
+
+    e.Def.Ship_Real_Test = {
+        class = "SpaceShip",
+        damageable = true,
+        hull_health = 3480,
+        hull_regen = 0,
+        shield_max = 2110,
+        shield_regen = 82.8,
+        energy_max = 250,
+        energy_regen = 2.125,
+        max_speed = 32,
+        damage_mul = 0.07,
+    }
+
+    e._G.ModCfg.ship.hullMult = 2.0
+    e._G.ModCfg.ship.shieldMult = 3.0
+    e._G.ModCfg.ship.energyMult = 4.0
+    e._G.ModCfg.ship.speedMult = 1.5
+    e._G.ModCfg.ship.dmgMult = 5.0
+    e.UI.ModPanelWnd:ApplyGodMode(true)
+
+    local sh = e.Def.Ship_Real_Test
+    check(sh.damageable == false, "damageable должен быть false при God Mode")
+    check(sh.hull_health == 3480 * 2.0 * 1e7, "hull_health не масштабирован: " .. tostring(sh.hull_health))
+    check(sh.shield_max == 2110 * 3.0 * 1e7, "shield_max не масштабирован: " .. tostring(sh.shield_max))
+    check(sh.energy_max == 250 * 4.0, "energy_max не масштабирован: " .. tostring(sh.energy_max))
+    check(sh.max_speed == 48, "max_speed != 48: " .. tostring(sh.max_speed))
+    check(math.abs(sh.damage_mul - 0.35) < 1e-6, "damage_mul != 0.35: " .. tostring(sh.damage_mul))
+
+    local undyingCount = 0
+    for _, c in ipairs(concmds) do if c == "undying" then undyingCount = undyingCount + 1 end end
+    check(undyingCount == 1, "sys.concmd('undying') должен быть вызван 1 раз при включении")
+
+    e.UI.ModPanelWnd:ResetShipStats()
+    check(sh.damageable == true, "Reset должен вернуть damageable=true")
+    check(sh.hull_health == 3480 and sh.shield_max == 2110 and sh.energy_max == 250, "Reset не восстановил реальные статы")
+    check(math.abs(sh.damage_mul - 0.07) < 1e-6, "Reset не восстановил damage_mul")
+
+    -- Проверка /brawl и ModBtn_StartBrawl mmParams (в ангаре)
+    e.UI.HudWnd = { IsOnScreen = function() return false end }
+    local lastQueue = nil
+    e.UI.GetGameRegion = function() return "eu" end
+    e.UI.GameplayWnd = {
+        SetGameplay = function(_, cfg) lastQueue = cfg end,
+        StartMatchMaking = function() end,
+    }
+    e._G.ModCfg.brawlIdx = 10 -- football
+    e.UI.ModPanelWnd:OnBtnClick(e.UI.ModBtn_StartBrawl)
+    check(lastQueue and lastQueue.mmParams.brawl == 1 and lastQueue.mmParams.football == 1,
+        "ModBtn_StartBrawl должен передавать brawl=1 и ключ потасовки")
+
+    rawset(e, "UI", e.UI)
+    rawset(e.UI, "Chat", false)
+    local cOk = mock.load_file("ui/scripts/work/gameobjects/chat.lua")
+    check(cOk == true, "chat.lua reload failed")
+    local chatSpy = { AddSystemMessage = function() end }
+    e.UI.Mod:HandleCommand(chatSpy, "/brawl zombie")
+    check(lastQueue and lastQueue.mmParams.brawl == 1 and lastQueue.mmParams.zombie == 1,
+        "/brawl zombie должен передавать brawl=1 и zombie=1")
+
+    rawset(e, "io", real_io_saved)
+end)
+
+-- ============================================================================
+-- L4 v7.2: Исключение ботов из ApplyShipStats, universeType, гарды очереди,
+--          персистентность LoadLiveConfig, бездрейфовый waveScale и очистка уровня
+-- ============================================================================
+case("L4 v7.2: ApplyShipStats не трогает ботов/боссов и корректно обрабатывает hull_regen=0", function()
+    mock.reset()
+    mock.load_chain()
+    local e = mock.env()
+    local saved_io = e.io
+    rawset(e, "io", nil)
+
+    e.UI.HudWnd = { IsOnScreen = function() return false end }
+    mock.load_file("gamedata/shared/pve_missions/base.lua")
+    mock.load_file("ui/scripts/windows/modpanelwnd.lua")
+
+    e.Def.Ship_Player_T5 = {
+        class = "SpaceShip", damageable = true,
+        hull_health = 4000, hull_regen = 0, shield_max = 2000, max_speed = 100, damage_mul = 0.1
+    }
+    e.Def.Ship_Bot1_Enemy = {
+        class = "SpaceShip", ship4bot = true, damageable = true,
+        hull_health = 5000, hull_regen = 0, shield_max = 3000, max_speed = 80, damage_mul = 1.0
+    }
+    e.Def.Ship_PresetE_Boss = {
+        class = "SpaceShip", pve_ship_level = 3, damageable = true,
+        hull_health = 50000, hull_regen = 50, shield_max = 20000, max_speed = 40, damage_mul = 2.0
+    }
+
+    e._G.ModCfg.ship.dmgMult = 4.0
+    e._G.ModCfg.ship.speedMult = 2.0
+    e.UI.ModPanelWnd:ApplyGodMode(true)
+
+    -- Игрок получил бессмертие и буст, включая ненулевой временный hull_regen
+    check(e.Def.Ship_Player_T5.damageable == false, "игрок должен иметь damageable=false")
+    check(e.Def.Ship_Player_T5.hull_health == 4000 * 1e7, "игрок должен получить God Mode hull")
+    check(e.Def.Ship_Player_T5.hull_regen == 100000, "при hull_regen=0 в God Mode должен ставиться временный реген")
+    check(e.Def.Ship_Player_T5.max_speed == 200, "игрок должен получить x2 speed")
+
+    -- Боты и боссы НЕ затронуты!
+    check(e.Def.Ship_Bot1_Enemy.damageable == true, "бот НЕ должен получать damageable=false")
+    check(e.Def.Ship_Bot1_Enemy.hull_health == 5000, "бот НЕ должен получать God Mode hull")
+    check(e.Def.Ship_Bot1_Enemy.max_speed == 80, "бот НЕ должен получать буст скорости")
+    check(e.Def.Ship_PresetE_Boss.damageable == true, "PvE босс НЕ должен получать damageable=false")
+    check(e.Def.Ship_PresetE_Boss.hull_health == 50000, "PvE босс НЕ должен получать буст корпуса")
+
+    -- GetSpaceShipList исключает ботов и боссов
+    local list = e.UI.ModPanelWnd:GetSpaceShipList()
+    local hasPlayer, hasBot, hasBoss = false, false, false
+    for _, n in ipairs(list) do
+        if n == "Ship_Player_T5" then hasPlayer = true end
+        if n == "Ship_Bot1_Enemy" then hasBot = true end
+        if n == "Ship_PresetE_Boss" then hasBoss = true end
+    end
+    check(hasPlayer and not hasBot and not hasBoss, "GetSpaceShipList должен фильтровать ботов/боссов")
+
+    -- Reset возвращает исходный hull_regen = 0
+    e.UI.ModPanelWnd:ResetShipStats()
+    check(e.Def.Ship_Player_T5.hull_regen == 0, "Reset должен вернуть hull_regen=0: " .. tostring(e.Def.Ship_Player_T5.hull_regen))
+    check(e.Def.Ship_Player_T5.damageable == true, "Reset должен вернуть damageable=true")
+    rawset(e, "io", saved_io)
+end)
+
+case("L4 v7.2: Dread/League передают universeType (UT_BFS/UT_ARENA), гарды отряда и очереди", function()
+    mock.reset()
+    mock.load_chain()
+    local e = mock.env()
+    local saved_io = e.io
+    rawset(e, "io", nil)
+
+    e._G.MasterServer = { UniverseType = { UT_BFS = 1, UT_ARENA = 2 } }
+    e._G.MasterServer_GetLocalUserId = function() return 1001 end
+    local lastQueue = nil
+    e.UI.GetGameRegion = function() return "eu" end
+    e.UI.GameplayWnd = {
+        SetGameplay = function(_, cfg) lastQueue = cfg end,
+        StartMatchMaking = function() end,
+        PrepareAndStartArcade = function() lastQueue = { mmParams = { arcade = 1 } } end,
+    }
+    e.UI.Squad = {
+        IsInSquad = function() return false end,
+        IsLeader = function() return true end,
+        GetLeaderUid = function() return 1001 end,
+    }
+    e.UI.HangarWnd = {
+        prepareStates = { NONE = 0, MATCHMAKING_WAIT = 1 },
+        _state = 0,
+        GetPrepareState = function(s) return s._state end,
+    }
+
+    mock.load_file("gamedata/shared/pve_missions/base.lua")
+    mock.load_file("ui/scripts/windows/modpanelwnd.lua")
+
+    e.UI.ModPanelWnd:OnBtnClick(e.UI.ModBtn_StartDread)
+    check(lastQueue and lastQueue.mmParams.universe == true
+          and lastQueue.mmParams.universeType == 1
+          and lastQueue.mmParams.universe_bfs == 1,
+        "ModBtn_StartDread должен передавать universe=true, universeType=UT_BFS и universe_bfs=1")
+
+    e.UI.ModPanelWnd:OnBtnClick(e.UI.ModBtn_StartLeague)
+    check(lastQueue and lastQueue.mmParams.universe == true
+          and lastQueue.mmParams.universeType == 2
+          and lastQueue.mmParams.universe_arena == 1,
+        "ModBtn_StartLeague должен передавать universe=true, universeType=UT_ARENA и universe_arena=1")
+
+    -- Не-лидер отряда не может запустить очередь
+    lastQueue = nil
+    e.UI.Squad.IsInSquad = function() return true end
+    e.UI.Squad.IsLeader = function() return false end
+    local resSquad = e.UI.ModPanelWnd:StartQueue({ coop_vs_ai = 1 })
+    check(resSquad == false and lastQueue == nil, "не-лидер отряда должен блокироваться CheckCanStartQueue")
+
+    -- Активная очередь (prepareState ~= NONE) блокирует повторный запуск
+    e.UI.Squad.IsInSquad = function() return false end
+    e.UI.HangarWnd._state = 1
+    local resBusy = e.UI.ModPanelWnd:StartQueue({ coop_vs_ai = 1 })
+    check(resBusy == false and lastQueue == nil, "повторный запуск при активной очереди должен блокироваться")
+
+    -- chat.lua также уважает CheckCanStartQueue
+    rawset(e.UI, "Chat", false)
+    mock.load_file("ui/scripts/work/gameobjects/chat.lua")
+    local msgs = {}
+    local spy = { AddSystemMessage = function(_, m) table.insert(msgs, m) end }
+    e.UI.Mod:HandleCommand(spy, "/pvp")
+    check(lastQueue == nil and #msgs >= 1, "/pvp при активной очереди должен блокироваться с сообщением")
+
+    rawset(e, "io", saved_io)
+end)
+
+case("L4 v7.2: LoadLiveConfigFromString round-trip + бездрейфовый waveScale на клиенте и сервере", function()
+    mock.reset()
+    mock.load_chain()
+    local e = mock.env()
+    local saved_io = e.io
+    rawset(e, "io", nil)
+
+    e.UI.HudWnd = { IsOnScreen = function() return false end }
+    mock.load_file("gamedata/shared/pve_missions/base.lua")
+    mock.load_file("ui/scripts/windows/modpanelwnd.lua")
+
+    -- Настраиваем состояние, сериализуем, сбрасываем ModCfg и загружаем обратно
+    e.UI.ModPanelWnd:SetGroup("boss")
+    e._G.ModCfg.startMethod = "CUSTOM_LOBBY"
+    e._G.ModCfg.waveScale = 2.5
+    e._G.ModCfg.randomBoss = true
+    e._G.ModCfg.groups.boss.teamBots = 9
+    e._G.ModCfg.groups.boss.teamAi = "BotsPortal_T5"
+    e._G.ModCfg.ship.godMode = true
+    e._G.ModCfg.ship.hullMult = 3.0
+    e._G.ModCfg.ship.speedMult = 2.0
+    local serialized = e.UI.ModPanelWnd:SerializeLiveConfig()
+
+    -- Сброс к значениям по умолчанию
+    e.UI.ModPanelWnd:SetGroup("pvp")
+    e._G.ModCfg.startMethod = "MM_QUEUE"
+    e._G.ModCfg.waveScale = 1.0
+    e._G.ModCfg.randomBoss = false
+    e._G.ModCfg.groups.boss.teamBots = 1
+    e._G.ModCfg.ship.godMode = false
+    e._G.ModCfg.ship.hullMult = 1.0
+    e._G.ModCfg.ship.speedMult = 1.0
+
+    local lOk = e.UI.ModPanelWnd:LoadLiveConfigFromString(serialized)
+    check(lOk == true, "LoadLiveConfigFromString вернул false")
+    check(e._G.ModCfg.currentGroup == "boss", "group не восстановилась")
+    check(e._G.ModCfg.startMethod == "CUSTOM_LOBBY", "startMethod не восстановился")
+    check(e._G.ModCfg.waveScale == 2.5 and e._G.ModCfg.randomBoss == true, "waveScale/randomBoss не восстановились")
+    check(e._G.ModCfg.groups.boss.teamBots == 9 and e._G.ModCfg.groups.boss.teamAi == "BotsPortal_T5", "boss group не восстановилась")
+    check(e._G.ModCfg.ship.godMode == true and e._G.ModCfg.ship.hullMult == 3.0 and e._G.ModCfg.ship.speedMult == 2.0,
+        "ship настройки не восстановились")
+
+    -- Тест бездрейфового масштабирования волн в PvE_Missions
+    e._G.PvE_Missions.test_pve_wave = {
+        is_boss = false,
+        rounds = {
+            {
+                waves = {
+                    { max_agents_at_same_time = 10, { count = 4 }, { count = 6 } }
+                },
+                phases = {
+                    { bRandomBoss = false }
+                }
+            }
+        }
+    }
+    e.UI.ModPanelWnd:ApplyLiveCfgToPveMissions({ waveScale = 2.0, randomBoss = true })
+    local wv = e._G.PvE_Missions.test_pve_wave.rounds[1].waves[1]
+    check(wv.max_agents_at_same_time == 20 and wv[1].count == 8 and wv[2].count == 12,
+        "waveScale 2.0 не применился корректно")
+    check(e._G.PvE_Missions.test_pve_wave.rounds[1].phases[1].bRandomBoss == true,
+        "randomBoss=true не применился")
+
+    -- Повторное применение 1.0x должно вернуть точные исходные значения
+    e.UI.ModPanelWnd:ApplyLiveCfgToPveMissions({ waveScale = 1.0, randomBoss = false })
+    check(wv.max_agents_at_same_time == 10 and wv[1].count == 4 and wv[2].count == 6,
+        "waveScale 1.0 после 2.0 дал дрейф значений")
+    check(e._G.PvE_Missions.test_pve_wave.rounds[1].phases[1].bRandomBoss == false,
+        "randomBoss=false не восстановился")
+
+    -- То же самое в серверном applyModLiveCfg (default_platform_config.lua)
+    mock.reset()
+    mock.load_file("cloud/data/default_platform_config.lua")
+    local denv = mock.env()
+    denv._G.PvE_Missions = {
+        test_srv_pve = {
+            rounds = { { waves = { { max_agents_at_same_time = 8, { count = 5 } } }, phases = { { bRandomBoss = false } } } }
+        }
+    }
+    denv.applyModLiveCfg({ group = "pve", bots = 3, waveScale = 2.0, randomBoss = true }, { pve = 1 })
+    local swv = denv._G.PvE_Missions.test_srv_pve.rounds[1].waves[1]
+    check(swv.max_agents_at_same_time == 16 and swv[1].count == 10
+          and denv._G.PvE_Missions.test_srv_pve.rounds[1].phases[1].bRandomBoss == true,
+        "серверный applyModLiveCfg не синхронизировал waveScale/randomBoss")
+    denv.applyModLiveCfg({ group = "pve", bots = 3, waveScale = 1.0, randomBoss = false }, { pve = 1 })
+    check(swv.max_agents_at_same_time == 8 and swv[1].count == 5
+          and denv._G.PvE_Missions.test_srv_pve.rounds[1].phases[1].bRandomBoss == false,
+        "серверный applyModLiveCfg не откатил waveScale к 1.0 без дрейфа")
+
+    -- Проверка хуков очистки в uigamefuncs.lua
+    rawset(e, "io", saved_io)
+    local f = io.open("data/ui/scripts/work/uigamefuncs.lua", "rb")
+    check(f ~= nil, "не открыт uigamefuncs.lua")
+    local ugSrc = f:read("*a"); f:close()
+    local _, closeCount = ugSrc:gsub("UI%.ModPanelWnd:ClosePanel%(%s*true%s*%)", "")
+    check(closeCount >= 2, "F_OnEventStartLevel и F_OnEventEndLevel должны очищать UI.ModPanelWnd")
+end)
+
+print(string.format("  L4 v7.2 info: instMaps=%d bossList=%d buttons=%d", 10, 10, #expected_btns))
+

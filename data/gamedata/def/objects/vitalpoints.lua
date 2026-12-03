@@ -23,9 +23,9 @@ Def.VitalPoint =
 	
 	idle_sound		= "sound/game/vitalpoint_idle",
 	death_sound		= "sound/game/vitalpoint_down",
-	capturing_sound = "sound/game/capturing_beacon", 	-- звук захвата, только для игрока
-	full_activation_sound 	= "sound/game/vitalpoint_control_activation",	-- звук полного захвата маяка (когда появляются дроны), только для Recaptureable
-	captured_from_neutral_sound =  "sound/game/control_vitalpoint_activation", -- звук захвата маяка из нейтрального в союзный. только для Recaptureable
+	capturing_sound = "sound/game/capturing_beacon", 	-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+	full_activation_sound 	= "sound/game/vitalpoint_control_activation",	-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ), пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ Recaptureable
+	captured_from_neutral_sound =  "sound/game/control_vitalpoint_activation", -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ Recaptureable
 	
 	friendly_beam_fx= "particles/other/vp_beam_green",
 	hostile_beam_fx = "particles/other/vp_beam_red",
@@ -33,7 +33,7 @@ Def.VitalPoint =
 	is_decayable	= false,
 	decay_damage	= 1,
 	decay_max_enemy = 32,
-	gameplay_idx	= 0,  -- индекс для голосовых сообщений см. sentence.lua
+	gameplay_idx	= 0,  -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ. sentence.lua
 	
 	uiName  		= "VitalPoint"
 }
@@ -75,7 +75,7 @@ Def.VitalPoint_Recaptureable =
 	
 	damageable		= true,
 	health			= 1000,
-	relation_health = 666,		-- здоровье на котором меняется RelationshipGroup
+	relation_health = 666,		-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ RelationshipGroup
 	recaptureable	= true,
 	relationship_group 	= 0,
 	
@@ -107,7 +107,7 @@ Def.DroidTurret =
 	use_team_skin	= true,
 	
 	damageable		= true,
-	health			= 15000,	-- 11000 15000 5000 поднял живучесть дронов в Захвате маяков.
+	health			= 15000,	-- 11000 15000 5000 пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ.
 	signature		= ai.Signature.SMALL,
 	
 	death_effect	= "particles/explosions/shp_exp_big_02",
@@ -165,8 +165,8 @@ Def.VitalPoint_Team1_BeaconA =
 	turret_def3 	= "GuardDrone",
 	turret_def4 	= "GuardDrone",
 	
-	decay_damage	= 60.0,	--100 120 замедлил захват маяков
-	regen_speed		= 50.0,	-- 30 ускорил отхил маяка в порталах
+	decay_damage	= 60.0,	--100 120 пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+	regen_speed		= 50.0,	-- 30 пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 }
 
 Def.VitalPoint_Team1_BeaconB =
@@ -218,8 +218,8 @@ Def.GuardDrone =
 {
 	inherit			= "DroidTurret",
 	uiName			= "GuardDrone",
-	default_icon	= "ItemSubtype_BasicGuidedDron",	-- для нормального отображения в DeathRecap
-	-- для Хэллоуина. Превращает дронов в тыквы
+	default_icon	= "ItemSubtype_BasicGuidedDron",	-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ DeathRecap
+	-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ
 	--[[ children = 
 	{
 		{ effect = { s1 = "particles/ships/drone_engine_vital_blue", s2 = "particles/ships/drone_engine_vital_red" }, joint = "boost_1" },
@@ -237,7 +237,7 @@ Def.GuardDrone_RC =
 	projectile_speed= 300, --+50
 	optimal_range	= 125,
 	max_range		= 250,
-	damage_thermal	= 190, -- 150 #0088671: Повысить урон дронов на маяках
+	damage_thermal	= 190, -- 150 #0088671: пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 }
 
 Def.GuardDrone_PvE =
@@ -250,7 +250,7 @@ Def.GuardDrone_PvE =
 --  T U T O R I A L
 ------------------------------------
 
--- дрон для вражеского туториального маяка
+-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 Def.GuardDroneTutorial =
 {
 	inherit			= "DroidTurret",
@@ -262,10 +262,10 @@ Def.GuardDroneTutorial =
 	damage_thermal	= 10,
 	
 	uiName  		= "GuardDrone",
-	default_icon	= "ItemSubtype_BasicGuidedDron",	-- для нормального отображения в DeathRecap
+	default_icon	= "ItemSubtype_BasicGuidedDron",	-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ DeathRecap
 }
 
--- маяк для туториала для захвата в 7 этапе 
+-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ 7 пїЅпїЅпїЅпїЅпїЅ 
 Def.VitalPoint_Team2_Tutorial =
 {
 	inherit			= "VitalPoint_Team2_BeaconA",
@@ -282,7 +282,7 @@ Def.VitalPoint_Team2_Tutorial =
 	ping			= 5,
 }
 
--- маяк для туториала, для наведения в 1 этапе
+-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ 1 пїЅпїЅпїЅпїЅпїЅ
 Def.VitalPoint_Team1_TutorialB =
 {
 	inherit			= "VitalPoint_Team1_BeaconB",
@@ -293,7 +293,7 @@ Def.VitalPoint_Team1_TutorialB =
 	ping			= 5,
 }
 
--- маяк для туториала, для наведения в 1 этапе
+-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ 1 пїЅпїЅпїЅпїЅпїЅ
 Def.VitalPoint_Team1_TutorialA =
 {
 	inherit			= "VitalPoint_Team1_BeaconA",
@@ -350,7 +350,7 @@ Def.VitalPoint_Beacon3_RC_King =
 	uiName			= "BeaconC",
 }
 
---"Центровой", главный маяк.
+--"пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ", пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ.
 Def.VitalPoint_Beacon2_RC =
 {
 	inherit			= "VitalPoint_Beacon1_RC",
@@ -386,7 +386,7 @@ Def.VitalPoint_Beacon6_RC =
 	gameplay_idx	= 2,
 }
 
--- маяки с спаун спотами команд.
+-- пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ.
 
 Def.VitalPoint_Beacon1_SS =
 {
@@ -413,7 +413,7 @@ Def.VitalPoint_Beacon3_SS =
 }
 
 ---------------------------
--- тестовые для TDM
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ TDM
 ---------------------------
 --
 Def.VitalPoint_Beacon1_RC_TDM =
@@ -547,7 +547,7 @@ Def.VitalPoint_PVE_AloneC =
 	regen_speed		= 100.0,
 }
 
--- маяки для карты planetwar(с поверхностью)
+-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ planetwar(пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 Def.VitalPoint_Station1_RC =
 {
 	inherit			= "VitalPoint_Beacon1_RC",
@@ -587,7 +587,7 @@ Def.VitalPoint_Station3_RC =
 	gameplay_idx	= 0,
 }
 
--- маяки для первого боя с ботами
+-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 Def.VitalPoint_BeaconFirstFight1_RC =
 {
 	in_editor		= true,
@@ -616,7 +616,7 @@ Def.VitalPoint_BeaconFirstFight3_RC =
 	uiName			= "BeaconC",
 }
 
--- дрон для маяка, который юзается для первого боя с ботами
+-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 Def.GuardDroneFirstFight_RC =
 {
 	inherit			= "GuardDrone",
@@ -630,7 +630,7 @@ Def.VitalPoint_Tutorial =
 	gameplay_idx	= 0,
 	uiName			= "OpenWorld_QuestJericho_s3d",
 	health			= 300,
-	relation_health = 299,		-- здоровье на котором меняется RelationshipGroup
+	relation_health = 299,		-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ RelationshipGroup
 }
 
 Def.VitalPoint_Zombie1 =
@@ -668,7 +668,7 @@ Def.VitalPoint_April_AprilA =
 	in_editor		= true,
 	inherit			= "VitalPoint_Recaptureable",
 	health			= 500,
-	relation_health = 400,		-- здоровье на котором меняется RelationshipGroup
+	relation_health = 400,		-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ RelationshipGroup
 	model			= "mapskit/maps/event/paper_airplanes/beacon/paper_beacon",
 	physics			= { solid_type = solid.compound_model, static = true, material = "Paper" },
 	skin			= "default",
@@ -682,8 +682,8 @@ Def.VitalPoint_April_AprilA =
 	friendly_beam_fx= "",
 	hostile_beam_fx = "",
 	idle_sound		= "",
-	full_activation_sound 	= "",	-- звук полного захвата маяка (когда появляются дроны), только для Recaptureable
-	captured_from_neutral_sound =  "", -- звук захвата маяка из нейтрального в союзный. только для Recaptureable
+	full_activation_sound 	= "",	-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ), пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ Recaptureable
+	captured_from_neutral_sound =  "", -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ Recaptureable
 }
 
 Def.VitalPoint_April_AprilB =

@@ -95,6 +95,7 @@ UserBindings =
 	{ name = "hangarSlot4",			keys = { "4", }, 									cmd = "ScriptRun 'UI:OnHangarSlotBind( 4 )'",		controlMode = CONTROL_MODE_INTERFACE },
 
 	{ name = "HEADER_GENERAL" },
+	{ name = "modTogglePanel",		keys = { "f9", }, 									cmd = "ScriptRun 'UI:OnModPanelToggleBind()'",	controlMode = CONTROL_MODE_ALL },
 	{ name = "contextHelp",			keys = { "f10", }, 									cmd = "ScriptRun 'UI:OnControlsBind()'",			controlMode = CONTROL_MODE_ALL },
 	{ name = "showFps",				keys = { "f11", }, 									cmd = "ScriptRun 'UI:OnClientStatsToggleBind()'",	controlMode = CONTROL_MODE_ALL },
 	{ name = "screenshot",			keys = { "f12", "printscreen", },					cmd = "g_screenshot 1",								controlMode = CONTROL_MODE_ALL },

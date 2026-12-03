@@ -3768,6 +3768,7 @@ end
 function UI.HudWnd:UpdateKeyboardFocus()
 
 	local bNeedFocus = self:IsOnScreen() 
+					and not ( UI.ModPanelWnd and UI.ModPanelWnd.IsOnScreen and UI.ModPanelWnd:IsOnScreen() )
 					and ( self:IsKbFocusMode( self.mode )
 					or UI.HudResurrectWnd:IsChildOf( self )
 					or UI.HudMultiLootCrateWnd:IsChildOf( self )
@@ -3856,7 +3857,10 @@ end
 --
 function UI.HudWnd:OnEscape()
 	
-	if UI.HudMultiLootCrateWnd:IsChildOf( self ) then
+	if UI.ModPanelWnd and UI.ModPanelWnd.IsOnScreen and UI.ModPanelWnd:IsOnScreen() then
+		UI.ModPanelWnd:ClosePanel( false )
+
+	elseif UI.HudMultiLootCrateWnd:IsChildOf( self ) then
 		self:HideMultiLootCrateWnd()
 
 	elseif self.mode == self.modes.GLOBAL_MAP or self.mode == self.modes.GLOBAL_MAP_SPECTATOR then

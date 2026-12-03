@@ -255,14 +255,19 @@ function ConfigureShard()
 		{ days = { 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28 },	time_intervals = { {1,2}, {9,10}, {15,16}, {17,18}, {19,20}, {21,22} }, gameplay = "three_teams_dm"	},
 		
 	}
-	_G.BrawlManager_SetupSchedule( brawlSchedule )
 _G.BrawlManager_SetupSchedule({
+    { days = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28}, time_intervals = {{0,24}}, gameplay = "football" },
     { days = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28}, time_intervals = {{0,24}}, gameplay = "one_against_all" },
     { days = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28}, time_intervals = {{0,24}}, gameplay = "gtdm" },
     { days = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28}, time_intervals = {{0,24}}, gameplay = "hunger_games" },
     { days = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28}, time_intervals = {{0,24}}, gameplay = "sentinel" },
     { days = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28}, time_intervals = {{0,24}}, gameplay = "capture_the_base" },
+    { days = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28}, time_intervals = {{0,24}}, gameplay = "atdm" },
+    { days = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28}, time_intervals = {{0,24}}, gameplay = "zombie" },
+    { days = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28}, time_intervals = {{0,24}}, gameplay = "close_distance" },
+    { days = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28}, time_intervals = {{0,24}}, gameplay = "autogen_dm" },
     { days = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28}, time_intervals = {{0,24}}, gameplay = "three_teams_dm" },
+    { days = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28}, time_intervals = {{0,24}}, gameplay = "april_control" },
 })
 	
 	-- Максимальный шанс получить бонусный набор при покупке набора; шанс умножается на коэффициент (prestige / maxPrestige). (тип: дробное число; диапазон: 0.0f..1.0f)
@@ -1400,7 +1405,10 @@ local function inferGroupFromQueueFlags(queueFlags, fallback)
     if queueFlags.coop_vs_ai then return "coop" end
     if queueFlags.gameMode == 5 or queueFlags.practice then return "practice" end
     if queueFlags.brawl or queueFlags.hunger_games or queueFlags.one_against_all
-       or queueFlags.zombie or queueFlags.close_distance or queueFlags.three_teams_dm then
+       or queueFlags.zombie or queueFlags.close_distance or queueFlags.three_teams_dm
+       or queueFlags.gtdm or queueFlags.football or queueFlags.atdm
+       or queueFlags.sentinel or queueFlags.capture_the_base
+       or queueFlags.autogen_dm or queueFlags.april_control then
         return "brawl"
     end
     if queueFlags.arcade then return "pvp" end
@@ -1467,6 +1475,59 @@ function applyModLiveCfg(cfg, queueFlags)
         end
     elseif type(cfg.dmg) == "number" then
         cvars.sv_shipWeaponDamageCoef = cfg.dmg
+    end
+
+    if type(_G.MOD_CFG) == "table" then
+        if type(cfg.waveScale) == "number" and cfg.waveScale > 0 then
+            _G.MOD_CFG.pveWaveScale = cfg.waveScale
+            _G.MOD_CFG.bossWaveScale = cfg.waveScale
+        end
+        if type(cfg.randomBoss) == "boolean" then
+            _G.MOD_CFG.pveRandomBoss = cfg.randomBoss
+        end
+    end
+
+    if type(_G.PvE_Missions) == "table" and (type(cfg.waveScale) == "number" or type(cfg.randomBoss) == "boolean") then
+        local wScale = tonumber(cfg.waveScale) or 1.0
+        if wScale <= 0 then wScale = 1.0 end
+        for mName, m in pairs(_G.PvE_Missions) do
+            if type(m) == "table" and type(m.rounds) == "table" then
+                local isBoss = (m.is_boss == true) or (m.is_raid == true) or (type(mName) == "string" and string.find(mName, "raid", 1, true) ~= nil)
+                for _, r in pairs(m.rounds) do
+                    if type(r) == "table" then
+                        if not isBoss and type(cfg.waveScale) == "number" and type(r.waves) == "table" then
+                            for _, wv in pairs(r.waves) do
+                                if type(wv) == "table" then
+                                    if wv._orig_max_agents_at_same_time == nil and type(wv.max_agents_at_same_time) == "number" then
+                                        wv._orig_max_agents_at_same_time = wv.max_agents_at_same_time
+                                    end
+                                    if type(wv._orig_max_agents_at_same_time) == "number" then
+                                        wv.max_agents_at_same_time = math.max(1, math.floor(wv._orig_max_agents_at_same_time * wScale + 0.5))
+                                    end
+                                    for _, sp in ipairs(wv) do
+                                        if type(sp) == "table" then
+                                            if sp._orig_count == nil and type(sp.count) == "number" then
+                                                sp._orig_count = sp.count
+                                            end
+                                            if type(sp._orig_count) == "number" then
+                                                sp.count = math.max(1, math.floor(sp._orig_count * wScale + 0.5))
+                                            end
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                        if not isBoss and type(cfg.randomBoss) == "boolean" and type(r.phases) == "table" then
+                            for _, ph in pairs(r.phases) do
+                                if type(ph) == "table" then
+                                    ph.bRandomBoss = cfg.randomBoss
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
     end
 end
 

@@ -6,7 +6,7 @@ sys.execscript( 'gamedata/def/ex/prices_expendables.lua' )
 sys.execscript( 'gamedata/def/ex/prices_openspace.lua' )
 sys.execscript( 'gamedata/def/ex/prices_tradegoods.lua' )
 
--- #34680 цены на товары теперь задаются в отдельной таблице. а потом мы их сливаем воедино
+-- #34680 пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 local function FixupDefItemPrices()
 
 	for name, def in pairs( Def ) do

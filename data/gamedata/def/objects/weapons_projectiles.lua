@@ -2,7 +2,7 @@ Def.Projectile_Nail_Default =
 {
 	class			= "Projectile",
 	in_editor		= false,
-	mass			= 0.05, -- 5 Очень трясет малые корабли!!!1
+	mass			= 0.05, -- 5 пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ!!!1
 	effect			= "particles/weapons/railgun/projectile",
 	
 	hitbox_min 		= Vec3( -0.1, -0.1, -0.1 ),
@@ -606,7 +606,7 @@ Def.Mine_Hammer =
 	explosion_blast_wave 					= "Blastwave_Hammer",
 	--override_blast_wave_damage			= true,
 	
-	missile_defence_immune 					= true, -- ЏђЋ не трогает мины
+	missile_defence_immune 					= true, -- пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 	
 	speed 									= 0,
 	

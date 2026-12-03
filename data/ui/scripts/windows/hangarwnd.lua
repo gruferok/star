@@ -505,7 +505,7 @@ UI.HangarWnd.def =
 		"UI.Hangar_CrossBtn",
 		"UI.Hangar_TalentsBtn",
 		"UI.BattlePassWnd",
-		"UI.Hangar_CurrentEventInfoWnd", "UI.ModHangarOpenBtn", "UI.ModBattlePauseBtn", "UI.ModPanelWnd",
+		"UI.Hangar_CurrentEventInfoWnd", "UI.ModHangarOpenBtn",
 	}
 }
 
@@ -7565,7 +7565,7 @@ function UI.HangarWnd:UpdateControlsVisibility()
 
 			self:SetLayerVisible( false, self.layers.PREPARE_CONTROLS_EFFECT )
 			self:SetLayerVisible( self.menuTab == self.menuTabs.SHIP_PREVIEW, self.layers.PREVIEW_SHIP_NAME )
-			UI.Hangar_BundlesBtn:UnlinkFromParent(); if UI.ModHangarOpenBtn then UI.ModHangarOpenBtn:SetPos(-9999,-9999) end
+			UI.Hangar_BundlesBtn:UnlinkFromParent(); if UI.ModHangarOpenBtn then UI.ModHangarOpenBtn:UnlinkFromParent() end
 			UI.HangarClientStatsWnd:UnlinkFromParent()
 			self:SetLayerVisible( false, self.layers.TIME )
 			UI.OffersWnd:UnlinkFromParent()
@@ -7585,7 +7585,7 @@ function UI.HangarWnd:UpdateControlsVisibility()
 		self:SetLayerVisible( true, self.layers.PREPARE_CONTROLS_EFFECT )
 		self:SetLayerVisible( false, self.layers.PREVIEW_SHIP_NAME )
 		self:AddChild( UI.Hangar_ShipCustomizationBtn )
-		self:AddChild( UI.Hangar_BundlesBtn ); if UI.ModHangarOpenBtn then self:AddChild( UI.ModHangarOpenBtn ); UI.ModHangarOpenBtn:SetPos(429,156); UI.ModHangarOpenBtn:SetWidth(166); UI.ModHangarOpenBtn:SetHeight(26) end; if UI.ModPanelWnd and not UI.ModPanelWnd._allowShow then UI.ModPanelWnd:UnlinkFromParent() end; if UI.ModBattlePauseBtn then UI.ModBattlePauseBtn:UnlinkFromParent() end
+		self:AddChild( UI.Hangar_BundlesBtn ); if UI.ModHangarOpenBtn then self:AddChild( UI.ModHangarOpenBtn ); UI.ModHangarOpenBtn:SetPos(429,156); UI.ModHangarOpenBtn:SetWidth(166); UI.ModHangarOpenBtn:SetHeight(26) end
 		self:AddChild( UI.HangarClientStatsWnd )
 		self:SetLayerVisible( true, self.layers.TIME )
 		self:AddChild( UI.OffersWnd )
@@ -7598,7 +7598,7 @@ function UI.HangarWnd:UpdateControlsVisibility()
 		self:SetLayerVisible( false, self.layers.PREPARE_CONTROLS_EFFECT )
 		self:SetLayerVisible( false, self.layers.PREVIEW_SHIP_NAME )
 		self:AddChild( UI.Hangar_ShipCustomizationBtn )
-		self:AddChild( UI.Hangar_BundlesBtn ); if UI.ModHangarOpenBtn then self:AddChild( UI.ModHangarOpenBtn ); UI.ModHangarOpenBtn:SetPos(429,156); UI.ModHangarOpenBtn:SetWidth(166); UI.ModHangarOpenBtn:SetHeight(26) end; if UI.ModPanelWnd and not UI.ModPanelWnd._allowShow then UI.ModPanelWnd:UnlinkFromParent() end; if UI.ModBattlePauseBtn then UI.ModBattlePauseBtn:UnlinkFromParent() end
+		self:AddChild( UI.Hangar_BundlesBtn ); if UI.ModHangarOpenBtn then self:AddChild( UI.ModHangarOpenBtn ); UI.ModHangarOpenBtn:SetPos(429,156); UI.ModHangarOpenBtn:SetWidth(166); UI.ModHangarOpenBtn:SetHeight(26) end
 		self:AddChild( UI.HangarClientStatsWnd )
 		self:SetLayerVisible( true, self.layers.TIME )
 		self:AddChild( UI.OffersWnd )

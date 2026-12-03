@@ -2,104 +2,104 @@
 --   AI Director
 -------------------
 AICondition = {
-	ArmorLessThen 	= 1,  -- процентное соотношение корпуса и макс корпуса меньше чем параметр.
+	ArmorLessThen 	= 1,  -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 	ShieldLessThen	= 2,
-	Dist			= 3,  --  расстояние до таржета
-	AngleMoreThen	= 4,  --  угол до таржета
+	Dist			= 3,  --  пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+	AngleMoreThen	= 4,  --  пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	NotInFireSector = 5,
 	DistMore		= 6,
 	DistLess		= 7,
-	VisibleTarget	= 8, 		-- цель жива и трейслайнится
-	Target			= 9, 		-- есть живая цель bot.behavior_targetId
-	NoTarget		= 10, 		-- нет живой цели
-	TargetNotTrace	= 11, 		-- цель (ввсе цели) не на линии огня
-	Behavior		= 12, 		-- у бота включен бехавиор
-	Random			= 13, 		-- если рандом меньше парама то кондишен = валидный
+	VisibleTarget	= 8, 		-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+	Target			= 9, 		-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ bot.behavior_targetId
+	NoTarget		= 10, 		-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
+	TargetNotTrace	= 11, 		-- пїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ) пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
+	Behavior		= 12, 		-- пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+	Random			= 13, 		-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ = пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	EmptyAgroList	= 14,
-	LifeTimeMore	= 15, -- сколько цель живет в мире
-	EnergyLessThen	= 16, -- процентное соотношение
+	LifeTimeMore	= 15, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ
+	EnergyLessThen	= 16, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 }
--- танк с лучом, который "не дает стрелять таржету" на 2/3 постоянно. в радиусе 750м
--- танк от входящего урона кастает на себя супер ресист.
--- снайпер с ракетой - шаром / спавнит лужу сразу под игроком
--- снайпер спавнит неспешный сингуляро-шар
--- ударник - мясо или "поток ракет", в точку где был игрок
--- заградитель с туррелью. (надо разработать систему чтобы он ее ставил только перед игроком, затем уходит  в невидимость)
--- заградитель с замедлялкой в клозе
--- командник мясо? бафер по дамагу (надо разработать систему чтобы он ее ставил только под дамагом)
--- командник стреляет чайн лайтингом. причем сплеш урон растет в доп цель а не падает.
--- диверсант - ставит ядерку, с таймингом и улетает на расстояние безопасное
--- скаут  мясо?  спавнит тень / ворует щит / дает себе  невидимость на 3 секунды без самодиспела
--- рэб отрубает пушки/модули в клозе(1км) и начинает жечь игрока, освободится можно убив/засайленсить РЭБ
+-- пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ" пїЅпїЅ 2/3 пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ 750пїЅ
+-- пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ.
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅ / пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅ
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ", пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. (пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ  пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ? пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ.
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+-- пїЅпїЅпїЅпїЅпїЅ  пїЅпїЅпїЅпїЅ?  пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ / пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ / пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ  пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 3 пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ(1пїЅпїЅ) пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 
 AID = { --ai director
-	update_period 	= 0.1, -- раз в сколько вызываем апдейт
-	next_update		= 0, -- время осталось до следующего апдейта
+	update_period 	= 0.1, -- пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+	next_update		= 0, -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	
 	max_packId = 0,
-	bots = { }, -- список живых ботов
-	packs = { }, -- список паков, внутри таблицы с ид кораблей
-	modules = { },  -- список модулей, которыми управляет AID
-	targets = { },  -- { { entityId = .., pos = ..} ... }, список игроков или целей которые можно пострелять
-	spawnPos = { }, -- места где спавним мобов 
-	maxBots = 25, -- максимум простых ботов (может быть больше на пак)
+	bots = { }, -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+	packs = { }, -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+	modules = { },  -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ AID
+	targets = { },  -- { { entityId = .., pos = ..} ... }, пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+	spawnPos = { }, -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ 
+	maxBots = 25, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ)
 	max_dist = 300,
 	respawnWaveTime = 22,
 	portals = true,
 	warp	= true,
-	bonus_timeout = 0,  -- таймер чтобы сильно много не спавнить бонусов  "с мелочи"
-	bonus_timeout_base =  3,  -- сколько делать задержку между спавнами бонусов
+	bonus_timeout = 0,  -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ  "пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ"
+	bonus_timeout_base =  3,  -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	bonus_enable = true,
 }
 -- AID = {   
 -- max_packId = 1,
--- bots = {  -- список живых ботов
+-- bots = {  -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 		--{
 		--entityId =X , 
 		--packId = X, 
-		--target -- сквозной таржет, сохраняется при смене бехевиаров
-		--avt = <таблица автомата>, 
-		--avt_current = <id в таблица автомата>,  
+		--target -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+		--avt = <пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ>, 
+		--avt_current = <id пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ>,  
 		--avt_stack = ???, 
 		--behavior = XX, 
 		--behavior_targetId = XX, 
 		--behavior_time = Z, 
 		--behavior_targetPos = Vec3 
 		--defName = 
-		--healthMax = макс исло корпуса
+		--healthMax = пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		-- isDead =  true
 		-- pos = Vec3()
-		-- min_dist -- расстояние с которого бот добавляет врагов в агро таблицу - в ОМ
-		--agroTable = { ... { targetId = targetId, startTime = cur_time, lastTime = cur_time, agro = agro, playerId = playerId } }, -- в ОМ
-		--numAgroPlayers -- в ОМ сколько игроков-людей было отмечено в агроТаблице
+		-- min_dist -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅ пїЅпїЅ
+		--agroTable = { ... { targetId = targetId, startTime = cur_time, lastTime = cur_time, agro = agro, playerId = playerId } }, -- пїЅ пїЅпїЅ
+		--numAgroPlayers -- пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		--},  
 --}, 
 -- packs = { idPack = { shipID1, .. },..},
--- modules = { },  -- список модулей, которыми управляет AID
--- targets = {  -- список игроков или целей которые можно пострелять
+-- modules = { },  -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ AID
+-- targets = {  -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		--{ 
 			--entityId = .., 
 			--pos = ..
-			--shield = -- щит на прошлом кадре			
-			--health = --здоровье на прошлом кадре
+			--shield = -- пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ			
+			--health = --пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			--summHP = sh:GetShieldMax() + sh:GetMaxHealth()
 			--isDead = false
 			--pain = 0, 
 			--lastPainUpdate = 0, , 
 		--} ... },  
--- spawnPos = { {entityId1 = .., pos = Vec3, {entityId2 ... }, -- места где спавним мобов
+-- spawnPos = { {entityId1 = .., pos = Vec3, {entityId2 ... }, -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 --
 --}
 
 function AID:OnStart()
-	-- если мы в режиме отладки, то создаем "хак" корабль
+	-- пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅ" пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
  	AID:DebugOnStart()
 	AID.clientFocusPoints = {}
 end
 
 function AID:Init()
 	AID.GameMode = GetCurrentGameMode() -- =GetCurrentGameMode() =ai.Gameplay.FREE_SPACE ==ai.Gameplay.PVE_MISSION
--- ищем на карте все таг поинты с подстрокой в имени "Spawn_AI" и заносим их ID  в таблицу AID.spawnPos
+-- пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ "Spawn_AI" пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ ID  пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ AID.spawnPos
 	for i, v in pairs( GetEntitiesByClass("TagPoint") ) do
 		local tp = Entities[v]
 		if tp and string.match( tp:GetName(), "Spawn_AI" ) then 
@@ -112,11 +112,11 @@ end
 function AID:Update( dt )
 	if not AID.GameMode then 
 		AID.GameMode = GetCurrentGameMode()
-		AID.battlefieldRadius = GetBattlefieldRadius() -- размер карты, чтобы не спавнится за границей
-		AID.battlefieldRadius2 = AID.battlefieldRadius * AID.battlefieldRadius --^2 размер чтобы быстро смотреть расстояния
+		AID.battlefieldRadius = GetBattlefieldRadius() -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+		AID.battlefieldRadius2 = AID.battlefieldRadius * AID.battlefieldRadius --^2 пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	end
 	
-	-- этот блок только в ПВЕ
+	-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ
 	if AID.GameMode == ai.Gameplay.PVE_MISSION then
 		AID:UpdatePain( dt )
 		AID:Portals( dt )
@@ -125,31 +125,31 @@ function AID:Update( dt )
 	AID.next_update = AID.next_update + dt
 	if AID.next_update >= AID.update_period then  
 		---------------------------
-		-- Начало "редкого апдейта" апдейта 
+		-- пїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ" пїЅпїЅпїЅпїЅпїЅпїЅпїЅ 
 		---------------------------
-		-- апдейтим всех ботов
+		-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 		AID:BotsUpdate( AID.next_update )
-		--апдейт модулей
-		AID:UpdateModules( AID.next_update ) -- AID_next_update = AID.next_update несколько  dt
+		--пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+		AID:UpdateModules( AID.next_update ) -- AID_next_update = AID.next_update пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ  dt
 
-		-- что то делаем только в ПВЕ что то только в Фри-Спейс/ мишинскрипт
+		-- пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅ/ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		if AID.GameMode == ai.Gameplay.PVE_MISSION or AID.GameMode == ai.Gameplay.TUTORIAL then 
-			--обновляем таржеты (ПЛЕЕРОВ)
+			--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 			AID:FindTargets()				
-			-- если ботов мало, то создаем еще		
+			-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ		
 			if ( not disable_bots ) then 
-				AID:GenerateBots( AID.next_update )--порождаем врагов	
+				AID:GenerateBots( AID.next_update )--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ	
 			end
-			-- синкронизируем марки-цели в ПВЕ
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ
 			AID:UpdateMarks( AID.next_update ) 
 		else
-			-- апдейт "системы агро"
+			-- пїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ"
 			AID:UpdateAgro( AID.next_update )
 		end
 		AID.next_update = 0
 	end
 
---Debug (дебажная отрисовка)
+--Debug (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 	AID:DebugDraw( dt )
 	if track_id then
 		local target = Entities[ track_id ]
@@ -163,12 +163,12 @@ function AID:Update( dt )
 	end
 end
 
--- Управление агро мобов
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 --bot.agroTable[ targetId ] = { targetId = targetId, startTime = cur_time, lastTime = cur_time, agro = agro, playerId = playerId }
 function AID:UpdateAgro( dt )
 	local cur_time = TimerGetGameTime()
 	local RelationshipTable = SystemGetGlobalObject( "RelationshipTable" )
-	--составляем список всех кораблей - целей на карте
+	--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 	local ships = {}
 	for i, v in pairs( GetAllSpaceShips() ) do
 		local ship = Entities[v]
@@ -183,23 +183,23 @@ function AID:UpdateAgro( dt )
 				break
 			end
 			local b_relationship = b_ship:GetRelationshipGroup()
-			--смотрим есть ли  у бота агро таблица
+			--пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ  пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			if not bot.agroTable then
 				bot.agroTable = {}     --{ targetId = , startTime=,  lastTime = , agro = }
 			end
-			--обнуляем агро, если 20 секунд таржет не был агрессивен
+			--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ 20 пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			for j, agroTarget in pairs( bot.agroTable ) do
 				if cur_time - agroTarget.lastTime > 20 then 
 					bot.agroTable[ j ] = nil
 				end
 			end
-			--добавляем в агро лист тех врагов что рядом, или обновляем их агро 
+			--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ 
 			local min_dist = bot.min_dist and ( bot.min_dist * bot.min_dist ) or ( 150 * 150 )
 			for k, ship in pairs( ships ) do
-				-- если бот не он сам и бот и шип враги...
+				-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ...
 				if ( ship.id ~= bot.entityId ) and ( RelationshipTable:GetRelationship( b_relationship, ship.rel ) == ai.RelatioshipType.ENEMY ) then 
-					if SquareLen( bot.pos, ship.pos ) < min_dist then  -- SquareLen = век3:LengthSq()
-						AID:AddAgro( bot, ship.id, 0, 100 ) -- 0 добавочное агро, 100  минимальное агро
+					if SquareLen( bot.pos, ship.pos ) < min_dist then  -- SquareLen = пїЅпїЅпїЅ3:LengthSq()
+						AID:AddAgro( bot, ship.id, 0, 100 ) -- 0 пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, 100  пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 					end
 				end
 			end
@@ -207,14 +207,14 @@ function AID:UpdateAgro( dt )
 	end
 end
 
--- вызывается из активного Mission:SV_OnSpaceShipDamage( victimIdx, attackers ) 
--- для жертвы смотрим - надо ли добавить агро против агрессора и добавляем
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ Mission:SV_OnSpaceShipDamage( victimIdx, attackers ) 
+-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 function AID:AddAgroByDamage( victimIdx, attackers )
-	local bot = AID:GetBot( victimIdx ) --victimIdx - наш моб?
+	local bot = AID:GetBot( victimIdx ) --victimIdx - пїЅпїЅпїЅ пїЅпїЅпїЅ?
 	if bot then
 		for attacker_, damage in pairs( attackers ) do
 			local attacker = tonumber( attacker_ )
-			-- проверяем есть ли у цели ХП - чтобы считать ее врагом + это не витал поинт (удар-таран об витал поинт засчитываетсякак атака витал-поинта)
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ - пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ + пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅ)
 			local ent = Entities[ attacker ]
 			if ent and ent:GetMaxHealth() > 0 and ( not( Def[ ent:GetDefName() ].class == "VitalPoint" ) ) then
 				AID:AddAgro( bot, attacker, damage )
@@ -223,23 +223,23 @@ function AID:AddAgroByDamage( victimIdx, attackers )
 	end
 end
 
--- добавляем|обновляем боту bot запись о новом агрессоре,  +время агрессии +размер агро,  min_agro - агро не может быть меньше этого типа выставить мин
--- disablePackAgro - не вызывать агро для членов сквада
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ|пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ bot пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ,  +пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ +пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ,  min_agro - пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
+-- disablePackAgro - пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 function AID:AddAgro( bot, targetId, agro, min_agro_, disablePackAgro ) -- 
 	if bot and targetId then
 		local min_agro = min_agro_ and min_agro_ or 0
-		-- только враги растят агро! 
+		-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ! 
 		local ship = AID:GetShip( bot )
 		local shipAgressor = Entities[ targetId ]
 		if 	shipAgressor and ship and 
 			ai.Relationship:GetRelationship( shipAgressor:GetRelationshipGroup(), ship:GetRelationshipGroup() ) == ai.RelatioshipType.ENEMY then
 			local cur_time = TimerGetGameTime()
-			if not bot.agroTable then -- мало ли... еще не создали
+			if not bot.agroTable then -- пїЅпїЅпїЅпїЅ пїЅпїЅ... пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				bot.agroTable = {}     --{ targetId = , startTime=,  lastTime = , agro = }
 			end
 			if not bot.agroTable[ targetId ] then
-			-- вставляем в агро таблицу новый источник агро (если его еще не было)
-				-- а не игрок живой ли это?
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ)
+				-- пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ?
 				local playerId = shipAgressor:GetPlayerIdx()
 				playerId = ( playerId >= 0 ) and playerId or nil
 --[[ 									local  h_players = GetAllPlayersInfo()
@@ -253,18 +253,18 @@ function AID:AddAgro( bot, targetId, agro, min_agro_, disablePackAgro ) --
 									end			 ]]
 									--=Def[ shipAgressor:GetDefName() ].signature
 									--=ai.Signature.HUGE
-				local isHuge = Def[ shipAgressor:GetDefName() ].signature and Def[ shipAgressor:GetDefName() ].signature == ai.Signature.HUGE -- для супер бафа против худже
+				local isHuge = Def[ shipAgressor:GetDefName() ].signature and Def[ shipAgressor:GetDefName() ].signature == ai.Signature.HUGE -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 				bot.agroTable[ targetId ] = { targetId = targetId, startTime = cur_time, lastTime = cur_time, agro = agro, playerId = playerId, isHuge = isHuge }
 			elseif agro then
-				--добавляем агро, обновляем время
+				--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 				bot.agroTable[ targetId ].agro = bot.agroTable[ targetId ].agro + agro
 				bot.agroTable[ targetId ].lastTime = cur_time
 			end
 			if min_agro then
-				--выставляем "минимум" агро если надо 
+				--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ" пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ 
 				bot.agroTable[ targetId ].agro = ( bot.agroTable[ targetId ].agro > min_agro ) and bot.agroTable[ targetId ].agro or min_agro
 			end
-			-- расскажем друганам что на нас напали!
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ!
 			if #AID.packs[ bot.packId ] > 1 and not( disablePackAgro ) then
 				for i, v in pairs( AID.packs[ bot.packId ] ) do
 					local comrad = AID:GetBot( v )
@@ -277,7 +277,7 @@ function AID:AddAgro( bot, targetId, agro, min_agro_, disablePackAgro ) --
 	end
 end
 
--- удаляем цель из всех агро таблиц
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 function AID:AgroRemoveTargetId( targetId )
 	for i, bot in pairs( AID.bots ) do
 		if bot.agroTable and bot.agroTable[ targetId ] then
@@ -288,28 +288,28 @@ end
 
 
 
-		--апдейт модулей
-function AID:UpdateModules( AID_next_update ) -- AID_next_update = AID.next_update несколько  dt
+		--пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+function AID:UpdateModules( AID_next_update ) -- AID_next_update = AID.next_update пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ  dt
 		for i, m in pairs( AID.modules ) do --m = { shipId = ship:GetId(), moduleN = i, AIRules = Def[m:GetDefName()].AIRules, update_time = 0, }
 			if m and m.shipId then 
 				m.update_time = m.update_time + AID_next_update
-				--пришло время апдейтить модуль
+				--пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 				if  m.AIRules.period and m.update_time >= m.AIRules.period then 
 					local ship = Entities[ m.shipId ] 
-					--корабль есть, он не мертв, модуль есть, условия активации есть
+					--пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 					if ship and ( not ship:IsDead() ) and ship:GetModule( m.moduleN ) and m.AIRules.conditions
-						and not ( ship:GetModule( m.moduleN ):IsCoolingDown() ) and not ( ship:GetModule( m.moduleN ):IsActive() ) then --оставил проверки для быстродействия, можно закомментить
-						if AID:IsConditionsValid( ship, m.AIRules.conditions, m.bot ) then -- условия активации совпадают
+						and not ( ship:GetModule( m.moduleN ):IsCoolingDown() ) and not ( ship:GetModule( m.moduleN ):IsActive() ) then --пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+						if AID:IsConditionsValid( ship, m.AIRules.conditions, m.bot ) then -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 							local result = false
 							if m.AIRules.useTargetModule then
-								--активация модуля типа с прицеливанием (фиринг модуле), возвращает успешность применения
+								--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ), пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 								result = ship:AI_ActivateModule( m.moduleN )
 							else
-								-- активация просто модуля, возвращает успешность применения
+								-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 								result = ship:SV_ActivateModule( m.moduleN )
 							end
 							
-							-- вызов "луа функции" из модуля, если модуль смог сработать
+							-- пїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ" пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 							if result and m.AIRules.func and AID[ m.AIRules.func ] then
 								AID[ m.AIRules.func ]( ship, m.bot, m.AIRules.func_params )
 							end
@@ -326,7 +326,7 @@ function AID:UpdateModules( AID_next_update ) -- AID_next_update = AID.next_upda
 end
 
 function AID:BotsUpdate( dt )
-	--поведение ботов
+	--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 	local numBots = 0
 	if AID.bonus_timeout > 0 then
 		AID.bonus_timeout = AID.bonus_timeout - dt
@@ -339,7 +339,7 @@ function AID:BotsUpdate( dt )
 				AID:BotUpdate( bot, ship, dt )
 			elseif ( ship and ship:IsDead() and ( not bot.isDead ) ) or ( not bot.isDead ) then
 				AID:OnBotDeath( bot )
-				-- как то удалить надо мертвого бота
+				-- пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 			end
 		end
 	end
@@ -355,8 +355,8 @@ end
 
 
 function AID:UpdateMarks( dt )
--- создание таблицы для отрисовки худа
--- Primary objectives (золотые)
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
+-- Primary objectives (пїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 	if ( Game_IsServer() ) or ( not Game_IsClient() ) then  
 		local clientFocusPoints = {}  --AID.clientFocusPoints
 		if PvE_Mission and PvE_Mission.aPhases and PvE_Mission.nCurPhase > 0 and PvE_Mission.aPhases[ PvE_Mission.nCurPhase ].tId then
@@ -366,12 +366,12 @@ function AID:UpdateMarks( dt )
 				local o = Entities[ v ]
 				if o then
 					local defName = o:GetDefName()
-					local need_attack = Def[defName].damageable and not ( Def[defName].class == "VitalPoint" ) and true or false -- цель можно атаковать ботам!
+					local need_attack = Def[defName].damageable and not ( Def[defName].class == "VitalPoint" ) and true or false -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ!
 					table.insert( clientFocusPoints, { pos = o:GetPos(), id = o:GetId(), networkId = o:GetNetworkId(), defName = defName, need_attack = need_attack, main_obj = true } )
 				end
 			end
 		end
-		-- secondry objectives (синие)
+		-- secondry objectives (пїЅпїЅпїЅпїЅпїЅ)
 		if PvE_Mission.aAdditionalTargetId and #PvE_Mission.aAdditionalTargetId > 0 then
 			for i, v in pairs( PvE_Mission.aAdditionalTargetId ) do
 				local o = Entities[ v ]
@@ -379,13 +379,13 @@ function AID:UpdateMarks( dt )
 					local defName = o:GetDefName()
 					local RelationshipTable = SystemGetGlobalObject( "RelationshipTable" )
 					local is_enemy = RelationshipTable:GetRelationship( o:GetRelationshipGroup(), 2 ) == 2
-					local need_attack = Def[defName].damageable and not ( Def[defName].class == "VitalPoint" ) and is_enemy and true or false -- цель можно атаковать ботам!
+					local need_attack = Def[defName].damageable and not ( Def[defName].class == "VitalPoint" ) and is_enemy and true or false -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ!
 					table.insert( clientFocusPoints, { pos = o:GetPos(), id = o:GetId(), networkId = o:GetNetworkId(), defName = defName, need_attack = need_attack, main_obj = false } )
 				end
 			end
 		end
 		
-		-- смотрим надо ли синхронизировать клиент
+		-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		local res = false
 		if clientFocusPoints and AID.clientFocusPoints and #clientFocusPoints ~= #AID.clientFocusPoints then 
 			res = true
@@ -399,8 +399,8 @@ function AID:UpdateMarks( dt )
 		end
 
 	if PvE_Mission.bFocusPoints == true then				
-		--синхронизируем клиент
-		-- с задержкой, так как на клиенте объект может еще не существовать.
+		--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+		-- пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 		if AID.clientFocusPoints_syncTimeout and AID.clientFocusPoints_syncTimeout > 0 then
 			AID.clientFocusPoints_syncTimeout = AID.clientFocusPoints_syncTimeout - dt
 			if AID.clientFocusPoints_syncTimeout <= 0 then
@@ -420,7 +420,7 @@ function AID:UpdateMarks( dt )
 			end
 		end
 	end
-		-- записываемся на синхронизацию с задержкой
+		-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		if res then 
 			AID.clientFocusPoints_syncTimeout = 0.25
 			AID.clientFocusPoints = clientFocusPoints
@@ -462,7 +462,7 @@ function CL_FocusPointsAdd( networkId, mark_type )
 				--UI.HudObjectsMarksWnd:AddMark( v, mark_type_ ) --=UI.HudObjectsMarksWnd.objTypes				
 				--UI:ShowHudMarkNotify( v, true )
 				
-				--теперь это все и в Mission:CL_OnUpdate( dt )
+				--пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅ пїЅ Mission:CL_OnUpdate( dt )
 				ent_mark.id = v
 				UI:ShowHudMarkNotify( v, mark_type )  --
 			else 
@@ -476,9 +476,9 @@ end
 
 
 
---разные поведения ботов
-AID.Dive = {}  -- поведение: пролет - пикирование "мимо игрока"
---находим точку позади врага и летим в нее
+--пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+AID.Dive = {}  -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ: пїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ"
+--пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ
 function AID.Dive:Start( ship, bot, param )
 	if lua_debug then dprint("AID.Dive:Start") end
 	local res = false
@@ -491,7 +491,7 @@ function AID.Dive:Start( ship, bot, param )
 		bot.behavior_targetId = targetId
 		local t = Entities[ bot.behavior_targetId ]
 		if t then 
-			-- пока ищем простую точку, без учета камней и без нормальной длины пути "за игроком", всегда под игроком.
+			-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ "пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ", пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 			--local d =(t:GetPos() - ship:GetPos() + Vec3( 0, -50, 0 )):GetNormalized()
 			bot.behavior_targetPos = ship:GetPos() + (t:GetPos() - ship:GetPos() + Vec3( 0, dist, 0 )):GetNormalized() * ( #(t:GetPos() - ship:GetPos()) + fly_from_player )
 			local ent, pos, normal = TraceLine( ship:GetPos(), bot.behavior_targetPos, true )
@@ -503,7 +503,7 @@ function AID.Dive:Start( ship, bot, param )
 				end
 			end
 			
-			--ship:AI_NewOrder( ai.AiOrder.ENTITY_ATTACK, ai.AiTargetType.ENTITY, t ) -- типа чтобы корабль залочил таржет
+			--ship:AI_NewOrder( ai.AiOrder.ENTITY_ATTACK, ai.AiTargetType.ENTITY, t ) -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			--ship:AI_Attack( t )
 			ship:AI_NewOrderPos( ai.AiOrder.MOVE, ai.AiTargetType.POSITION, bot.behavior_targetPos ) --s:AI_NewOrderPos( ai.AiOrder.RETREAT_TO_POINT, ai.AiTargetType.POSITION, s:GetPos() )
 			
@@ -521,23 +521,23 @@ function AID.Dive:Start( ship, bot, param )
 	end
 	return res
 end
---проверяем не пора ли закончить, то есть не слишком ли мы близко к точке.
+--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ.
 function AID.Dive:Update( dt, ship, bot )
 	--local behavior_time = bot.behavior_time
 	bot.behavior_time = bot.behavior_time + dt
 	local behavior_maxtime = 30
 	local behavior_delta_target = 22
 	local pos = ship:GetPos()
-	if ( #( pos - bot.behavior_targetPos ) < behavior_delta_target ) or ( bot.behavior_time > behavior_maxtime ) or    -- прилетели  или  летим оч долго или
-				( dt > 0 and bot.behavior_time > 1 and bot.behavior_pos and #( bot.behavior_pos - pos ) / ( dt ) < 1 ) then -- стоим на месте
-		-- переходим из этого поведения в другое
+	if ( #( pos - bot.behavior_targetPos ) < behavior_delta_target ) or ( bot.behavior_time > behavior_maxtime ) or    -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ  пїЅпїЅпїЅ  пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
+				( dt > 0 and bot.behavior_time > 1 and bot.behavior_pos and #( bot.behavior_pos - pos ) / ( dt ) < 1 ) then -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+		-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		AID:SetNewBehavior( ship, bot )
 	end
 	bot.behavior_pos = pos
 end
 
 
-AID.DefendShip = {}  -- поведение: охранять другой корабль, bot.config.behavior_guardEntityId или(исключающее) который "первее в паке" если такого в паке нет, то вернем false
+AID.DefendShip = {}  -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ: пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, bot.config.behavior_guardEntityId пїЅпїЅпїЅ(пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ) пїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ" пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ false
 AID.DefendShip.DURATION = 3
 function AID.DefendShip:Start( ship, bot, param )
 	if lua_debug then dprint( "AID.DefendShip:Start" ) end
@@ -550,19 +550,19 @@ function AID.DefendShip:Start( ship, bot, param )
 	end
 
 	local res = false
-	local masterId = nil  -- на выходе тут получим айди кого охранять либо нил
+	local masterId = nil  -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 	local master = nil
-	if bot.config and bot.config.behavior_guardEntityId then  -- охрана конкретного парня из конфига (босса ОW)
+	if bot.config and bot.config.behavior_guardEntityId then  -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅ пїЅW)
 		masterId = bot.config.behavior_guardEntityId
 		master = Entities[ masterId ]
-		if not ( master and not master:IsDead() ) then -- если мастер мертв то он не катит
+		if not ( master and not master:IsDead() ) then -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			masterId = nil
 		end
-	else  -- охрана другого моба из той же группы
-		if bot and bot.packId and AID.packs[ bot.packId ] then -- возьмем пак бота и пройдемся по нему, разберемся, кто живой, кого охранять... 
+	else  -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+		if bot and bot.packId and AID.packs[ bot.packId ] then -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ... 
 			for i, v in pairs( AID.packs[ bot.packId ] ) do
 				if bot.entityId == v then
-					break -- охраняем только более главный корабль, а главный тот кто первый встретился, если дошли до себя то охранять больше некого
+					break -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 				end
 				master = Entities[ v ]
 				if master and not master:IsDead() then
@@ -573,10 +573,10 @@ function AID.DefendShip:Start( ship, bot, param )
 		end
 	end
 	if masterId and master then
-		--ship:AI_NewOrder( ai.AiOrder.ENTITY_DEFEND, ai.AiTargetType.ENTITY, master ) -- не стреляет
-		--ship:AI_NewOrder( ai.AiOrder.PLAYER_DEFEND, ai.AiTargetType.ENTITY, master ) -- не летает
+		--ship:AI_NewOrder( ai.AiOrder.ENTITY_DEFEND, ai.AiTargetType.ENTITY, master ) -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+		--ship:AI_NewOrder( ai.AiOrder.PLAYER_DEFEND, ai.AiTargetType.ENTITY, master ) -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		local masterBot = AID:GetBot( masterId )
-		-- высчитываем точку назначения через 3 секунды
+		-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ 3 пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		local dist = master.GetLinearVelocity and #master:GetLinearVelocity() * AID.DefendShip.DURATION or 50 * AID.DefendShip.DURATION
 		local targetPos = nil
 		if masterBot and masterBot.behavior_guardPos then
@@ -589,23 +589,23 @@ function AID.DefendShip:Start( ship, bot, param )
 		if bot.config and bot.config.shift_from_entity then
 			bot.behavior_targetPos = targetPos + bot.config.shift_from_entity
 		else
-			--выставляем место назначения нашего бота, где то рядом с мастер ботом
-			-- masterBot -- запоминает где относительно его конкретно этот моб тусит
+			--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+			-- masterBot -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			local shift = nil
-			masterBot.childBotsPos = masterBot.childBotsPos or {}  -- мастер боту создаем таблицу аддов если ее не было
-			for ind, childBotPos in pairs( masterBot.childBotsPos ) do   -- смотрим может уже считали шифт адда относительно мастера
+			masterBot.childBotsPos = masterBot.childBotsPos or {}  -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ
+			for ind, childBotPos in pairs( masterBot.childBotsPos ) do   -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				if childBotPos.id == bot.entityId then
 					shift = childBotPos.shift
 					break
 				end
 			end
-			if not shift then  -- если не считали еще, то считаем и записываем
+			if not shift then  -- пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				local a = math.random() * 3.14159 * 2
 				local r = 30
-				shift = Vec3( r * math.sin( a ), math.random( 2 * r ) - r, r * math.cos( a ) ) -- размещаем всех на цилиндре вокруг
+				shift = Vec3( r * math.sin( a ), math.random( 2 * r ) - r, r * math.cos( a ) ) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 				table.insert( masterBot.childBotsPos, { shift = shift, id = bot.entityId } )
 			end
-			bot.behavior_targetPos = targetPos + shift  -- выставляем финальную точку
+			bot.behavior_targetPos = targetPos + shift  -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 		end
 		ship:AI_NewOrderPos( ai.AiOrder.MOVE, ai.AiTargetType.POSITION, bot.behavior_targetPos )
 	--=ai.AiOrder.SQUAD_PURSUIT
@@ -622,7 +622,7 @@ function AID.DefendShip:Update( dt, ship, bot )
 	bot.behavior_time = bot.behavior_time + dt
 	local master = Entities[ bot.behavior_masterId ]
 	if master and ( not master:IsDead() ) and bot.behavior_time < AID.DefendShip.DURATION then
-		-- проще каждый раз бехевиор запускать чем обновлять точку цели раз в кадр
+		-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ
 --[[ 		if #( bot.behavior_targetPos - ship:GetPos() ) < 30 then  -- or #( master:GetPos() - ship:GetPos() ) > 40
 			bot.behavior_targetPos = master:GetPos()+ master:GetDir() * 100 + Vec3(60, 0 ,0 )
 			ship:AI_NewOrderPos( ai.AiOrder.MOVE, ai.AiTargetType.POSITION, bot.behavior_targetPos )
@@ -634,11 +634,11 @@ end
 
 
 
-AID.DefendPlayerShip = {} -- защита игрока
+AID.DefendPlayerShip = {} -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 function AID.DefendPlayerShip:Start( ship, bot, param )
 	if lua_debug then dprint( "AID.DefendPlayerShip:Start" ) end
 	local res = false
-	local masterId = bot.behavior_targetId  -- на выходе тут получим айди кого охранять либо нил
+	local masterId = bot.behavior_targetId  -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 	local master = masterId and Entities[ masterId ] or nil
 	if ( not master ) or ( master and master:IsDead() ) then 
 		for i, v in pairs( AID.targets ) do
@@ -649,8 +649,8 @@ function AID.DefendPlayerShip:Start( ship, bot, param )
 		end
 	end
 	if masterId and master then
-		--ship:AI_NewOrder( ai.AiOrder.ENTITY_DEFEND, ai.AiTargetType.ENTITY, master ) -- не стреляет
-		--ship:AI_NewOrder( ai.AiOrder.PLAYER_DEFEND, ai.AiTargetType.ENTITY, master ) -- не летает
+		--ship:AI_NewOrder( ai.AiOrder.ENTITY_DEFEND, ai.AiTargetType.ENTITY, master ) -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+		--ship:AI_NewOrder( ai.AiOrder.PLAYER_DEFEND, ai.AiTargetType.ENTITY, master ) -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		bot.behavior_targetPos = master:GetPos()+ master:GetDir() * 35 + Vec3(60, 0 ,0 )
 		ship:AI_NewOrderPos( ai.AiOrder.MOVE, ai.AiTargetType.POSITION, bot.behavior_targetPos )
 		bot.behavior_targetId = masterId
@@ -678,24 +678,24 @@ function AID.DefendPlayerShip:Update( dt, ship, bot )
 end
 
 ------------------------------------------------------------------------------
--- Преследование корабля
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 AID.HuntShip = {} -- 
--- у корабля может быть цель -- охота на корабль (например полиция на игрока)
--- если цель далеко - бросаем все и летим к ней,
--- иногда видим даже невидимку и летим к ней (к месту где была цель)
--- добавляем в агро нашу цель +1000  иногда (если агро лист не пуст)
--- должен быть таймер -- когда долго нет цели, переход на деспавн но это видимо на уровне автомата надо делать, а не здесь
+-- пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ)
+-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ,
+-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ (пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ)
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ +1000  пїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ)
+-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 function AID.HuntShip:Start( ship, bot, param )
 	if lua_debug then dprint( "AID.HuntShip:Start" ) end
 	local res = false
-	local masterId = bot.targetId  -- на выходе тут получим айди кого охранять либо нил
+	local masterId = bot.targetId  -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 	local master = masterId and Entities[ masterId ] or nil
-	if masterId and master then  -- цель существует
-		if TimerGetGameTime() - bot.spawn_timer < bot.behavior_ttl then  -- бот живет меньше отведеного времени			 
-			--ship:AI_NewOrder( ai.AiOrder.ENTITY_DEFEND, ai.AiTargetType.ENTITY, master ) -- не стреляет
-			--ship:AI_NewOrder( ai.AiOrder.PLAYER_DEFEND, ai.AiTargetType.ENTITY, master ) -- не летает
-			AID:AddAgro( bot, masterId, 100 ) -- обноввляем агро, так как цель есть, чтобы не улетел корабль-охотник
-			if (( master:GetPos() - bot.pos ):LengthSq() > 62500 ) then -- дальше 2.5 км
+	if masterId and master then  -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+		if TimerGetGameTime() - bot.spawn_timer < bot.behavior_ttl then  -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ			 
+			--ship:AI_NewOrder( ai.AiOrder.ENTITY_DEFEND, ai.AiTargetType.ENTITY, master ) -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+			--ship:AI_NewOrder( ai.AiOrder.PLAYER_DEFEND, ai.AiTargetType.ENTITY, master ) -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+			AID:AddAgro( bot, masterId, 100 ) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+			if (( master:GetPos() - bot.pos ):LengthSq() > 62500 ) then -- пїЅпїЅпїЅпїЅпїЅпїЅ 2.5 пїЅпїЅ
 				bot.behavior_targetPos = master:GetPos()+ master:GetDir() * 35 + Vec3(60, 0 ,0 )   --!!!
 				ship:AI_NewOrderPos( ai.AiOrder.MOVE, ai.AiTargetType.POSITION, bot.behavior_targetPos )
 			end
@@ -720,23 +720,23 @@ end
 
 
 ------------------------------------------------------------------------------
--- экшин поведение "прятаться" 
+-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ" 
 AID.Hide = {} 
---  1 летим за камень
---  2 если камень не обнаружен, то по дигонали от цели
+--  1 пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+--  2 пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ
 function AID.Hide:Start( ship, bot, param )
 	if lua_debug then dprint("AID.Hide:Start") end
 	local res = false
-	-- тут живет корабль от которого прячемся. пока это первый корабль в списке, но потом надо выбрать тот который ближе к нам из  тех что стреляют  по нам
+	-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅпїЅ  пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ  пїЅпїЅ пїЅпїЅпїЅ
 	bot.behavior_targetId = AID:GetTargetForBot( ship, bot )
 	local target = bot.behavior_targetId and Entities[ bot.behavior_targetId ] or nil
 	-- target     ===  bot.behavior_targetId --
-	--bot.behavior_targetPos -- место где корабль должен прятаться
+	--bot.behavior_targetPos -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	if ship and target then
-		--ищем другана за спиной которого мождно спрятаться
+		--пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		local allypos = AID:GetAllyHideSpot( ship, bot, 350, target:GetPos(), nil  ) --( my_ship, my_bot, maxDist2Hide, targetPos, dist2Target  )
 		if not allypos then
-			bot.behavior_targetPos = HideSpot( ship, target ) -- ищем валидное место "прятаться" за камнем
+			bot.behavior_targetPos = HideSpot( ship, target ) -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ" пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		else 
 			bot.behavior_targetPos = allypos
 			if lua_debug then
@@ -747,9 +747,9 @@ function AID.Hide:Start( ship, bot, param )
 		if  not bot.behavior_targetPos then 
 			local dir = ( ship:GetPos() - target:GetPos() ):GetNormalized() 
 			local add = Vec3(0,0,0)
-			CrossProduct( dir, Vec3( 1, 0, 0 ), add )  -- тут в add перпендикуляр ветору корабль - цель
-			bot.behavior_targetPos = 45 * ( dir + add ) + ship:GetPos() --  под 45градусов кудато отлетает  --!!! по хорошему надо перенаправлять ближе к центру
-			if #bot.behavior_targetPos > 750 then -- если улетаем куда то вдаль, то лучше лететь назад вниз/вверх
+			CrossProduct( dir, Vec3( 1, 0, 0 ), add )  -- пїЅпїЅпїЅ пїЅ add пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅ
+			bot.behavior_targetPos = 45 * ( dir + add ) + ship:GetPos() --  пїЅпїЅпїЅ 45пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ  --!!! пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+			if #bot.behavior_targetPos > 750 then -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅ
 				if #( ship:GetPos() - Vec3( 0, 200, 0 )) <  #( ship:GetPos() - Vec3( 0, -200, 0 ) ) then
 					bot.behavior_targetPos = Vec3( 0, 200, 0 )
 				else 
@@ -758,9 +758,9 @@ function AID.Hide:Start( ship, bot, param )
 			end
 			--table.insert( AID.debug_draw, { draw_type = 1, p1 = ship:GetPos(), p2 = bot.behavior_targetPos, color = 20} )
 		else
-			-- если прятаться назначено "рядом", то немного летим "дальше"
+			-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅ", пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅ"
 			if #( bot.behavior_targetPos - ship:GetPos() ) < 110 then 
-				bot.behavior_targetPos = bot.behavior_targetPos + ( bot.behavior_targetPos - ship:GetPos() ):GetNormalized() * 30 -- чуть чуть дальше пролетаем, если где то рядом
+				bot.behavior_targetPos = bot.behavior_targetPos + ( bot.behavior_targetPos - ship:GetPos() ):GetNormalized() * 30 -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			end
 		end
 		if bot.behavior_targetPos then 
@@ -775,26 +775,26 @@ function AID.Hide:Start( ship, bot, param )
 end
 function AID.Hide:Update( dt, ship, bot )
 	bot.behavior_time = bot.behavior_time + dt
-	local min_hide_time = 2  -- не может этот экшин длиться меньше.
-	local max_hide_time = 5  -- не может этот экшин длиться дольше.
-	local epsilon_to_pos = 12  -- *10 метров до точки считаем что долетели.
+	local min_hide_time = 2  -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ.
+	local max_hide_time = 5  -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ.
+	local epsilon_to_pos = 12  -- *10 пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 	local master = Entities[ bot.behavior_targetId ]
-	-- если цель еще жива или мы не долетели до точки назначения или мы летели слишком не долго, то
+	-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ
 	if  ( min_hide_time > bot.behavior_time )
 		or ( master and ( not master:IsDead() ) and #( bot.behavior_targetPos - ship:GetPos() ) > epsilon_to_pos and bot.behavior_time < max_hide_time ) then
 		-- do fly_from_player
 	else
-		-- вроде как пора заняться чем то еще
+		-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ
 		AID:SetNewBehavior( ship, bot )
 	end
 end
 
 
--- специальное поведение "моб выставляет портал и ждет пока он зарядится" как гоблин в диабло
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ" пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 AID.EscapeByPortal = {} 
 function AID.EscapeByPortal:Start( ship, bot, param )
 	if lua_debug then dprint("AID.EscapeByPortal:Start") end
-	-- порождаем портал
+	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
  	local g = ai.Spawn( "PvE_Gen_Portal" )
 	if g and ship then
 		bot.PortalId = g:GetId()
@@ -816,12 +816,12 @@ function AID.EscapeByPortal:Start( ship, bot, param )
 	 end 
 end
 
---  апдейт
+--  пїЅпїЅпїЅпїЅпїЅпїЅ
 function AID.EscapeByPortal:Update( dt, ship_, bot )
 	bot.behavior_time = bot.behavior_time + dt
 	local ship = Entities[ bot.entityId ]
-	if bot.behavior_time > bot.behavior_timeEnd then  -- в эвентах заканчивать будем при 30 -- другой проверяльщик этого же таймера в апдейте евента
-	-- успех моба 		
+	if bot.behavior_time > bot.behavior_timeEnd then  -- пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ 30 -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+	-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ 		
 		if ship and  ( not ship:IsDead() ) and ( not bot.removed ) then
 			bot.removed = true
 			AID:RemoveShip( ship, bot.entityId ) -- Mission:SV_OnSpaceShipKill( bot.entityId, {} ) + ship:Remove()
@@ -834,7 +834,7 @@ function AID.EscapeByPortal:Update( dt, ship_, bot )
 	end
 end
 
--- вызываем если бехевиор был прерван. например смертью
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 function AID.EscapeByPortal:Cancel( bot )
 	local e = bot.PortalId and Entities[ bot.PortalId ]
 	if e then 
@@ -842,7 +842,7 @@ function AID.EscapeByPortal:Cancel( bot )
 		e:Remove()
 	end
 end
----- если сюда попали, то самоубиваемся
+---- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 AID.DieAndBlow = {} 
 function AID.DieAndBlow:Start( ship, bot, param )
 	if lua_debug then dprint("AID.DieAndBlow:Start") end
@@ -851,18 +851,18 @@ function AID.DieAndBlow:Start( ship, bot, param )
 	bot.behavior_time = 0
 	return true
 end
---  апдейт
+--  пїЅпїЅпїЅпїЅпїЅпїЅ
 function AID.DieAndBlow:Update( dt, ship_, bot )
 end
 
 
 
 
--- экшин поведение "выбрать цель"  мгновенное
+-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ"  пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 AID.FindTarget = {} 
 function AID.FindTarget:Start( ship, bot, param )
 	if lua_debug then dprint("AID.FindTarget:Start") end
-	-- тут живет корабль от которого прячемся. пока это первый корабль в списке, но потом надо выбрать тот который ближе к нам из  тех что стреляют  по нам
+	-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅпїЅ  пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ  пїЅпїЅ пїЅпїЅпїЅ
 	local res = AID:GetTargetForBot( ship, bot ) --target_type ??
 	if res == bot.behavior_targetId then 
 		res = false
@@ -872,17 +872,17 @@ function AID.FindTarget:Start( ship, bot, param )
 		bot.behavior_time = 0
 		local t = Entities[ bot.behavior_targetId ]
 		if t then 
-			ship:AI_NewOrder( ai.AiOrder.ENTITY_ATTACK, ai.AiTargetType.ENTITY, t ) -- типа чтобы корабль залочил таржет
+			ship:AI_NewOrder( ai.AiOrder.ENTITY_ATTACK, ai.AiTargetType.ENTITY, t ) -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		end
 	end
 	return res
 end
--- в следующий апдейт выходим из этого экшина
+-- пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 function AID.FindTarget:Update( dt, ship, bot )
 	AID:SetNewBehavior( ship, bot )
 end
 
--- экшин поведение "лететь на цель" 
+-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ" 
 AID.FlyToDistanceShoot = {} 
 function AID.FlyToDistanceShoot:Start( ship, bot, param )
 	if lua_debug then dprint("AID.FlyToDistanceShoot:Start") end
@@ -893,19 +893,19 @@ function AID.FlyToDistanceShoot:Start( ship, bot, param )
 		local dist = param or 250
 		local shiftFromRock = 8
 		
-				--ищем другана за спиной которого мождно спрятаться
+				--пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		local allypos = AID:GetAllyHideSpot( ship, bot, 250, enemy_pos, dist  ) --( my_ship, my_bot, maxDist2Hide, targetPos, dist2Target  )
 		if not allypos then
-			-- если не нашли то просто летим прочь
+			-- пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			bot.behavior_targetPos = ( my_pos - enemy_pos ):GetNormalized() * ( dist - #( my_pos - enemy_pos ) ) + my_pos
-			local ent, pos, normal = TraceLine( enemy_pos, bot.behavior_targetPos, true ) -- проверка может там камень и туда лететь не стоит
-			-- если оперируем внутри карты то летим 
+			local ent, pos, normal = TraceLine( enemy_pos, bot.behavior_targetPos, true ) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+			-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ 
 			if ( pos and AID.battlefieldRadius2 and pos:LengthSq() < AID.battlefieldRadius2 ) or ( pos and ( not AID.battlefieldRadius2 )) then
 				bot.behavior_targetPos = pos + normal * shiftFromRock
-				--!!!  else    написать код, который вибирает точку слева или справа от врага на расстоянии dist, ту которая ближе к центру, сейчас не пишу чтобы версию не сломать перед эвентом, но фича нужна
-			else  -- пока почти тоже самое но низ-верх это по простому, но право лево возможно меньше путает игрока
+				--!!!  else    пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ dist, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+			else  -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ-пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 				bot.behavior_targetPos = enemy_pos + ( enemy_pos - my_pos ):GetNormalized() * dist + Vec3( 0, ( -50 ) * my_pos.y / math.abs( my_pos.y ) ,0 )
-				ent, pos, normal = TraceLine( enemy_pos, bot.behavior_targetPos, true ) -- проверка может там камень и туда лететь не стоит
+				ent, pos, normal = TraceLine( enemy_pos, bot.behavior_targetPos, true ) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 				if pos then
 					bot.behavior_targetPos = pos + normal * shiftFromRock
 				end
@@ -926,7 +926,7 @@ function AID.FlyToDistanceShoot:Start( ship, bot, param )
 		return false
 	end
 end
--- в следующий апдейт выходим из этого экшина
+-- пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 function AID.FlyToDistanceShoot:Update( dt, ship, bot )
 	bot.behavior_time = bot.behavior_time + dt
 	
@@ -935,18 +935,18 @@ function AID.FlyToDistanceShoot:Update( dt, ship, bot )
 	end
 end
 
--- экшин поведение "стрелять цель" 
+-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ" 
 AID.DistanceShoot = {} 
 function AID.DistanceShoot:Start( ship, bot, param )
 	if lua_debug then dprint("AID.DistanceShoot:Start") end
-	-- попытаться выбрать более точную цель
+	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 	local targetId = AID:GetTargetForBot( ship, bot ) --target_type ??
 	local target = nil
 	if targetId then 
 		bot.behavior_targetId = targetId
 		target = Entities[ bot.behavior_targetId ]
 		--if target then 
-			--ship:AI_NewOrder( ai.AiOrder.ENTITY_ATTACK, ai.AiTargetType.ENTITY, t ) -- типа чтобы корабль залочил таржет
+			--ship:AI_NewOrder( ai.AiOrder.ENTITY_ATTACK, ai.AiTargetType.ENTITY, t ) -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			--sys.out( "ship:AI_NewOrder ENTITY_ATTACK: " .. tostring( bot.behavior_targetId ) )
 		--end
 	end
@@ -954,9 +954,9 @@ function AID.DistanceShoot:Start( ship, bot, param )
 		bot.behavior_targetPos = ship:GetPos()
 		--ship:AI_NewOrderPos( ai.AiOrder.MOVE, ai.AiTargetType.POSITION, bot.behavior_targetPos )		
 		--if new_target and bot.old_behavior == "DistanceShoot" then
-			ship:AI_NewOrder( ai.AiOrder.SELF_DEFEND, ai.AiTargetType.ENTITY, ship ) -- типа чтобы корабль стоял на месте и крутился носом
+			ship:AI_NewOrder( ai.AiOrder.SELF_DEFEND, ai.AiTargetType.ENTITY, ship ) -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			if target then
-				ship:AI_Attack( target ) --Вызывать только в режиме защиты.  для атаки конкретного игрока
+				ship:AI_Attack( target ) --пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ.  пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 				--sys.out( "ship:AI_Attack: " .. tostring( t:GetDefName() ) )
 			end 
 		--end
@@ -967,10 +967,10 @@ function AID.DistanceShoot:Start( ship, bot, param )
 		return false
 	end
 end
--- в следующий апдейт выходим из этого экшина
+-- пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 function AID.DistanceShoot:Update( dt, ship, bot )
 	if bot.behavior_time == 0 then
-		--ship:AI_NewOrder( ai.AiOrder.SELF_DEFEND, ai.AiTargetType.ENTITY, ship ) -- типа чтобы корабль стоял на месте и крутился носом
+		--ship:AI_NewOrder( ai.AiOrder.SELF_DEFEND, ai.AiTargetType.ENTITY, ship ) -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 		local t = bot.behavior_targetId and Entities[ bot.behavior_targetId ] or nil
 		if t then
 			--ship:AI_Attack( t )
@@ -979,25 +979,25 @@ function AID.DistanceShoot:Update( dt, ship, bot )
 	
 	bot.behavior_time = bot.behavior_time + dt
 	
-	if bot.behavior_time > 5 then   --через 5 сек проверяем валидность если что вернемся в это состояние.
+	if bot.behavior_time > 5 then   --пїЅпїЅпїЅпїЅпїЅ 5 пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 		AID:SetNewBehavior( ship, bot )
 	end
 end
 
 
---- не бехавиор, а часть работы модуля босса
+--- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 function AID.BossRelocation( ship, bot, param ) 
 	local d = param and param.range or 50
 	local target = bot and bot.behavior_targetId and Entities[ bot.behavior_targetId ] or nil
 	if ship and target then 
-		local place = AID:GetPlace( target:GetPos(), d, 10 ) -- относительно pos  на расстоянии dist размера s		
+		local place = AID:GetPlace( target:GetPos(), d, 10 ) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ pos  пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ dist пїЅпїЅпїЅпїЅпїЅпїЅпїЅ s		
 		if place then
 			ship:SetPos( place )
 		end
 	end	
 end
 
---- не бехавиор, а часть работы модуля  рандомный даш влево или право
+--- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ  пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 function AID.DashLeftRight( ship, bot, param ) 
 	if ship then  
 		local r = math.random()
@@ -1013,12 +1013,12 @@ function AID.DashLeftRight( ship, bot, param )
 	end
 end
 
---- не бехавиор, а часть работы модуля босса
+--- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 function AID.CreateModuleEvent( ship, bot, param ) 
 	local d = param and param.range or 50
 	local target = bot and bot.behavior_targetId and Entities[ bot.behavior_targetId ] or nil
 	if ship and target then 
-		local place = AID:GetPlace( ship:GetPos(), d, 10 ) -- относительно pos  на расстоянии dist размера s		
+		local place = AID:GetPlace( ship:GetPos(), d, 10 ) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ pos  пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ dist пїЅпїЅпїЅпїЅпїЅпїЅпїЅ s		
 		if place then
 			-- Mission:CreateEvent( "AlienPortal", { pos = CL_GetLocalPlayerShip():GetPos(), dir = CL_GetLocalPlayerShip():GetDir() } )
 			Mission:CreateEvent( param.event, { pos = place, dir = ship:GetDir(), masterId = bot.entityId, masterBot = bot } )
@@ -1027,7 +1027,7 @@ function AID.CreateModuleEvent( ship, bot, param )
 end
 
 
--- Обычная атака
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 AID.Attack = {} 
 function AID.Attack:Start( ship, bot, param )
 	if lua_debug then dprint("AID.Attack:Start") end
@@ -1035,8 +1035,8 @@ function AID.Attack:Start( ship, bot, param )
 	if t then
 		bot.behavior_targetPos = t:GetPos()
 		--ship:AI_NewOrderPos( ai.AiOrder.MOVE, ai.AiTargetType.POSITION, bot.behavior_targetPos )		
-		ship:AI_NewOrder( ai.AiOrder.ENTITY_ATTACK, ai.AiTargetType.ENTITY, t ) -- типа чтобы корабль залочил таржет
-		--ship:AI_NewOrder( ai.AiOrder.SELF_DEFEND, ai.AiTargetType.ENTITY, ship ) -- типа чтобы корабль стоял на месте и крутился носом
+		ship:AI_NewOrder( ai.AiOrder.ENTITY_ATTACK, ai.AiTargetType.ENTITY, t ) -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+		--ship:AI_NewOrder( ai.AiOrder.SELF_DEFEND, ai.AiTargetType.ENTITY, ship ) -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 		bot.behavior = "Attack"
 		bot.behavior_time = 0
 		return true
@@ -1046,13 +1046,13 @@ function AID.Attack:Start( ship, bot, param )
 end
 function AID.Attack:Update( dt, ship, bot )
 	bot.behavior_time = bot.behavior_time + dt
-	if bot.behavior_time > 7 then   --через 5 сек проверяем валидность если что вернемся в это состояние.
+	if bot.behavior_time > 7 then   --пїЅпїЅпїЅпїЅпїЅ 5 пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 		AID:SetNewBehavior( ship, bot )
 	end
 end
 
 
--- Обычное стояние 
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ 
 AID.Guard = {}  
 function AID.Guard:Start( ship, bot, param )
 	if lua_debug then dprint("AID.Guard:Start") end
@@ -1069,8 +1069,8 @@ function AID.Guard:Start( ship, bot, param )
 		ship:AI_NewOrderPos( ai.AiOrder.MOVE, ai.AiTargetType.POSITION, bot.behavior_guardPos )		
 --		table.insert( AID.debug_draw, { draw_type = 1, p1 = ship:GetPos(), p2 = bot.behavior_guardPos, color = 255*256* 256 + 255*256 + 110} )
 	else
-		ship:AI_NewOrder( ai.AiOrder.SELF_DEFEND, ai.AiTargetType.ENTITY, ship ) -- типа чтобы корабль стоял на месте и крутился носом
-		--по идее надо тут выбрать цель
+		ship:AI_NewOrder( ai.AiOrder.SELF_DEFEND, ai.AiTargetType.ENTITY, ship ) -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+		--пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 		local t = bot.behavior_targetId and Entities[ bot.behavior_targetId ]  or nil
 		if t then 
 			ship:AI_Attack( t )
@@ -1083,49 +1083,49 @@ end
 
 function AID.Guard:Update( dt, ship, bot )
 	bot.behavior_time = bot.behavior_time + dt
-	if bot.behavior_time > 5 then   --через 5 сек проверяем валидность если что вернемся в это состояние.
+	if bot.behavior_time > 5 then   --пїЅпїЅпїЅпїЅпїЅ 5 пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 		bot.behavior_guardPos = nil
 		AID:SetNewBehavior( ship, bot )
 	end
 end
 
 
--- Миграция:  коррабль летит на новую точку в текущем расстоянии от цели , стараясь лететь ближе к коллизии или ближе к центру карты,  соблюдая трейслайн до цели текущей
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ:  пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ , пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ,  пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 AID.Drifting = {}  
 function AID.Drifting:Start( ship, bot, param )
 	if lua_debug then dprint("AID.Drifting:Start") end
 	local final_res = false
 	local t = bot.behavior_targetId and Entities[ bot.behavior_targetId ]  or nil
 	if t then 
-		local dist = param or 150  -- на сколько ед. летим от текущей позиции
-		local dist_min = math.min( 70, dist / 2 ) --минимальная дистанция где возможен полет (до коллизии)		
-		local pos_array = {  {1,0}, {-1,0}, {1,1}, {1, -1}, {-1, 1}, {-1,-1}, {0,1}, {0,-1} } -- вестора направлений в 8 сторон в пространстве векторов n1 -n2
+		local dist = param or 150  -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ. пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+		local dist_min = math.min( 70, dist / 2 ) --пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)		
+		local pos_array = {  {1,0}, {-1,0}, {1,1}, {1, -1}, {-1, 1}, {-1,-1}, {0,1}, {0,-1} } -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ 8 пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ n1 -n2
 
 		local t_pos = t:GetPos()
 		local my_pos = ship:GetPos()
 		
 		
-		--ищем другана за спиной которого мождно спрятаться
+		--пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		local allypos = AID:GetAllyHideSpot( ship, bot, dist * 1.333, t_pos, #( t_pos - my_pos )  ) --( my_ship, my_bot, maxDist2Hide, targetPos, dist2Target  )
 		if not allypos then
-		  -- просто летим вокруг цели
+		  -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 			local dir = ( t_pos - my_pos ):GetNormalized() 
-			--local dist2target = #( t_pos - my_pos ) -- расстояние до цели
-			local n1, n2 = Vec3(0,0,0), Vec3(0,0,0) -- нормали пространства движения дрифта
+			--local dist2target = #( t_pos - my_pos ) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ
+			local n1, n2 = Vec3(0,0,0), Vec3(0,0,0) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			CrossProduct( dir, Vec3(1,0,0), n1 )
 			CrossProduct( dir, n1, n2 )
 			
-			local nearest_to_center = nil  -- тут будет ближайшая к центру валидная точка 
+			local nearest_to_center = nil  -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ 
 			local dist_to_center = 10000000 --
-			local res = {}   -- сюда будем складывать все валидные точки которые "рядом со статикой"
+			local res = {}   -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
 			for i, v in pairs( pos_array ) do 
-				local global_valid = true -- подходит ли точка "вообще"
-				local good_point = false  -- подходит ли точка в массив res
-				local pos1 = my_pos + dist * 2 * ( v[1] * n1 + v[2] * n2 + 0.25 * dir ):GetNormalized()  -- текущее направление куда мы хотим послать корабль ( dir перенаправляем с касательной на хорду)
+				local global_valid = true -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅ"
+				local good_point = false  -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ res
+				local pos1 = my_pos + dist * 2 * ( v[1] * n1 + v[2] * n2 + 0.25 * dir ):GetNormalized()  -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ ( dir пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ)
 					---table.insert( AID.debug_draw, { draw_type = 1, p1 = my_pos, p2 = pos1, color = 2} )
-				local ent, pos, normal = TraceLine( my_pos, pos1, true ) -- трейс  мой корабль- новая точка	
+				local ent, pos, normal = TraceLine( my_pos, pos1, true ) -- пїЅпїЅпїЅпїЅпїЅ  пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ	
 				if pos then
-					if #( my_pos - pos ) > dist_min then  -- куда то уперлись и при этом  есть место "где полетать"
+					if #( my_pos - pos ) > dist_min then  -- пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ  пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
 						pos1 = pos + normal * 10
 						good_point = true
 					else
@@ -1133,29 +1133,29 @@ function AID.Drifting:Start( ship, bot, param )
 					end
 				end
 				if global_valid then 
-					-- обрезаем путь, чтобы он не был длинее чем dist
+					-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ dist
 					if #( my_pos - pos1 ) > dist then 
 						pos1 = my_pos + dist * ( pos1 - my_pos ):GetNormalized()
 					end
-					-- проверяем что новая точка валидна для стрельбы
-					local ent, pos, normal = TraceLine( pos1, t_pos, true ) -- трейс  новая точка - цель корабля 
+					-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+					local ent, pos, normal = TraceLine( pos1, t_pos, true ) -- пїЅпїЅпїЅпїЅпїЅ  пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ 
 					if pos then 
 						global_valid = false
 					end
 				end
-				-- массив оч "хороших" точек рядом со статикой
+				-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ" пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				if global_valid and good_point then
 					table.insert( res, { n = i, pos = pos1 } )
 				end
-				-- ближайшая к центру карты точка
+				-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 				if global_valid and dist_to_center > #( pos1 ) then 
 					dist_to_center =#( pos1 )
 					nearest_to_center = pos1
 				end
 			end
 			
-			bot.behavior_targetPos = #res > 0 and res[ math.random(#res) ].pos or nearest_to_center  -- берем лучшую точку , случаайную из массива либо ближайшую к центру карты
-		else  -- прячемся у другана
+			bot.behavior_targetPos = #res > 0 and res[ math.random(#res) ].pos or nearest_to_center  -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ , пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+		else  -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			bot.behavior_targetPos = allypos
 			if lua_debug then
 				sys.out("close!")
@@ -1163,7 +1163,7 @@ function AID.Drifting:Start( ship, bot, param )
 			end
 		end
 		
-		if bot.behavior_targetPos then  -- если найдена точка, то запускаем бехевиор
+		if bot.behavior_targetPos then  -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			ship:AI_NewOrderPos( ai.AiOrder.MOVE, ai.AiTargetType.POSITION, bot.behavior_targetPos )		
 			--table.insert( AID.debug_draw, { draw_type = 1, p1 = my_pos, p2 = bot.behavior_targetPos, color = 245} )
 			final_res = true
@@ -1176,7 +1176,7 @@ end
 
 function AID.Drifting:Update( dt, ship, bot )
 	bot.behavior_time = bot.behavior_time + dt
-	if bot.behavior_time > 7 then   --через 5 сек уходим
+	if bot.behavior_time > 7 then   --пїЅпїЅпїЅпїЅпїЅ 5 пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		AID:SetNewBehavior( ship, bot )
 	end
 end
@@ -1198,18 +1198,18 @@ end
 
 function AID.Strafe:Update( dt, ship, bot )
 	bot.behavior_time = bot.behavior_time + dt
-	if bot.behavior_time > 4 then   --через 5 сек уходим
+	if bot.behavior_time > 4 then   --пїЅпїЅпїЅпїЅпїЅ 5 пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		AID:SetNewBehavior( ship, bot )
 	end
 end
 
 ----------------------  
--- Летим по пути который пришел при инициализации, в конце пути или деспавнимся или летим к первой точке
--- bot.config = { Vec3(), Vec3(), "cycle", 220, "despawn" } -- "таблица  пути" 
--- или
--- Летим по настоящему пути, ИД пришел при инициализации bot.pathId =   N
--- bot.currentWayPoint -- указатель текущей точки назначения
--- bot.way_start_time = 123 -- время старта
+-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+-- bot.config = { Vec3(), Vec3(), "cycle", 220, "despawn" } -- "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ  пїЅпїЅпїЅпїЅ" 
+-- пїЅпїЅпїЅ
+-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ bot.pathId =   N
+-- bot.currentWayPoint -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+-- bot.way_start_time = 123 -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 AID.FlyRoute = {}  
 AID.FlyRoute.DIST_CHECK = 40*40
 function AID.FlyRoute:Start( ship, bot, param )
@@ -1240,9 +1240,9 @@ function AID.FlyRoute:Start( ship, bot, param )
 			final_res = true
 		end
 		
-		-- Смотрим есть ли потребность подождать комрадов по паку?
-		if bot.packId and #AID.packs[ bot.packId ] > 1 then -- пак нашего героя большой
-			-- измеряем расстояния до всех друганов если кто то далеко,
+		-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ?
+		if bot.packId and #AID.packs[ bot.packId ] > 1 then -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ,
 			for _, botId in pairs( AID.packs[ bot.packId ] ) do
 				local botComrade = AID:GetBot( botId )
 				if botComrade and botComrade.pos and ( botComrade.pos - bot.pos ):LengthSq() > AID.FlyRoute.DIST_CHECK then
@@ -1270,22 +1270,22 @@ function AID.FlyRoute:GetNewWayPoint(ship, bot)
 	local nextPoint = AID.FlyRoute:GetPos( bot, bot.currentWayPoint )
 	if nextPoint then
 		if type( nextPoint ) == "string" and nextPoint == "despawn" then
-			bot.removed = true -- флаг что бот не умер и не надо всякие штуки с этим связанные запускать
+			bot.removed = true -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			if ship and ( not ship:IsDead() ) then
 				ship:DieAndBlow()
 				bot.entityId = nil
 			end
 			return false
 		elseif type( nextPoint ) == "string" and nextPoint == "remove" then
-			bot.removed = true -- флаг что бот не умер и не надо всякие штуки с этим связанные запускать
+			bot.removed = true -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			if ship and ( not ship:IsDead() ) then
 				AID:RemoveShip( ship, bot.entityId )
 				bot.entityId = nil
 			end
 			return false
-		elseif type( nextPoint ) == "string" and nextPoint == "cycle" then -- зацикливаем путь, в следующем цикле будет 1
+		elseif type( nextPoint ) == "string" and nextPoint == "cycle" then -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ 1
 			bot.currentWayPoint = 0
-		elseif type( nextPoint ) == "string" and nextPoint == "stop" then -- останавливаем бота (он будет стоять если последнее в таблице)
+		elseif type( nextPoint ) == "string" and nextPoint == "stop" then -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ (пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 			bot.behavior_targetPos = nil
 			bot.old_behavior = bot.behavior
 			bot.behavior = nil
@@ -1294,7 +1294,7 @@ function AID.FlyRoute:GetNewWayPoint(ship, bot)
 			bot.behavior_targetPos = nextPoint
 			ship:AI_NewOrderPos( ai.AiOrder.MOVE, ai.AiTargetType.POSITION, bot.behavior_targetPos )
 			return true
-		elseif type( nextPoint ) == "string" then -- это имя пути внутри config
+		elseif type( nextPoint ) == "string" then -- пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ config
 			for _, def_id in pairs( GetEntitiesByClass( "PathObject" ) ) do 
 				local p = Entities[ def_id ]
 				if p:GetName() == nextPoint then
@@ -1315,10 +1315,10 @@ function AID.FlyRoute:Update( dt, ship, bot )
 	bot.behavior_time = bot.behavior_time + dt
 	--bot.check_time = bot.check_time + dt
 	
-	if ( bot.behavior_targetPos - ship:GetPos() ):LengthSq() < AID.FlyRoute.DIST_CHECK then  -- долетели  
-		-- переходим к следующей точке
+	if ( bot.behavior_targetPos - ship:GetPos() ):LengthSq() < AID.FlyRoute.DIST_CHECK then  -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ  
+		-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 		
-		if bot.subpathPoint and bot.pathId then -- если в config вышли на pathId
+		if bot.subpathPoint and bot.pathId then -- пїЅпїЅпїЅпїЅ пїЅ config пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ pathId
 			bot.subpathPoint = bot.subpathPoint + 1
 			local p = Entities[ bot.pathId ]
 			if p and p:GetNum() <= bot.subpathPoint then 
@@ -1335,28 +1335,28 @@ function AID.FlyRoute:Update( dt, ship, bot )
 		
 		if not bot.subpathPoint then
 			bot.currentWayPoint = bot.currentWayPoint + 1 
-			-- в случае если по пути, то зацикливаем
+			-- пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			if bot.pathId then  
 				local p = Entities[ bot.pathId ]
 				if p and p:GetNum() <= bot.currentWayPoint then 
 					bot.currentWayPoint = 0
 				end
 			end
-			-- получаем точку
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			AID.FlyRoute:GetNewWayPoint(ship, bot)
 		end
 	end
 	
-	if bot.behavior_time > 6 and ( not bot.removed ) then   --через n сек уходим bot.flyRouteUpdate
+	if bot.behavior_time > 6 and ( not bot.removed ) then   --пїЅпїЅпїЅпїЅпїЅ n пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ bot.flyRouteUpdate
 		AID:SetNewBehavior( ship, bot )
 	end
 end
 
--- бот останавливается и играет эффект - анимацию.
+-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 AID.ScanArea = {}
 function AID.ScanArea:Start( ship, bot, param )
 	if lua_debug then dprint("AID.ScanArea:Start  (Try)") end
-	local param = param and param or 0.1 -- шанс того что стартанем
+	local param = param and param or 0.1 -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	local final_res = false
 	if param >= math.random() then
 		ship:AI_NewOrderPos( ai.AiOrder.MOVE, ai.AiTargetType.POSITION, bot.pos )
@@ -1374,40 +1374,40 @@ end
 
 function AID.ScanArea:Update( dt, ship, bot )
 	bot.behavior_time = bot.behavior_time + dt
-	if bot.behavior_time > 5 then   --через 5 сек проверяем валидность если что вернемся в это состояние.
+	if bot.behavior_time > 5 then   --пїЅпїЅпїЅпїЅпїЅ 5 пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 		AID:SetNewBehavior( ship, bot )
 	end
 end
 
 
 
--- CaptureBeacon   -- бот летит к цели, пока цель не захвачена бехевиор работает  ( bot.CaptureBeaconId )
+-- CaptureBeacon   -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ  ( bot.CaptureBeaconId )
 AID.CaptureBeacon = {}  
 function AID.CaptureBeacon:Start( ship, bot, param )
 	local res = false
 	if lua_debug then dprint("AID.CaptureBeacon:Start") end
-	if bot.behaviorGuardPos then  -- если явно задали точку охраны "снаружи", то берем за базу ее
+	if bot.behaviorGuardPos then  -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ", пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ
 		bot.behavior_guardPos = bot.behaviorGuardPos 
 		res = true
-	elseif bot.CaptureBeaconId  then -- сущность для защиты есть
-		local ent = Entities[ bot.CaptureBeaconId ] -- маяк
-		if ent and not ent:IsDead() then -- Сущность есть и жива
+	elseif bot.CaptureBeaconId  then -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
+		local ent = Entities[ bot.CaptureBeaconId ] -- пїЅпїЅпїЅпїЅ
+		if ent and not ent:IsDead() then -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ
 			bot.behavior_guardPos = ent:GetPos()
 			res = true
 		end
 	end
 	
 	if res then 
-		bot.behaviorDist = bot.behaviorDist and bot.behaviorDist or param -- расстояние от точки стояния до цели-маяка
+		bot.behaviorDist = bot.behaviorDist and bot.behaviorDist or param -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅ
 		bot.behaviorDist = bot.behaviorDist and bot.behaviorDist or 30
-		local z = math.random() - 0.5 -- считаем z отдельно чтобы не было вырождено в 0
+		local z = math.random() - 0.5 -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ z пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ 0
 		if math.abs( z ) < 0.01 then z = 0.5 end
-		bot.behavior_guardPos = bot.behavior_guardPos + bot.behaviorDist * Vec3( math.random() - 0.5, z, math.random() - 0.5 ):GetNormalized() --!!! не  проверяем проходимость пока
-		if #( bot.behavior_guardPos - ship:GetPos() ) > bot.behaviorDist / 2 then -- иногда будет летать иногда стоять (не ошибка)
+		bot.behavior_guardPos = bot.behavior_guardPos + bot.behaviorDist * Vec3( math.random() - 0.5, z, math.random() - 0.5 ):GetNormalized() --!!! пїЅпїЅ  пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
+		if #( bot.behavior_guardPos - ship:GetPos() ) > bot.behaviorDist / 2 then -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ)
 			ship:AI_NewOrderPos( ai.AiOrder.MOVE, ai.AiTargetType.POSITION, bot.behavior_guardPos )		
 	--		table.insert( AID.debug_draw, { draw_type = 1, p1 = ship:GetPos(), p2 = bot.behavior_guardPos, color = 255*256* 256 + 255*256 + 110} )
 		else
-			ship:AI_NewOrder( ai.AiOrder.SELF_DEFEND, ai.AiTargetType.ENTITY, ship ) -- типа чтобы корабль стоял на месте и крутился носом
+			ship:AI_NewOrder( ai.AiOrder.SELF_DEFEND, ai.AiTargetType.ENTITY, ship ) -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 		end
 		bot.behavior = "CaptureBeacon"
 		bot.behavior_time = 0
@@ -1418,18 +1418,18 @@ end
 
 function AID.CaptureBeacon:Update( dt, ship, bot )
 	bot.behavior_time = bot.behavior_time + dt
-	if bot.behavior_time > 5 then   --через 5 сек проверяем валидность если что вернемся в это состояние.
+	if bot.behavior_time > 5 then   --пїЅпїЅпїЅпїЅпїЅ 5 пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 		bot.behavior_guardPos = nil
 		AID:SetNewBehavior( ship, bot )
 	end
 end
 
  
--- Idle   -- бот тупит пару сек, вместо того чтобы лихорадочно думать что делать каждый кадр и все равно тупить
+-- Idle   -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 AID.Idle = {}  
 function AID.Idle:Start( ship, bot, param )
 	if lua_debug then dprint("AID.Idle:Start") end
-	ship:AI_NewOrder( ai.AiOrder.SELF_DEFEND, ai.AiTargetType.ENTITY, ship ) -- типа чтобы корабль стоял на месте и крутился носом
+	ship:AI_NewOrder( ai.AiOrder.SELF_DEFEND, ai.AiTargetType.ENTITY, ship ) -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 	bot.behavior = "Idle"
 	bot.behavior_time = 0
 	return true
@@ -1437,7 +1437,7 @@ end
 
 function AID.Idle:Update( dt, ship, bot )
 	bot.behavior_time = bot.behavior_time + dt
-	if bot.behavior_time > 2 then   --через 2 сек проверяем валидность 
+	if bot.behavior_time > 2 then   --пїЅпїЅпїЅпїЅпїЅ 2 пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 
 		AID:SetNewBehavior( ship, bot )
 	end
 end
@@ -1446,8 +1446,8 @@ end
 -------------------------------------------------------------------------------------------------
 
 function AID:IsConditionsValid( ship, conditions, bot ) 
-	local final_res = false -- можно или нет заюзать	
-	-- проверка кондишина - "доступно только внутри карты"
+	local final_res = false -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ	
+	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ - "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ"
 	if conditions.checkBattlefieldRadius and AID.battlefieldRadius2 then
 		if ship and ( ship:GetPos() ):LengthSq() > AID.battlefieldRadius2  then
 			return false
@@ -1461,10 +1461,10 @@ function AID:IsConditionsValid( ship, conditions, bot )
 		bot  = AID:GetBot( ship:GetId() )
 	end
 	local targets = {}
-	for ic, condition in pairs( conditions ) do --цикл по кондишинам
+	for ic, condition in pairs( conditions ) do --пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		if type( condition ) == "table" then
 			local res = false
-			targets = {}  -- собираем сюда всех потенциальных таржетов текущего кондишина
+			targets = {}  -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			if condition.target and condition.target.class  then 
 				local aclass = { "SpaceShip" }
 				if condition.target.class == ai.SpellTargetClass.SHIP then 
@@ -1479,22 +1479,22 @@ function AID:IsConditionsValid( ship, conditions, bot )
 						if p then
 							if condition.target.relationship and bit.band( condition.target.relationship, ai.SpellTargetRelationship.ALLY ) > 0 then 
 								if not( RelationshipTable:GetRelationship( p:GetRelationshipGroup(), ship:GetRelationshipGroup() ) == 0 ) then
-									-- группы 0 ALLY. 1 neutral 2 enemy  , а это битовое ai.SpellTargetRelationship.ALLY - 1 
-									pvalid = false -- не алли
+									-- пїЅпїЅпїЅпїЅпїЅпїЅ 0 ALLY. 1 neutral 2 enemy  , пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ ai.SpellTargetRelationship.ALLY - 1 
+									pvalid = false -- пїЅпїЅ пїЅпїЅпїЅпїЅ
 								end							
 							elseif condition.target.relationship and bit.band( condition.target.relationship, ai.SpellTargetRelationship.ENEMY ) > 0 then 
 								if not( RelationshipTable:GetRelationship( p:GetRelationshipGroup(), ship:GetRelationshipGroup() ) == 2 ) then
-									-- 0 ALLY.  , а это битовое ai.SpellTargetRelationship.ALLY - 1 
-									pvalid = false -- не алли
+									-- 0 ALLY.  , пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ ai.SpellTargetRelationship.ALLY - 1 
+									pvalid = false -- пїЅпїЅ пїЅпїЅпїЅпїЅ
 								end
 							elseif condition.target.relationship and bit.band( condition.target.relationship, ai.SpellTargetRelationship.NEUTRAL ) > 0 then 
 								if not( RelationshipTable:GetRelationship( p:GetRelationshipGroup(), ship:GetRelationshipGroup() ) == 1 ) then
-									-- 0 ALLY.  , а это битовое ai.SpellTargetRelationship.ALLY - 1 
-									pvalid = false -- не алли
+									-- 0 ALLY.  , пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ ai.SpellTargetRelationship.ALLY - 1 
+									pvalid = false -- пїЅпїЅ пїЅпїЅпїЅпїЅ
 								end
 							end
 							if condition.target.range then
-								if #( p:GetPos() - ship:GetPos() ) > condition.target.range then -- если не входит в цель в окружность
+								if #( p:GetPos() - ship:GetPos() ) > condition.target.range then -- пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 									pvalid = false -- 
 								end
 							end
@@ -1511,29 +1511,29 @@ function AID:IsConditionsValid( ship, conditions, bot )
 						end
 					end
 				end
-			-- залоченая цель бота
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 			elseif condition.target and condition.target.target and ( condition.target.target == ai.SpellTargetGeneral.LOCKED_TARGET ) then 
-				if ship:GetTargetLock() then --  бот никого не лочит если не было команды атаковать.
+				if ship:GetTargetLock() then --  пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 					table.insert( targets, ship:GetTargetLock() )
 				end
 			elseif condition.target and condition.target.target and ( condition.target.target == ai.SpellTargetGeneral.CONTEXT_TARGET ) and bot and bot.behavior_targetId and
 					Entities[ bot.behavior_targetId ] and ( not Entities[ bot.behavior_targetId ]:IsDead() ) then
 				table.insert( targets, Entities[ bot.behavior_targetId ] )
 			
-			--target 	= { configId = "behavior_guardEntityId" },  -- цель охраняемая
+			--target 	= { configId = "behavior_guardEntityId" },  -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			elseif condition.target and condition.target.configId and bot and bot.config and bot.config[ condition.target.configId ] then
 				table.insert( targets, Entities[ bot.config[ condition.target.configId ] ] )
 
-			--target 	= { targetId = true },  -- цель предопределенная при создании бота
+			--target 	= { targetId = true },  -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 			elseif condition.target and condition.target.targetId and bot and bot.targetId then
 				table.insert( targets, Entities[ bot.targetId ] )
 				
-			-- если таржет отсутствует то имеем ввиду корабль сам
+			-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 			elseif not ( condition.target and condition.target.target) then
 				table.insert( targets, ship )
 			end
 			
-			-- если таржет валидный, то проверяем conditions
+			-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ conditions
 			if lua_debug then sys.out( "targets : ".. tostring(#targets) .. " ** " .. tostring( condition.condition_type ) ) end
 			for i, v in pairs( targets ) do
 				if condition.condition_type and condition.condition_type == AICondition.ArmorLessThen then
@@ -1550,7 +1550,7 @@ function AID:IsConditionsValid( ship, conditions, bot )
 					end
 					
 				elseif condition.condition_type and condition.condition_type == AICondition.DistMore then
-					if #( ship:GetPos() - v:GetPos() ) > condition.param then -- для всех таржетов должно выполняться
+					if #( ship:GetPos() - v:GetPos() ) > condition.param then -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 						if i == 1 then
 							res = true
 						end
@@ -1576,7 +1576,7 @@ function AID:IsConditionsValid( ship, conditions, bot )
 					if bot.behavior_targetId and Entities[ bot.behavior_targetId ] then
 						local pos_t = Entities[ bot.behavior_targetId ]:GetPos()
 						local ent, pos, normal = TraceLine( ship:GetPos(), pos_t, true )
-						if pos and i == 1 then -- для всех таржетов должно выполняться
+						if pos and i == 1 then -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 							res = true
 						elseif not pos then
 							res = false
@@ -1587,7 +1587,7 @@ function AID:IsConditionsValid( ship, conditions, bot )
 					if bot.behavior and bot.behavior == condition.param then
 						res = true
 					end
-						--Random			= 13, 		-- если рандом меньше парама то кондишен = валидный
+						--Random			= 13, 		-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ = пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				elseif condition.condition_type and condition.condition_type == AICondition.Random then
 					if lua_debug then sys.out("AICondition.Random") end
 					if math.random() < condition.param then
@@ -1639,23 +1639,23 @@ function AID:IsConditionsValid( ship, conditions, bot )
 end
 
 
--- таблица бехавиоров  ( пример конечного автомата)
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ  ( пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 --[[
-Avt = {}  -- в дезайнерс тулс пока
+Avt = {}  -- пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 Avt.Pack_Dive = 
  { 	
- -- защищать корабль в паке по циклу (если умрет защищаемый защищать следующий,) если невозможно делать состояние 1, то идти в состояние 2. Если возможно, то включать в стек состояний состояние 3
+ -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ,) пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 1, пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 2. пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 3
 	{ behavior = "DefendShip", next_behavior = { 1, 2 }, possible_stack = { 3, }, },
-	-- лететь на врага по прямой и пролететь "за него"
+	-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅ пїЅпїЅпїЅпїЅ"
 	{ behavior = "Dive", next_behavior = { 2, } }, 
-	-- если у корабля хп корпуса меньше или ровно 0.5, то включить состояние "уклонения", 
+	-- пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ 0.5, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ", 
 	{ behavior = "BigEvade", hull_health = 0.5,  }, 
 	--{ behavior = "MapExit",   }, 
  }
 ]]
--- установить новое поведение игрока
--- вызываем поведение, какое там следующее, если старт провален, либо не проходит по кондишинам, то вызываем следующее рекурсивно, бехевиор должен быть построен так, 
---   что какое то состояние безусловно вызовется, например айдл.
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ, 
+--   пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ.
 function AID:SetNewBehavior( ship_, bot, next_behaviorID )
 	-- 
 	if bot.behavior then 
@@ -1670,16 +1670,16 @@ function AID:SetNewBehavior( ship_, bot, next_behaviorID )
 	end
 	
 	
-	local result = true -- если не стартанул бехевиор то вызовем рекурсивно себя еще раз
+	local result = true -- пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ
 	
 	local next_behavior = nil
-	--получим "следующий" бехевиор из машины состоянии
+	--пїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ" пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	local next_behaviorID 	= next_behaviorID or 1
-	bot.avt_current			= bot.avt_current or 1 -- указатель на текущее положение в матрице автомата	
-	if bot.avt and bot.avt[ bot.avt_current ].next_behavior and bot.avt[ bot.avt_current ].next_behavior[next_behaviorID] and bot.avt[ bot.avt[ bot.avt_current ].next_behavior[next_behaviorID]] then  -- получим "следующий бехавиор"
+	bot.avt_current			= bot.avt_current or 1 -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ	
+	if bot.avt and bot.avt[ bot.avt_current ].next_behavior and bot.avt[ bot.avt_current ].next_behavior[next_behaviorID] and bot.avt[ bot.avt[ bot.avt_current ].next_behavior[next_behaviorID]] then  -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
 		next_behavior = bot.avt[ bot.avt[ bot.avt_current ].next_behavior[next_behaviorID]].behavior
 	elseif not next_behaviorID then
-		next_behavior = "Dive"  -- для отладки просто атака
+		next_behavior = "Dive"  -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 	else 
 		sys.out( "Table of next behavior not found   botId:" .. tostring( bot.entityId ) )
 	end	
@@ -1693,18 +1693,18 @@ function AID:SetNewBehavior( ship_, bot, next_behaviorID )
 			if lua_debug then sys.out("Valid  ".. next_behavior ) end
 			if AID[ next_behavior ]:Start( ship, bot, bot.avt[ bot.avt[ bot.avt_current ].next_behavior[ next_behaviorID ] ].param ) then -- 
 --sys.out("Behavior strted: ".. next_behavior )
-				-- запуск бехевиора прошел успешно
-				bot.avt_current = bot.avt[ bot.avt_current ].next_behavior[next_behaviorID] -- указатель текущего положения машины состояний переводим
+				-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+				bot.avt_current = bot.avt[ bot.avt_current ].next_behavior[next_behaviorID] -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				if lua_debug then
 					if lua_debug then  sys.out( "LUA AI: " .. next_behavior .. " Started for " .. ship:GetName() ) end
 				end			
-			else -- запуск бехевиора прошел неуспешно, пробуем следующий на какой можем переключиться
+			else -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				result = false
 				if lua_debug then
 					if lua_debug then sys.out( "LUA AI: " .. next_behavior .. " Failed  for " .. ship:GetName() ) end
 				end
 			end
-		else  -- бехвиор не прошел по кондишинам
+		else  -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			result = false
 			if lua_debug then  sys.out( "LUA AI: " .. next_behavior .. " failed due conditions " .. ship:GetName() ) end
 			
@@ -1720,7 +1720,7 @@ function AID:SetNewBehavior( ship_, bot, next_behaviorID )
 	return result
 end
 
--- полностью заменить мобу матрицу управления , например когда снаружи говорим мобу - отварпывай.
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ , пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 function AID:SetNewAutomatTable( bot, newAutomat )
 	local ship = bot and type( bot ) == "table" and bot.entityId and Entities[ bot.entityId ] or nil
 	if ship and newAutomat then
@@ -1730,7 +1730,7 @@ function AID:SetNewAutomatTable( bot, newAutomat )
 	end
 end
 
-		--апдейтим игроков - обновляем таржеты  
+		--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ  
 function AID:FindTargets( )
 	--local t = {}
 	local j, i, pid, p
@@ -1755,11 +1755,11 @@ function AID:FindTargets( )
 			--local sh = CL_GetPlayerShip( i - 1 ) 
 			local sh = Entities[ v.entityId ]
 			if sh and not sh:IsDead() then
-				-- есть ли запись о игроке? соответствует ли она реальности?
+				-- пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ? пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ?
 				if not AID.targets[ i ] or ( AID.targets[ i ] and AID.targets[ i ].entityId ~= sh:GetId() ) then 
-					-- делаем запись о игроке
+					-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 					AID.targets[ i ] = { pain = 0, lastPainUpdate = 0, summHP = sh:GetShieldMax() + sh:GetMaxHealth(), entityId = sh:GetId(), pos = sh:GetPos(), health = sh:GetHealth(), shield = sh:GetShieldVal(), isDead = false, isBot = v.isBot }
-					-------------- Бот, что изображает игрока-напарника обнаружен!  вставляем боту поведение
+					-------------- пїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ!  пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 					if v.isBot then
 						local bots_ = designers:AddPackInAID( { sh }, { Avt.DefendPlayerShip } )
 						local bot = AID:GetBot( bots_[ 1 ] )
@@ -1769,7 +1769,7 @@ function AID:FindTargets( )
 					end
 					
 				else  
-					-- вносим изменения хп и щита и позиции
+					-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 					AID.targets[ i ].pos = sh:GetPos()
 					local shield = sh:GetShieldVal()
 					if shield < AID.targets[ i ].shield then
@@ -1795,8 +1795,8 @@ function AID:BotUpdate( bot, ship, dt )
 	if ship then 
 		bot.pos = ship:GetPos()
 	end
-	-- проверяем бехавиор ботов
-	  --апдейт текущего бехавиора
+	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+	  --пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	if bot.behavior and ( not ship:IsDead() ) and ( not bot.removed ) and AID[ bot.behavior ] and AID[ bot.behavior ].Update then 
 		AID[ bot.behavior ]:Update( dt, ship, bot )
 	end
@@ -1812,25 +1812,25 @@ end
 --
 --+++++++++++++++++++++
 
-AID.maxPain = 100 -- макс боли 100.
-AID.basePain = 150 --расчет что за 100% хп игрок получает 150ед. боли
-AID.decayPainTime = 5 -- это время после получения боли декой не работает
-AID.decayPainSpeed = 7 -- столько в секунду утекает боли
-AID.enoughPain = 83  --  от этого предела считаем что боли много    maxPain >= AID.enoughPain and AID.enoughPain * 0.75 <= summPain / #AID.targets
-AID.smallPain = 20  --  от этого предела считаем что боли мало
-AID.painTime = 0 --  таймер для PainPlato, Relax
-AID.painPlatoTimeMax = 10 -- время нахождения в состоянии PainPlato
-AID.painRelaxTimeMax = 38 -- время нахождения в состоянии Relax
-AID.painStates = { ["None"] = 0, ["PainGrow"] = 1, ["PainPlato"] = 2, ["PainDown"] = 3, ["Relax"] = 4, }  -- машина не работает,  боль растим, продолжаем Спавнить, боль уменьшаем, отдыхаем
-AID.painState = AID.painStates.None  -- стартуем по умолчанию без боли, спавн через painNoneTime
+AID.maxPain = 100 -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ 100.
+AID.basePain = 150 --пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ 100% пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 150пїЅпїЅ. пїЅпїЅпїЅпїЅ
+AID.decayPainTime = 5 -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+AID.decayPainSpeed = 7 -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
+AID.enoughPain = 83  --  пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ    maxPain >= AID.enoughPain and AID.enoughPain * 0.75 <= summPain / #AID.targets
+AID.smallPain = 20  --  пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
+AID.painTime = 0 --  пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ PainPlato, Relax
+AID.painPlatoTimeMax = 10 -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ PainPlato
+AID.painRelaxTimeMax = 38 -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ Relax
+AID.painStates = { ["None"] = 0, ["PainGrow"] = 1, ["PainPlato"] = 2, ["PainDown"] = 3, ["Relax"] = 4, }  -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ,  пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+AID.painState = AID.painStates.None  -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ painNoneTime
 AID.painNoneTime = 5
-AID.painGrowBig = 150 -- начинается спавнится бот пила
-AID.painGrowHuge = 240 -- считаем что так долго растить боль нельзя.
-AID.modifier = 1 -- модификатор боли
-AID.mod_by_bot = 0.12 -- +0.12  за каждого игрока-бота 
+AID.painGrowBig = 150 -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
+AID.painGrowHuge = 240 -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ.
+AID.modifier = 1 -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
+AID.mod_by_bot = 0.12 -- +0.12  пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅ 
 
 
-function AID:ResetPain( noneTime )  -- ресет боли,  время 
+function AID:ResetPain( noneTime )  -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ,  пїЅпїЅпїЅпїЅпїЅ 
 	AID.painState =  AID.painStates.None
 	AID.painNoneTime = noneTime and noneTime or 5 
 	for i1, playerTable in pairs( AID.targets ) do
@@ -1839,7 +1839,7 @@ function AID:ResetPain( noneTime )  -- ресет боли,  время
 end
 
 
--- боль увеличивается  от урона
+-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ  пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 function AID:AddPainByDamage( playerTable, damage )
 --playerTable = AID.targets[ i ] = { pain = 0, lastPainUpdate = 0, summHP = sh:GetShieldMax() + sh:GetMaxHealth(), entityId = sh:GetId(), pos = ...
 	local pain = damage / playerTable.summHP * AID.basePain
@@ -1847,12 +1847,12 @@ function AID:AddPainByDamage( playerTable, damage )
 	playerTable.lastPainUpdate = 0
 end
 
--- боль увеличивается от смерти бота рядом с игроком
+-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 function AID:AddPainByDeath( bot )
-	-- 1 ед боли на 1000 хп корпуса трупа, за смерть ближе 60ед, но не более 25 боли.
+	-- 1 пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ 1000 пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ 60пїЅпїЅ, пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ 25 пїЅпїЅпїЅпїЅ.
 	local p1 = Clamp( math.floor( 1 * bot.healthMax / 1000 ), 1, 25 )
 	local d1 = 60
-	-- 1 ед боли за смерть 150ед
+	-- 1 пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ 150пїЅпїЅ
 	local p2 = 1
 	local d2 = 500
 	local a = (p2-p1)/(d2-d1)
@@ -1863,7 +1863,7 @@ function AID:AddPainByDeath( bot )
 				local pain = Clamp ( #( playerTable.pos - bot.pos ) * a + b, 0, p1 )
 				playerTable.pain = Clamp( playerTable.pain + pain, 0, AID.maxPain )
 				if lua_debug then  dprint( "painByDeath " .. tostring(pain) ) end
-				if pain > 1 then playerTable.lastPainUpdate = AID.decayPainTime - 0.5 end -- на 0.5 секунд паузим декой боли
+				if pain > 1 then playerTable.lastPainUpdate = AID.decayPainTime - 0.5 end -- пїЅпїЅ 0.5 пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 			end
 		end
 	end
@@ -1871,18 +1871,18 @@ end
 
 
 
--- боль уменьшается если игрок не получал боли
+-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 function AID:UpdatePain( dt )
-	local maxPain = 0  -- сравниваем с AID.enoughPain
-	local summPain = 0 -- может быть надо считать не макс боль а среднюю? AID.enoughPain * n * 50
+	local maxPain = 0  -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ AID.enoughPain
+	local summPain = 0 -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ? AID.enoughPain * n * 50
 	local modifier = AID.modifier
 	for i1, playerTable in pairs( AID.targets ) do
-		--decay боли
+		--decay пїЅпїЅпїЅпїЅ
 		playerTable.lastPainUpdate = playerTable.lastPainUpdate + dt
 		if playerTable.lastPainUpdate > AID.decayPainTime then 
 			playerTable.pain = Clamp( playerTable.pain - AID.decayPainSpeed * dt, 0, AID.maxPain )
 		end
-		-- текущая "боль команды"
+		-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
 		maxPain = math.max( playerTable.pain, maxPain )
 		if playerTable.isDead then 
 			summPain = summPain + AID.enoughPain
@@ -1897,31 +1897,31 @@ function AID:UpdatePain( dt )
 	summPain = summPain * modifier
 	maxPain	= maxPain * modifier
 	
--- переключаем состояний  - режимы порождения ботов от боли   
-	-- переходим из "режима роста" в "режим плато боли" если кто то достиг макса и средняя боль по команде +50% макса боли
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ  - пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ   
+	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ" пїЅ "пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ" пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ +50% пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 	AID.painTime = AID.painTime - dt
 	if ( AID.painState == AID.painStates.PainGrow and maxPain >= AID.enoughPain and AID.enoughPain * 0.75 <= summPain / #AID.targets ) or ( AID.painTime <  AID.painGrowBig - AID.painGrowHuge) then	
 		AID.painState = AID.painStates.PainPlato
 		AID.painTime = AID.painPlatoTimeMax
 	end
-	-- переходим из режима PainPlato в PainDown
+	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ PainPlato пїЅ PainDown
 	if AID.painState == AID.painStates.PainPlato then
 		if AID.painTime <= 0 then
 			AID.painState = AID.painStates.PainDown
 		end
 	end
-	--Переходим  в релакс
+	--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ  пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 	if AID.painState == AID.painStates.PainDown then
 		if maxPain < AID.smallPain then
 			AID.painState = AID.painStates.Relax
 			AID.painTime = AID.painRelaxTimeMax
 		end
 	end
-	--Возвращаемся в painGrow из Relax
+	--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ painGrow пїЅпїЅ Relax
 	if AID.painState == AID.painStates.Relax then
 		if AID.painTime <= 0 then
 			AID.painState = AID.painStates.PainGrow
-			AID.painTime = AID.painGrowBig -- если PainGrow затянется выше этого, то будем спавнить дополнительного спец моба
+			AID.painTime = AID.painGrowBig -- пїЅпїЅпїЅпїЅ PainGrow пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 		end
 	end
 	
@@ -1929,7 +1929,7 @@ function AID:UpdatePain( dt )
 		AID.painNoneTime = AID.painNoneTime - dt
 		if AID.painNoneTime <= 0 then
 			AID.painState = AID.painStates.PainGrow
-			AID.painTime = AID.painGrowBig -- если PainGrow затянется выше этого, то будем спавнить дополнительного спец моба
+			AID.painTime = AID.painGrowBig -- пїЅпїЅпїЅпїЅ PainGrow пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 		end
 	end
 	
@@ -1937,7 +1937,7 @@ function AID:UpdatePain( dt )
 end
 
 
--- реакция на смерть бота:   вызываем боль, порождаем бонус(возможно)
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ:   пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ(пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 function AID:OnBotDeath( bot )
 
 	if bot.behavior and AID[ bot.behavior ] and AID[ bot.behavior ].Cancel then 
@@ -1946,15 +1946,15 @@ function AID:OnBotDeath( bot )
 	
 	bot.isDead = true
 	if lua_debug then dprint("Bot dead: " .. bot.defName ) end
-	if not bot.removed then  -- бота не удалили, а он реально умер
+	if not bot.removed then  -- пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 		AID:AddPainByDeath( bot )
 	end
 	
-	--порождение бонусов
+	--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	if AID.bonus_enable then
 		if bot and bot.pos and bot.healthMax and ( not bot.removed ) then
-			if not ( AID.bonus_timeout > 0 and bot.healthMax < 20000 ) then -- если недавно порождали бонус, и бот слишком "слабый", то не порождаем
-				local p = Clamp(  bot.healthMax / 12000, 0, 1) --вероятность бонуса
+			if not ( AID.bonus_timeout > 0 and bot.healthMax < 20000 ) then -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅ", пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+				local p = Clamp(  bot.healthMax / 12000, 0, 1) --пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 				if p >= math.random() then
 					local small_bonuses = { "Bonus_PVE_Heal_S", "Bonus_PVE_Damage_Self", "Bonus_PVE_Shield_S" }
 					local big_bonuses = { "Bonus_PVE_SpeedUp", "Bonus_PVE_Shield_All", "Bonus_PVE_Heal_All" }
@@ -1971,22 +1971,22 @@ function AID:OnBotDeath( bot )
 			end
 		end
 	end
-	if not bot.isBot then -- только для мобов вызываем, не для игрока
+	if not bot.isBot then -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		MobOnDeath( bot.entityId, bot.pos )
 	end
 end
 
 
---"выбрать цель"
+--"пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ"
 function AID:GetTargetForBot( ship, bot ) -- , target_type
-		-- на выбор функции - та которая менее всего атакована или имеет больше ХП. если все одинаково то смотрим боль
-		-- отбившаяся цель
-		-- цель с минимумом "Боли"
-		-- ближайшая цель
+		-- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ. пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
+		-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
+		-- пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅ"
+		-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 		--AID.targets[ i ] = { pain = 0, lastPainUpdate = 0, summHP = sh:GetShieldMax() + sh:GetMaxHealth(), entityId = sh:GetId(), pos = sh:GetPos(), health = sh:GetHealth(), shield = sh:GetShieldVal(), isDead = false, }
 		
-	--  пока алгоритм простой: берем видимого самого жирного живого игрока в пределах 4км, если все  если такого нет, то берем ближайшего. 
-	-- ? если  у всех сумма хп больше 75% то берем с наименьшей болью.
+	--  пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ: пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 4пїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ  пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. 
+	-- ? пїЅпїЅпїЅпїЅ  пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ 75% пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ.
 
 --------------------------------------
 --    FreeSpace	
@@ -2000,7 +2000,7 @@ function AID:GetTargetForBot( ship, bot ) -- , target_type
 			for k, v in pairs( bot.agroTable ) do
 				local dist = bot.pos and v.pos and #( bot.pos - v.pos ) or nil
 				if AID:TargetVisible( v.targetId, dist ) then 
-					if v.agro >= max_agro then   --!!! можно переход агро по расстоянию еще тюнить и по дельте(чтобы исключить переключения быстрые)
+					if v.agro >= max_agro then   --!!! пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ(пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 						max_agro = v.agro
 						id = k
 					end
@@ -2019,7 +2019,7 @@ function AID:GetTargetForBot( ship, bot ) -- , target_type
 							targetId = v
 						end
 					end
-				-- нужна проверка на расстояние до ближайшего или по агро
+				-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ
 				end 
 				return targetId
 			end	 
@@ -2030,7 +2030,7 @@ function AID:GetTargetForBot( ship, bot ) -- , target_type
 		for k, v in pairs( bot.agroTable ) do
 			local dist = bot.pos and v.pos and #( bot.pos - v.pos ) or nil
 			if AID:TargetVisible( v.targetId, dist ) then 
-				if v.agro >= max_agro then   --!!! можно переход агро по расстоянию еще тюнить и по дельте(чтобы исключить переключения быстрые)
+				if v.agro >= max_agro then   --!!! пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ(пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 					max_agro = v.agro
 					id = k
 				end
@@ -2047,7 +2047,7 @@ function AID:GetTargetForBot( ship, bot ) -- , target_type
 ----------------------------------------------------
 --      PVE	
 
-	-- для стелс пве
+	-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 	elseif bot.stealthTargetId then
 		local targetId, distance
 		for k, tid in pairs( bot.stealthTargetId ) do
@@ -2063,12 +2063,12 @@ function AID:GetTargetForBot( ship, bot ) -- , target_type
 		return targetId or -1
 	
 	else
-		-- есть цель для атаки и она жива
+		-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 		if bot and bot.forceTargetId and Entities[ bot.forceTargetId ] then
 			return bot.forceTargetId
 		end
 		
-		-- иначе обычная логика поиска цели
+		-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 		local nearest_player = nil
 		local dist = 100000
 		local max_hp_player = nil
@@ -2076,55 +2076,55 @@ function AID:GetTargetForBot( ship, bot ) -- , target_type
 		local min_pain_player = nil
 		local min_pain = 10000
 		local n = {}
-		local defend_pos = PvE_Mission and PvE_Mission.vitalsInGame and PvE_Mission.vitalCurrent and PvE_Mission.vitalsInGame[ PvE_Mission.vitalCurrent ] and PvE_Mission.vitalsInGame[ PvE_Mission.vitalCurrent ].pos or nil  -- позиция витал поинта
-		local defend_dist = 90  -- на этом расстоянии от витал поинта моб опасен  (радиус захвата 85)
+		local defend_pos = PvE_Mission and PvE_Mission.vitalsInGame and PvE_Mission.vitalCurrent and PvE_Mission.vitalsInGame[ PvE_Mission.vitalCurrent ] and PvE_Mission.vitalsInGame[ PvE_Mission.vitalCurrent ].pos or nil  -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+		local defend_dist = 90  -- пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ  (пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ 85)
 		for i, v in pairs( AID.targets ) do
 			v.points2kill = 0
 			if v and not ( v.isDead ) then
 				local d = #( v.pos - bot.pos )
-				if d < dist then -- выискиваем ближайшго
+				if d < dist then -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 					dist = d
 					nearest_player = i
 				end
 				if defend_pos and #( v.pos - defend_pos ) < defend_dist then 
 					--v.need_defend = true
-					v.points2kill = 15  -- некий вес что этот игрок будет выбран
+					v.points2kill = 15  -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 				else
 					v.points2kill = 1
 					--v.need_defend = false
 				end
-				if d < 400 then -- для всех кто ближе 4км
+				if d < 400 then -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ 4пїЅпїЅ
 					v.points2kill = v.points2kill + 3
 				end
 				if AID:TargetVisible( v.entityId, d ) then  -- AID:TargetVisible( entityId, distance )
 					local ent, pos, normal = TraceLine( bot.pos, v.pos, true ) -- ent, pos, normal = TraceLine( Entities[29372]:GetPos(), Entities[247]:GetPos(), true )
-					if not pos then  -- есть трейслайн
+					if not pos then  -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 						v.points2kill = v.points2kill + 5
-						if v.pain < min_pain then -- близкий видимый игрок с наименьшей болью
+						if v.pain < min_pain then -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 							min_pain = v.pain
 							min_pain_player = i
 						end
-						if ( v.summHP and v.health and v.shield ) and ( v.health + v.shield ) / v.summHP > max_hp then -- близкий видимый игрок с наибольшим % здоровья
+						if ( v.summHP and v.health and v.shield ) and ( v.health + v.shield ) / v.summHP > max_hp then -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ % пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 							max_hp = ( v.health + v.shield ) / v.summHP
 							max_hp_player = i
 						end
 					end
 				else 
-					v.points2kill = 0 -- если враг невидимка то ну его нафиг
+					v.points2kill = 0 -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 				end
 			end
 		end
-		--выбираем игрока
+		--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		if min_pain_player then
-			AID.targets[ min_pain_player ].points2kill = AID.targets[ min_pain_player ].points2kill + 16  -- + очки игроку с низкой болью
+			AID.targets[ min_pain_player ].points2kill = AID.targets[ min_pain_player ].points2kill + 16  -- + пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 		end
 		if max_hp_player then
-			AID.targets[ max_hp_player ].points2kill = AID.targets[ max_hp_player ].points2kill + 12  -- + очки игроку с макс %  хп
+			AID.targets[ max_hp_player ].points2kill = AID.targets[ max_hp_player ].points2kill + 12  -- + пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ %  пїЅпїЅ
 		end
 		if nearest_player and AID.targets[ nearest_player ].points2kill > 0 then
-			AID.targets[ nearest_player ].points2kill = AID.targets[ nearest_player ].points2kill + 4 -- + очки игроку ближайшему к боту
+			AID.targets[ nearest_player ].points2kill = AID.targets[ nearest_player ].points2kill + 4 -- + пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ
 		end
-		--рандом из всех игроков по весам игроков
+		--пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		local summ_points2kill =0
 		for i, v in pairs( AID.targets ) do
 			summ_points2kill = summ_points2kill + v.points2kill
@@ -2143,7 +2143,7 @@ function AID:GetTargetForBot( ship, bot ) -- , target_type
 		
 		res = res and AID.targets[ res ].entityId or nil
 		
-		-- смотрим подходит ли цель обжектив ПВЕ, как "цель для стрельбы" для бота
+		-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ, пїЅпїЅпїЅ "пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ" пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 		-- AID.clientFocusPoints,    { pos = o:GetPos(), id = o:GetId(), defName = defName, need_attack = need_attack }
 		local RelationshipTable = SystemGetGlobalObject( "RelationshipTable" )
 					
@@ -2151,8 +2151,8 @@ function AID:GetTargetForBot( ship, bot ) -- , target_type
 			for i, v in pairs( AID.clientFocusPoints ) do
 				local is_enemy = Entities[ v.id ] and 
 					( RelationshipTable:GetRelationship( Entities[ v.id ]:GetRelationshipGroup(), ship:GetRelationshipGroup() ) == ai.RelatioshipType.ENEMY ) or nil
-				if ( v.need_attack and is_enemy and  math.random() < 0.5 ) or -- с вероятностью 0.5 выбираем цель обжектива вместо игрока
-				( not res and v.need_attack and is_enemy ) then -- а если нет другой цели то 100%
+				if ( v.need_attack and is_enemy and  math.random() < 0.5 ) or -- пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 0.5 пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+				( not res and v.need_attack and is_enemy ) then -- пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ 100%
 					res = v.id
 					break
 				end
@@ -2164,7 +2164,7 @@ function AID:GetTargetForBot( ship, bot ) -- , target_type
 end
 
 
--- установить выбор цели для бота/ботов из entityIds = { 1322, 1233, } всегда targetId (для ПВЕ)
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ entityIds = { 1322, 1233, } пїЅпїЅпїЅпїЅпїЅпїЅ targetId (пїЅпїЅпїЅ пїЅпїЅпїЅ)
 function AID:PVE_ForceTarget( entityIds, targetId )
 	if entityIds and type( entityIds ) == "table" and targetId and type( targetId ) == "number" then
 		for i, id in pairs( entityIds ) do
@@ -2176,7 +2176,7 @@ function AID:PVE_ForceTarget( entityIds, targetId )
 	end
 end
 
---проверяем видима ли цель в смысле невидимости - незаметности
+--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 function AID:TargetVisible( entityId, distance )
 	local ship = Entities[ entityId ]
 	local res = false
@@ -2188,8 +2188,8 @@ end
 
 
 function HideSpot( myShip, target )
-	local myShip = myShip or nil -- кто прячется
-	local target = target or CL_GetLocalPlayerShip() -- от кого прячется
+	local myShip = myShip or nil -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+	local target = target or CL_GetLocalPlayerShip() -- пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	local min_hide_dist = 350
 	local test_step = 30
 	local ent, pos, normal = nil, nil,nil
@@ -2198,7 +2198,7 @@ function HideSpot( myShip, target )
 		local hidePos = myShip:GetPos()
 		local targetPos = target:GetPos()
 		local dir = hidePos - targetPos 
-		-- если корабли близко, то ищем укрытие все же подальше не ближе 3500м
+		-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ 3500пїЅ
 		if #dir < min_hide_dist then
 			hidePos = dir:GetNormalized() * min_hide_dist + targetPos 
 		end
@@ -2208,7 +2208,7 @@ function HideSpot( myShip, target )
 		xc = CrossProduct( dir, Vec3(1,0,0), xc )
 		yc = CrossProduct( dir, Vec3(0,1,0), yc )
 		zc = CrossProduct( dir, Vec3(0,0,1), zc )
-		--v1 и v2  векторы перпендикуляры к диру
+		--v1 пїЅ v2  пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ
 		local v1 = ( ( #xc>#yc or #xc>#zc ) and xc:GetNormalized() ) or zc:GetNormalized() 
 		local v2 = ( ( #yc>#xc or #yc>#zc ) and yc:GetNormalized() ) or zc:GetNormalized()
 
@@ -2248,7 +2248,7 @@ function HideSpot( myShip, target )
 		if pos then
 			--dprint( "HideSpot" )
 			--dprint( pos )
-			--отступаем от коллизии
+			--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			pos = pos  + ( pos - targetPos ):GetNormalized() * 50 --+ normal * 10 
 
 			--dprint( pos )
@@ -2259,28 +2259,28 @@ function HideSpot( myShip, target )
 end
 
 
--- ищем укрытие "у союзника"  то есть смотрим кто из союзников дает укрытие и летим к нему
-function AID:GetAllyHideSpot( my_ship, my_bot, maxDist2Hide, targetPos, dist2Target  ) -- maxDist2Hide  дольше этого не летим . dist2Target -- +-35% допустимое расстояние до targetPos
+-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ"  пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ
+function AID:GetAllyHideSpot( my_ship, my_bot, maxDist2Hide, targetPos, dist2Target  ) -- maxDist2Hide  пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ . dist2Target -- +-35% пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ targetPos
 	local hide_dist = 30
 	local res = nil
-	--перебираем дружественные корабли в поиске isHideSpot	
+	--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ isHideSpot	
 	for i, bot in pairs( AID.bots ) do
-		if ( not bot.isDead ) and ( bot.isHideSpot ) and bot ~= my_bot  then  -- прятающий бот, 			 
-			if bot.pos and my_bot.pos and #(bot.pos - my_bot.pos) < maxDist2Hide + hide_dist then  -- не так уж и далеко
-				if #(bot.pos - my_bot.pos) < hide_dist * 1.5 then -- мы уже спрятаны за этим мобом !!1
+		if ( not bot.isDead ) and ( bot.isHideSpot ) and bot ~= my_bot  then  -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ, 			 
+			if bot.pos and my_bot.pos and #(bot.pos - my_bot.pos) < maxDist2Hide + hide_dist then  -- пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+				if #(bot.pos - my_bot.pos) < hide_dist * 1.5 then -- пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ !!1
 					break
 				end
-				-- прячемся поддерживая дистанцию до цели
+				-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ
 				if dist2Target and targetPos and #( bot.pos - targetPos ) < dist2Target * 1.5 and #( bot.pos - targetPos ) > dist2Target * 0.66 then 
-					res = hide_dist * ( my_bot.pos - bot.pos ):GetNormalized() + bot.pos -- летим (без проверок пока)
+					res = hide_dist * ( my_bot.pos - bot.pos ):GetNormalized() + bot.pos -- пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ)
 					break
-				-- просто прячемся
+				-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				elseif not dist2Target then
 					if targetPos then 
-						res = hide_dist * 0.5 * ( bot.pos - targetPos ):GetNormalized() + bot.pos -- за бота 
+						res = hide_dist * 0.5 * ( bot.pos - targetPos ):GetNormalized() + bot.pos -- пїЅпїЅ пїЅпїЅпїЅпїЅ 
 						break
 					else 
-						res = hide_dist * ( my_bot.pos - bot.pos ):GetNormalized() + bot.pos -- просто рядом
+						res = hide_dist * ( my_bot.pos - bot.pos ):GetNormalized() + bot.pos -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 						break
 					end
 				end
@@ -2293,18 +2293,18 @@ end
 
 
 function AID:GetMobSpawnPos(predefinedPortalPoints)
-			--поиск подходящих мест спавна --AID.spawnPos, { entityId = v, pos = tp:GetPos() }
+			--пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ --AID.spawnPos, { entityId = v, pos = tp:GetPos() }
 			--local 
 			targetPos =  {}
 			--local pos_ = AID.targets[ 1 ] and AID.targets[ 1 ].pos or Vec3( 1, 0, 0 )  
-			-- подбираем в массив всех игроков
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			for i, v in pairs( AID.targets ) do
 				if v and v.pos then
 					table.insert( targetPos ,v.pos )
 				end
 			end
 			--local pos = PvE_Mission and PvE_Mission.vitalsInGame and PvE_Mission.vitalCurrent and PvE_Mission.vitalsInGame[ PvE_Mission.vitalCurrent ] and PvE_Mission.vitalsInGame[ PvE_Mission.vitalCurrent ].pos or pos_  
-			-- позиция витал поинта (ключевых объектов)
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 			--  AID.clientFocusPoints ... { pos = o:GetPos(), id = o:GetId(), defName = defName, need_attack = need_attack, main_obj = true } 
 			if AID.clientFocusPoints and #AID.clientFocusPoints >0 then
 				for i, v in pairs( AID.clientFocusPoints ) do
@@ -2314,22 +2314,22 @@ function AID:GetMobSpawnPos(predefinedPortalPoints)
 				end
 			end
 			
-			local s = {} -- массив подходящих спавнов
-			local near = nil  -- если массив будет пуст на выходе то возьмем этот ближайший поинт
+			local s = {} -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+			local near = nil  -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			local n_pos = Vec3(0,0,0)
-			local dir = nil -- направление на цель
-			local near_d = 100000 -- расстояние до ближайшего поинта
-			local min_dist = 100 -- не ближе этого   параметры выбора в таблицу 
-			--local AID.max_dist = 300 -- не дальше этого
+			local dir = nil -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ
+			local near_d = 100000 -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+			local min_dist = 100 -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ   пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ 
+			--local AID.max_dist = 300 -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			
 			local spawnPos = predefinedPortalPoints or AID.spawnPos
 			
 			for i, sp in pairs( spawnPos ) do
 				for pos_i, pos in pairs( targetPos ) do
 					local d = #(sp.pos - pos )
-					if d > min_dist and d < AID.max_dist then -- портал в вилке мин_дист - мах_дист
+					if d > min_dist and d < AID.max_dist then -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ_пїЅпїЅпїЅпїЅ - пїЅпїЅпїЅ_пїЅпїЅпїЅпїЅ
 						local r = true
-						for i1, v in pairs( AID.targets ) do  -- все игроки на расстоянии более 800м от портала
+						for i1, v in pairs( AID.targets ) do  -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ 800пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 							r = r and #( v.pos - sp.pos ) > 80
 						end
 						if r then 
@@ -2357,13 +2357,13 @@ end
 
 
 
--- Ищем место для объекта
-function AID:GetPlace( pos_t, dist, s ) -- относительно pos  на расстоянии dist размера s
-	-- ищем место рядом с витал поинтом где нет статики
+-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+function AID:GetPlace( pos_t, dist, s ) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ pos  пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ dist пїЅпїЅпїЅпїЅпїЅпїЅпїЅ s
+	-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	local s = s or 10
 	local dist = dist or 70
 	local possible_point = { Vec3( 0, 1, 0 ), Vec3( 0, -1, 0 ), Vec3( 1, 0, 0 ), Vec3( -1, 0, 0 ), Vec3( 0, 0, 1 ), Vec3( 0, 0, -1 ), }
-	-- рандомизируем случайные точки
+	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 	local pp = {}
 	local possible_random_point =  {}
 	for i = 1, #possible_point do
@@ -2375,16 +2375,16 @@ function AID:GetPlace( pos_t, dist, s ) -- относительно pos  на расстоянии dist 
 		table.remove( pp, r )
 	end
 	
-	--ищем точку
+	--пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 	local final_point = nil
 	local ent, pos, normal, n  = nil, nil, nil, nil
 	for i = 1, #possible_random_point do
 		ent, pos, normal = TraceLine( pos_t + (dist + s * 2) * possible_random_point[i], pos_t, true )
 		if not pos then 
-			final_point = pos_t + dist * possible_random_point[i]  -- точка "найдена"
-			--трейслайним "кристалл" чтобы убедится что это не одиночная дырка, а "объем"
+			final_point = pos_t + dist * possible_random_point[i]  -- пїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
+			--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ" пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅ "пїЅпїЅпїЅпїЅпїЅ"
 			local res = true
-			for j = 3, 6 do -- от верхней вершины possible_random_point[1] по бокам
+			for j = 3, 6 do -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ possible_random_point[1] пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 				ent, pos, normal = TraceLine( final_point +  s * possible_point[1], final_point +  s * possible_point[j], false )
 				if pos or ent then 
 					res = false
@@ -2392,7 +2392,7 @@ function AID:GetPlace( pos_t, dist, s ) -- относительно pos  на расстоянии dist 
 				end
 			end
 			if res then 
-				for j = 3, 6 do -- от нижней вершины possible_random_point[2] по бокам
+				for j = 3, 6 do -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ possible_random_point[2] пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 					ent, pos, normal = TraceLine( final_point +  s * possible_point[2], final_point +  s * possible_point[j], false )
 					if pos or ent then 
 						res = false
@@ -2414,7 +2414,7 @@ end
 
 function AID:GenerateBots( dt )
  	--PvE_Mission.nCurPhase
-	--local maxBots = 25 -- максимум простых ботов (может быть больше на пак)
+	--local maxBots = 25 -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ)
 	local MeatBots_t1 = PvE_Mission and PvE_Mission.aWaves and PvE_Mission.nCurPhase and PvE_Mission.aWaves[ PvE_Mission.nCurPhase ] and PvE_Mission.aWaves[ PvE_Mission.nCurPhase ].MeatBots_t1
 		or { "Ship_Gen_Meat_S", "Ship_Gen_Meat_M", "Ship_Gen_Meat_L" }
 	local MeatBots_t2 = PvE_Mission and PvE_Mission.aWaves and PvE_Mission.nCurPhase and PvE_Mission.aWaves[ PvE_Mission.nCurPhase ] and PvE_Mission.aWaves[ PvE_Mission.nCurPhase ].MeatBots_t2	
@@ -2429,7 +2429,7 @@ function AID:GenerateBots( dt )
 	local predefinedPortalPoints = nil
 	local MainPortalTagPoints = PvE_Mission and PvE_Mission.aWaves and PvE_Mission.nCurPhase and PvE_Mission.aWaves[ PvE_Mission.nCurPhase ] and  PvE_Mission.aWaves[ PvE_Mission.nCurPhase ].MainPortalTagPoints or nil
 	local predefinedMainPortalPoints = nil
-	--заполняем таблицу порталов для спавна
+	--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 	if portalTagPoints then 
 		predefinedPortalPoints = {}
 		for _,v in ipairs(portalTagPoints) do
@@ -2449,7 +2449,7 @@ function AID:GenerateBots( dt )
 			end
 		end
 	end
-	-- генерация "волн"  только в режиме "нарастания боли" и "плато"
+	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅ"  пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ" пїЅ "пїЅпїЅпїЅпїЅпїЅ"
 	--local respawnWaveTime = 22	
 	AID.generateBotsTime = ( AID.generateBotsTime and AID.generateBotsTime + dt ) or AID.respawnWaveTime
 	if ( AID.painState == AID.painStates.PainGrow or AID.painState == AID.painStates.PainPlato ) and  AID.numBots < AID.maxBots and #MeatBots_t1 > 0 then
@@ -2460,27 +2460,27 @@ function AID:GenerateBots( dt )
 			local near, dir = AID:GetMobSpawnPos(predefinedPortalPoints)
 			
 			if near then 
-				--------------- генератор пака
+				--------------- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 				local packDefs = {}
 				local packAvt = {}
-				-- пак состоит из pack_size t1 мобов + 1 моб т2/ элит?
+				-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ pack_size t1 пїЅпїЅпїЅпїЅпїЅ + 1 пїЅпїЅпїЅ пїЅ2/ пїЅпїЅпїЅпїЅ?
 				local pack_size = 1 + math.random( 2 ) -- 2-3
 				for i = 1,  pack_size do
 					table.insert( packDefs, MeatBots_t1[ math.random( #MeatBots_t1 ) ] )
 					local avt = Def[packDefs[#packDefs] ].avtomat and Avt[ Def[packDefs[#packDefs] ].avtomat ] or Avt.Pack_Dive -- Avt.Pack_Dive  --DistanceHitAndRun
 					table.insert( packAvt, avt )
 				end
-				--лидер пака
-				if AID.numBots < 10 then  -- если ботов мало, то лидер ботов "крутой"
+				--пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
+				if AID.numBots < 10 then  -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅ"
 					table.insert( packDefs, EliteBots[ math.random( #EliteBots ) ] )
-				else -- если ботов много, то лидер ботов "средний"
+				else -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
 					table.insert( packDefs, MeatBots_t2[ math.random( #MeatBots_t2 ) ] )
 				end
 				local avt = Def[packDefs[#packDefs] ].avtomat and Avt[ Def[packDefs[#packDefs] ].avtomat ] or Avt.Pack_Dive -- Avt.Pack_Dive  --DistanceHitAndRun
 				table.insert( packAvt, avt )
 
 				
-				-- если люди долго давят спавны, то добавляем в спавн бота - экзекутора, но не бесконечно
+				-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				if 	( AID.painTime < 0 and AID.painTime > -AID.respawnWaveTime * 2 and AID.painState == AID.painStates.PainGrow ) and #Executor > 0 then
 					table.insert( packDefs, Executor[ math.random( #Executor ) ] )
 					avt = Def[packDefs[#packDefs] ].avtomat and Avt[ Def[packDefs[#packDefs] ].avtomat ] or Avt.Pack_Dive -- Avt.Pack_Dive  --DistanceHitAndRun
@@ -2488,19 +2488,19 @@ function AID:GenerateBots( dt )
 				end
 					
 					
-				--хак = если в фазе надо мочить НПС, то подходит только AttackAndRun
+				--пїЅпїЅпїЅ = пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ AttackAndRun
 				if AID.clientFocusPoints and AID.clientFocusPoints[1] and AID.clientFocusPoints[1].need_attack then 
 					for i,v in pairs( packAvt ) do
 						packAvt[i] = Avt.AttackAndRun
 					end
 				end
 				
-				--порождаем
-				--создаем пак из кораблей units, вокруг точки pos (или перед игроком), через designers:AddBot,  возвращаем таблицу кораблей
-				local p = designers:AddPack( packDefs, AID.spawnPos[near].pos , 2, "pack " .. tostring (AID.max_packId + 1 ) .." : ", dir ) -- в p таблица кораблей(Ent)
-				designers:AddPackInAID( p, packAvt ) -- таблица кораблей и таблица бехевиоров.    вносим в систему аид-бехевиаров
+				--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+				--пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ units, пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ pos (пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ), пїЅпїЅпїЅпїЅпїЅ designers:AddBot,  пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+				local p = designers:AddPack( packDefs, AID.spawnPos[near].pos , 2, "pack " .. tostring (AID.max_packId + 1 ) .." : ", dir ) -- пїЅ p пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ(Ent)
+				designers:AddPackInAID( p, packAvt ) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.    пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				
-				--стартовая неуязвимость
+				--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				for i, v in pairs( p ) do					
 					AID:SpellCast( v, "BotInvulnerability7" )
 				end
@@ -2530,8 +2530,8 @@ function AID:GenerateBots( dt )
 				end
 
 				-------------------------
-				-- ускоряем спавн, если ботов мало и стаже 1
-				if AID.painState == AID.painStates.PainGrow and AID.numBots+pack_size < 4  then  -- 1-3 то ваще сразу
+				-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ 1
+				if AID.painState == AID.painStates.PainGrow and AID.numBots+pack_size < 4  then  -- 1-3 пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 					AID.generateBotsTime = AID.respawnWaveTime - 1
 				elseif AID.painState == AID.painStates.PainGrow and AID.numBots+pack_size < 5 then -- 4 
 					AID.generateBotsTime = AID.respawnWaveTime * 0.5
@@ -2542,7 +2542,7 @@ function AID:GenerateBots( dt )
 		end
 	end 
 	
-	-- генерация "Элитников"  только в режиме "нарастания боли" и "плато" и "спад боли"  раз в х (90 сек)
+	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ"  пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ" пїЅ "пїЅпїЅпїЅпїЅпїЅ" пїЅ "пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ"  пїЅпїЅпїЅ пїЅ пїЅ (90 пїЅпїЅпїЅ)
 	if EliteBots and #EliteBots > 0 then
 		local respawnEliteTime = 45
 		AID.generateEliteTime = ( AID.generateEliteTime and AID.generateEliteTime + dt ) or 0
@@ -2554,7 +2554,7 @@ function AID:GenerateBots( dt )
 				
 				local near, dir = AID:GetMobSpawnPos(predefinedPortalPoints)
 				if near then 
-					--------------- генератор пака
+					--------------- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 					local packDefs = {}
 					local packAvt = {}
 					table.insert( packDefs, EliteBots[ math.random( #EliteBots ) ] )
@@ -2562,25 +2562,25 @@ function AID:GenerateBots( dt )
 					table.insert( packAvt, avt )
 					
 					local p = designers:AddPack( packDefs, AID.spawnPos[near].pos , 2, "Elite " .. tostring (AID.max_packId + 1 ) .." : ", dir )
-					designers:AddPackInAID( p, packAvt ) -- таблица кораблей и таблица бехевиоров.
+					designers:AddPackInAID( p, packAvt ) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 				end
 			end
 		end  
 	end
 	
-	-- Генерация БОССОВ
-	-- пока привязано к маякам
+	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+	-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 --[[ 	if not AID.BossStages then
-		AID.BossStages = { 0,1,0,1,0,1,0,0,0 } -- на каких этапах порождать босса
+		AID.BossStages = { 0,1,0,1,0,1,0,0,0 } -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 	end ]]
 	if #BossBots > 0 and PvE_Mission and PvE_Mission.nCurPhase > 0 and 
 	PvE_Mission.aPhases[PvE_Mission.nCurPhase].bRandomBoss and not PvE_Mission.aPhases[PvE_Mission.nCurPhase].BossSpawned then
 		--if PvE_Mission.vitalsInGame and PvE_Mission.vitalsInGame[ PvE_Mission.vitalCurrent ] and PvE_Mission.vitalsInGame[ PvE_Mission.vitalCurrent ].pos then
 		local isPredefined = predefinedMainPortalPoints and #predefinedMainPortalPoints > 0 or false
 		if isPredefined or (AID.clientFocusPoints and #AID.clientFocusPoints > 0) then
-			PvE_Mission.aPhases[PvE_Mission.nCurPhase].BossSpawned = true -- больше босса тут порождать не будем
+			PvE_Mission.aPhases[PvE_Mission.nCurPhase].BossSpawned = true -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			
-			-- ищем место рядом с витал поинтом где нет статики
+			-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 --[[ 			local possible_point = { Vec3( 0, 70, 0 ), Vec3( 0, -70, 0 ), Vec3( 70, 0, 0 ), Vec3( -70, 0, 0 ), Vec3( 0, 0, 70 ), Vec3( 0, 0, -70 ), }
 			local ent, pos, normal, n  = nil, nil, nil, nil
 			for i = 1, #possible_point do
@@ -2597,8 +2597,8 @@ function AID:GenerateBots( dt )
 			local behavior_guardPos = nil
 			
 			if isPredefined then 
-				for _, fp in ipairs ( predefinedMainPortalPoints ) do -- ищем вокруг ключевой точки
-					place = AID:GetPlace( fp.pos, 70, 12 ) -- относительно pos  на расстоянии dist размера s
+				for _, fp in ipairs ( predefinedMainPortalPoints ) do -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+					place = AID:GetPlace( fp.pos, 70, 12 ) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ pos  пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ dist пїЅпїЅпїЅпїЅпїЅпїЅпїЅ s
 					if place then 
 						break
 					end
@@ -2607,15 +2607,15 @@ function AID:GenerateBots( dt )
 			
 			
 			if not place and #AID.clientFocusPoints > 0 then
-				for plI, fp in pairs ( AID.clientFocusPoints ) do -- ищем вокруг ключевой точки
-					place = AID:GetPlace( fp.pos, 70, 12 ) -- относительно pos  на расстоянии dist размера s
+				for plI, fp in pairs ( AID.clientFocusPoints ) do -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+					place = AID:GetPlace( fp.pos, 70, 12 ) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ pos  пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ dist пїЅпїЅпїЅпїЅпїЅпїЅпїЅ s
 					if place then 
 						break
 					end
-					--place = AID:GetPlace( PvE_Mission.vitalsInGame[ PvE_Mission.vitalCurrent ].pos, 70, 12 ) -- относительно pos  на расстоянии dist размера s
+					--place = AID:GetPlace( PvE_Mission.vitalsInGame[ PvE_Mission.vitalCurrent ].pos, 70, 12 ) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ pos  пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ dist пїЅпїЅпїЅпїЅпїЅпїЅпїЅ s
 				end
 				if not place then
-					for plI, fp in pairs ( AID.clientFocusPoints ) do -- ищем обычный спавн спот "рядом"
+					for plI, fp in pairs ( AID.clientFocusPoints ) do -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅ"
 					--AID.spawnPos, { entityId = v, pos = tp:GetPos() }
 						local fpe = Entities[ fp.id ]
 						local dist_ = 1000000
@@ -2632,7 +2632,7 @@ function AID:GenerateBots( dt )
 				end
 			end
 			
-			-- если место нашли то порождаем:
+			-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ:
 			if place then 
 				local packDefs = {}
 				local packAvt = {}
@@ -2641,15 +2641,15 @@ function AID:GenerateBots( dt )
 				table.insert( packAvt, avt )
 				local p = designers:AddPack( packDefs, place, 
 							2, "Boss " .. tostring (AID.max_packId + 1 ) .." : " )
-				designers:AddPackInAID( p, packAvt ) -- таблица кораблей и таблица бехевиоров.
+				designers:AddPackInAID( p, packAvt ) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 				
-				-- охраняемая точка 
+				-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ 
 				if p[1] then
 					local id =  p[1]:GetId()
 					if id then 
 						local bot = AID:GetBot( id )
 						if bot then 
-							bot.behavior_guardPos = behavior_guardPos -- надо потестить может надо где то "точку рядом " искать
+							bot.behavior_guardPos = behavior_guardPos -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ "пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ " пїЅпїЅпїЅпїЅпїЅпїЅ
 						end
 					end
 				end
@@ -2659,13 +2659,13 @@ function AID:GenerateBots( dt )
 		end
 	end
  	
-	-- Включаем  рандом эвенты
-	-- Если на текущей фазе подключен бит случайного эвента и есть список случайных эвентов
+	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ  пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+	-- пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	if PvE_Mission and PvE_Mission.nCurPhase > 0 and 
 			next( PvE_Mission.aPhases[PvE_Mission.nCurPhase].PossibleEvents ) and not PvE_Mission.aPhases[PvE_Mission.nCurPhase].RandomEventSpawned then
 		if PvE_Mission.aPhases[ PvE_Mission.nCurPhase ].PossibleEvents and #PvE_Mission.aPhases[ PvE_Mission.nCurPhase ].PossibleEvents > 0 then
-			PvE_Mission.aPhases[PvE_Mission.nCurPhase].RandomEventSpawned = true -- больше тут порождать не будем 
-			-- выбираем эвент - чтобы без повторений
+			PvE_Mission.aPhases[PvE_Mission.nCurPhase].RandomEventSpawned = true -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ 
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			local p_event = {}
 			for i, v in pairs( PvE_Mission.aPhases[ PvE_Mission.nCurPhase ].PossibleEvents ) do
 				if ( not v.nPhaseStart ) and ( not v.isActive ) and ( not v.isStarted ) and ( not v.isComplete ) and ( not v.isFailed ) then
@@ -2675,7 +2675,7 @@ function AID:GenerateBots( dt )
 			
 			local eventName = #p_event> 0 and p_event[ math.random( #p_event ) ]
 			if eventName and eventContainer and eventContainer[eventName] then
-				eventContainer[eventName].nPhaseStart = PvE_Mission.nCurPhase  -- так "включаем эвент" он начнет апдейтится после этого
+				eventContainer[eventName].nPhaseStart = PvE_Mission.nCurPhase  -- пїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ" пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 				eventContainer[eventName].isActive = true
 				if lua_debug then dprint("Started Event: "..eventName ) end
 			else 
@@ -2726,14 +2726,14 @@ function AID:Portals( dt )
 end
 
 
---покадровый апдейт эвентов
+--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 function AID:EventUpdate( container, dt, curPhase )
 	local cEvent, dEvent
 	local nPhase, dPhase
 
 	if not PvE_Mission.bRandomEventsInit then
 	
-		if Game_IsServer() then	-- зачищаем возможные остатки информации от предыдущих пве на клиентах
+		if Game_IsServer() then	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			ServerLuaRpcEx( ai.MAX_PLAYERS, "CL_PveEventsReset" )
 		else
 			CL_PveEventsReset()
@@ -2745,7 +2745,7 @@ function AID:EventUpdate( container, dt, curPhase )
 		end		
 		
 		for cEvent, dEvent in pairs( container ) do
-			if dEvent.fInit then -- если есть что сделать на старте миссии - то делаем
+			if dEvent.fInit then -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 				dEvent:fInit( container, dt, curPhase, dEvent )
 			end
 		end	
@@ -2791,7 +2791,7 @@ function AID:EventUpdate( container, dt, curPhase )
 					end	
 				end
 			
-				if dEvent.EventCounterLast < dEvent.EventCounter then -- апдейт
+				if dEvent.EventCounterLast < dEvent.EventCounter then -- пїЅпїЅпїЅпїЅпїЅпїЅ
 					dEvent.EventCounterLast = dEvent.EventCounter
 					if Game_IsServer() then
 						ServerLuaRpcEx( ai.MAX_PLAYERS, "CL_UpdatePVEEvent", cEvent, dEvent.EventCounterLast )
@@ -2912,7 +2912,7 @@ function AID:DebugOnStart()
 			
 			--disable_bots = true
 			
-			-- -- --бафф изображающий из игшрока пати
+			-- -- --пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 			local n = CL_GetLocalPlayerShip() and CL_GetLocalPlayerShip():GetName()
 			if n then 
 				sys.concmd( "spell_cast PVETestBuff "..n )
@@ -2930,7 +2930,7 @@ end
 
 
 function AID:RemoveShip( ship, shipId )
-	--так как убиваем то надо вызвать (программисты не вызывают)
+	--пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 	if Mission and Mission.SV_OnSpaceShipKill then
 		Mission:SV_OnSpaceShipKill( shipId, {} )
 	end
@@ -2975,11 +2975,11 @@ function testPack( def )
 	local avt = Def[ def ].avtomat and Avt[ Def[ def ].avtomat ] or Avt.DistanceHitAndRun
 
 	local p = designers:AddPack( { def }, 200, 2, "pack " )  -- Ship_Gen_Elite_Command_Sniper_M
-	--designers:AddPackInAID( p, { Avt.Pack_Dive,  Avt.Pack_Dive } ) -- таблица кораблей и таблица бехевиоров.
-	designers:AddPackInAID( p, {  avt } ) -- таблица кораблей и таблица бехевиоров.
+	--designers:AddPackInAID( p, { Avt.Pack_Dive,  Avt.Pack_Dive } ) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
+	designers:AddPackInAID( p, {  avt } ) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 	
 	--Avt.DistanceHitAndRun
-	--designers:AddPackInAID( p, { Avt.Hide, } ) -- таблица кораблей и таблица бехевиоров.
+	--designers:AddPackInAID( p, { Avt.Hide, } ) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 	RemoveAllyBots()
 end
 
@@ -3020,7 +3020,7 @@ function KillAll()
 end
 
 
-function FindBot( id ) 	 --!!! на фига это?
+function FindBot( id ) 	 --!!! пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ?
 	for i, b in pairs( AID.bots ) do 
 		if b.entityId == id then 
 			--dprint( i )	
@@ -3050,7 +3050,7 @@ function AID:GetShip( bot )
 end
 
 
--- Есть встроеное =Entities[240]:GetPlayerIdx()  [[ 0 .. max]] -1 если не игрок
+-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ =Entities[240]:GetPlayerIdx()  [[ 0 .. max]] -1 пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 --[[ function AID:GetPlayerByShipId( id )
 	local  h_players = GetAllPlayersInfo()
 	local res = nil
@@ -3088,8 +3088,8 @@ end
 function AID.Adv_EscapeByPortal:Update( dt, ship_, bot )
 	bot.behavior_time = bot.behavior_time + dt
 	local ship = Entities[ bot.entityId ]
-	if bot.behavior_time > bot.behavior_timeEnd then  -- в эвентах заканчивать будем при 30 -- другой проверяльщик этого же таймера в апдейте евента
-	-- успех моба 		
+	if bot.behavior_time > bot.behavior_timeEnd then  -- пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ 30 -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+	-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ 		
 		if ship and  ( not ship:IsDead() ) and ( not bot.removed ) then
 			bot.removed = true
 			AID:RemoveShip( ship, bot.entityId ) -- Mission:SV_OnSpaceShipKill( bot.entityId, {} ) + ship:Remove()
@@ -3102,7 +3102,7 @@ function AID.Adv_EscapeByPortal:Update( dt, ship_, bot )
 		local r = ship:GetRot()
 		portal:SetPos( ship:GetPos() + 5 * ship:GetDir() )
 		portal:SetRot( r * Quat( 0.5, 0, 0, 0.5 ) ) 
-		ship:AI_NewOrderPos( ai.AiOrder.MOVE, ai.AiTargetType.POSITION, portal:GetPos() ) -- двигаем корабль в портал
+		ship:AI_NewOrderPos( ai.AiOrder.MOVE, ai.AiTargetType.POSITION, portal:GetPos() ) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 	
 	elseif bot.percent_health - ( ship:GetHealth() + ship:GetShieldVal() )/ bot.total_max_health > 0.15 then 	
 		AID.Adv_EscapeByPortal:Cancel( bot )
@@ -3111,7 +3111,7 @@ function AID.Adv_EscapeByPortal:Update( dt, ship_, bot )
 	end
 end
 
--- вызываем если бехевиор был прерван. например смертью
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 function AID.Adv_EscapeByPortal:Cancel( bot )
 	local e = bot.PortalId and Entities[ bot.PortalId ]
 	if e then 

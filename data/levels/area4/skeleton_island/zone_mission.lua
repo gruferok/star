@@ -34,5 +34,5 @@ Mission = {
 	},
 }
 sys.execscript( 'scripts/general/missions.lua' )
---pirate_spawn_spot<X> -- места спавнов пиратов
---pirate_path<x> -- пути
+--pirate_spawn_spot<X> -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+--pirate_path<x> -- пїЅпїЅпїЅпїЅ

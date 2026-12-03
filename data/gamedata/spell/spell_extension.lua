@@ -115,7 +115,7 @@ SpellExtension =
 	
 	SmartBomb = 
 	{
-		period_sound 		= "sound/gadgets/pulsar/pulsar_period", --звук попадания, играется на цели
+		period_sound 		= "sound/gadgets/pulsar/pulsar_period", --пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ
 		period_holder_sound = "sound/gadgets/pulsar/pulsar_fire",
 		
 		period_fx			= "particles/gadget/pulsars/pulsar_hit_2",
@@ -125,7 +125,7 @@ SpellExtension =
 	
 	G2D2 = 
 	{
-		period_sound 		= "sound/gadgets/pulsar/pulsar_period", --звук попадания, играется на цели
+		period_sound 		= "sound/gadgets/pulsar/pulsar_period", --пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ
 		period_holder_sound = "sound/gadgets/pulsar/pulsar_fire",
 		
 		period_fx 			= "particles/gadget/pulsars/pulsar_g2d2_hit",
@@ -137,7 +137,7 @@ SpellExtension =
 	{
 		Pulsar =
 		{
-			period_sound 		= "sound/gadgets/pulsar/alien_pulsar_period", --звук попадания, играется на цели
+			period_sound 		= "sound/gadgets/pulsar/alien_pulsar_period", --пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ
 			period_holder_sound = "sound/gadgets/pulsar/alien_pulsar_fire",
 
 			period_fx			= "particles/gadget/pulsars/pulsar_alien_hit",
@@ -252,7 +252,7 @@ SpellExtension =
 		
 		--aura_fx = "particles/gadget/slow_movement"
 		
-		-- Прозрачные
+		-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		
 		--aura_fx = "particles/gadget/stealth_field",
 		
@@ -260,40 +260,40 @@ SpellExtension =
 		
 		--aura_fx = "particles/gadget/shield_heal",
 		
-		--CrystalRageMode дпс увеличивает на 35-50%
+		--CrystalRageMode пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 35-50%
 		--aura_fx = "particles/gadget/ragemode",
 		
 		--aura_fx = "particles/gadget/matter_absorber",
 		
 		--aura_fx = "matter_absorber_uncirculated",
 			
-		--Shell_GreenShield ещё один зеленый шелл на ???, шелл - как щит ???
+		--Shell_GreenShield пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ ???, пїЅпїЅпїЅпїЅ - пїЅпїЅпїЅ пїЅпїЅпїЅ ???
 		--aura_fx = "particles/gadget/alien_mass_shield_hit",
 		
-		--GreenGravyPush центр отталкивания
-		--ReturnPoint_Weakness почему оно сдесь прописано ???? SLOW_MANEUVER
+		--GreenGravyPush пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+		--ReturnPoint_Weakness пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ ???? SLOW_MANEUVER
 		--aura_fx = "particles/gadget/alien_gravypush_aura",
 			
-		--Шелл чужих
+		--пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 		--aura_fx = "particles/gadget/alien_emergency_shell",
 				
 		--aura_fx = "particles/gadget/invulnerability",
 			
 		--aura_fx = "particles/gadget/damage_thermal",
 			
-		--EmergencyTeleportHolder Как только стало меньше чем пол хп, на пол сек неуяз и тп, зачем отдельный эффект ?
+		--EmergencyTeleportHolder пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ ?
 		--aura_fx = "particles/gadget/emergency_teleport_aura",
 
-		--ReturnPoint прописано но не играется!
+		--ReturnPoint пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ!
 		--aura_fx = "particles/gadget/greenship_retreat_idle",
 			
-		-- Шелл, может лучше рисовать сферу размером с щит но ярче
+		-- пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ
 		--aura_fx = "particles/gadget/pshield_1",
 			
-		--Spell_ShelterField_friendlyPart Делает цель невидимой STEALTH, вроде не нужен эффект ?
+		--Spell_ShelterField_friendlyPart пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ STEALTH, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ ?
 		--aura_fx = "particles/gadget/shelter_shield",
 			
-		--ShieldandHullFortify 150% - 58% дамага, DeimosFaceHardener 75% - 40% дамага, Повышает ресисты, 
+		--ShieldandHullFortify 150% - 58% пїЅпїЅпїЅпїЅпїЅпїЅ, DeimosFaceHardener 75% - 40% пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, 
 		--aura_fx = "particles/gadget/shield_fortify",
 		
 		--aura_fx = "particles/gadget/aura_wave",
@@ -312,7 +312,7 @@ SpellExtension =
 	FrigateDrone =
 	{
 		cast_fx = "particles/gadget/aura_wave",
-		--Нужен эффект +щита
+		--пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ +пїЅпїЅпїЅпїЅ
 		--aura_apply_fx = "particles/gadget/shield_boost",
 		T5=
 		{
@@ -453,7 +453,7 @@ SpellExtension =
 	{
 		gun_spell_fx	= "particles/gadget/disable_weapon_gun",
 	},
-	--#0081004: Диверсант активка на корабль Swift Mk 3 (HardRadiation)
+	--#0081004: пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ Swift Mk 3 (HardRadiation)
 	HardRadiation =
 	{
 		period_module_fx = "particles/gadget/plasma_web_module",
@@ -481,7 +481,7 @@ SpellExtension =
 		period_module_my_fx = "particles/gadget/damage_emp_module",
 		nebula = "Effects_Nebula_RadiationCloud",
 	},
-	--#0081984: Развед пушка Наноботы-разрушители (CorrosiveGunScout)
+	--#0081984: пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (CorrosiveGunScout)
 	CorrosiveGunScout =
 	{
 		period_module_fx = "particles/gadget/damage_kinetic_module",
@@ -491,7 +491,7 @@ SpellExtension =
 	{	
 		aura_target_fx 	= "particles/gadget/hull_heal",
 	},
-	--#0084380: Активный модуль на Инженер DivineStorm
+	--#0084380: пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ DivineStorm
 	DivineStorm =
 	{
 		aura_target_fx = "particles/gadget/shield_boost",
@@ -515,7 +515,7 @@ SpellExtension =
 	{
 		nebula			= "Effects_Nebula_BlackBomb",
 	},
-	--#0084386: Активный модуль на Инженер CalibrationGrenade
+	--#0084386: пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ CalibrationGrenade
 	CalibrationGrenade1 =
 	{
 		aura_target_fx 	= "particles/gadget/shield_heal",

@@ -1,4 +1,4 @@
--- разрешенные дефы
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 LeaguePermittedDefs =
 {
 	"Ship_Race1_L_T1",
@@ -140,7 +140,7 @@ LeaguePermittedDefs =
 	"Ship_Race3_S_T5_Faction2",
 }
 
--- разрешенные сабтайпы
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 LeaguePermittedSubtypes =
 {
 	ItemSubtype.LaserBasic,							-- 1
@@ -344,7 +344,7 @@ LeaguePermittedSubtypes =
 	ItemSubtype.SpaceMissile_Slowdown,				-- 4025
 }
 
--- запрещенные дефы-исключения для сабтайпов
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 LeagueSubtypeExclusionDefs =
 {
 	"Weapon_Plasmagun_Sniper_T5_Pirate",

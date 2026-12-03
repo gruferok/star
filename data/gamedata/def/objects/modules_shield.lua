@@ -21,9 +21,9 @@ designers.shield_grades =
 
 
 
--- генерим "шип специфик" спелл
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ" пїЅпїЅпїЅпїЅпїЅ
 function GenerateShipUniqueShield( ship_name, params, common_params, model )
-	local res = sys.new( designers.shield_grades ) -- было armor_grades, но это неправильно
+	local res = sys.new( designers.shield_grades ) -- пїЅпїЅпїЅпїЅ armor_grades, пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	for i, v in pairs( res ) do
 		local module_name = "ModuleShield_" .. ship_name .. "_Mk" .. tostring( i ) 
 		Def[ module_name ] = sys.new( Def[ v[ 1 ] ] ) --sys.new( Def["ModuleArmor_Small_Mk1"] )
@@ -34,7 +34,7 @@ function GenerateShipUniqueShield( ship_name, params, common_params, model )
 		end
 		v[ 1 ] = module_name
 		
-		--параметры для отсреливаемости детали
+		--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		if common_params then
 			for i_common, v_common in pairs( common_params ) do
 				Def[module_name][i_common] = v_common
@@ -51,11 +51,11 @@ end
 -- GUARD
 designers.shield_grades_guard = GenerateShipUniqueShield( "Guard", { spell_on_no_firing = "GuardHeal", cooldown = 5, item_subtype = ItemSubtype.GuardArmourRegen } ) 
 
--- SC-118692 Корабль Лего
+-- SC-118692 пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 designers.Lego_shield_grades = GenerateShipUniqueShield( 
 	"LegoS", 
 	{},
-	{ --параметры для отстрела детали и спелов (пока деталь жива?)(возможно не будет работать одновременно с заполнением предыдущей скобки, не проверял)
+	{ --пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ?)(пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 		signature		= ai.Signature.TINY,
 		physics 		= { mass = 1, material = "ShipMetalMk3", solid_type = solid.model }, --solid_type = solid.box
 		damageable 		= true,
@@ -75,7 +75,7 @@ designers.Lego_shield_grades = GenerateShipUniqueShield(
 			-- { effect = "particles/ships/r2_h_relic_cap_fx", },
 		-- },
 		health 			= 2000,
-		health_regen 	= 33.3333,  --модуль  восстанавливаться по health_regen в секунду. Но остается в состоянии "мертвый" пока не восстановится полное health.
+		health_regen 	= 33.3333,  --пїЅпїЅпїЅпїЅпїЅпїЅ  пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ health_regen пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ" пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ health.
 		damage_to_host 	= 2500,
 		item_subtype			= ItemSubtype.HeliosWingR,
 		activate_sound = "sound/gadgets/ReverseThruster_prepare",		
@@ -83,7 +83,7 @@ designers.Lego_shield_grades = GenerateShipUniqueShield(
 		death_spell		= "Spell_HeliosWingDeath_r",
 	--	spell_on_equip = "Spell_WingBuff",
 	},
-	"models/ships/race_1/l/race1_l_helios/race1_l_helios_wings_right" --модель детали
+	"models/ships/race_1/l/race1_l_helios/race1_l_helios_wings_right" --пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 ) 
 
 

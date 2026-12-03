@@ -10,12 +10,12 @@ PvE_AB_H_Container =
 				DialogsOnStart = {	
 					{ 1, "pve_briggs", "pve_asteroid_building_destroy_turrets" },
 				},
-				sTargetDef	= { "Turret_Team2_Pve_Void_T3_RocketGun", }, -- целевой деф для уничтожения
+				sTargetDef	= { "Turret_Team2_Pve_Void_T3_RocketGun", }, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				tCount		= 9,
 				nRoundPhase	= 1,
 				PossibleEvents= {},
-				switchNPhase= {}, -- фазы под каким номером нужно заменить, в случае поражения
-				tSwitchTable = -- таблица подменяемых фаз в случае поражения
+				switchNPhase= {}, -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+				tSwitchTable = -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				{
 				},
 				additionalFunc = { 
@@ -45,7 +45,7 @@ PvE_AB_H_Container =
 					end
 				},		
 			},
-		[ 3 ] = -- прилет риверов
+		[ 3 ] = -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			{ 
 				sRoundType 	= "kill2",
 				bCountBar	= true,
@@ -77,7 +77,7 @@ PvE_AB_H_Container =
 					{	def = "Ship_Bot_XHigh_R3_L_T3", count = 1, delay = 0, },	
 				},	
 			},
-		[ 4 ] = -- прилет риверов
+		[ 4 ] = -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			{ 
 				sRoundType 	= "kill2",
 				bCountBar	= true,
@@ -96,7 +96,7 @@ PvE_AB_H_Container =
 				},	
 			},			
 		},	
-	-- возможные для спавна мобы и доступные для запуска эвенты, привязанные к каждому маяку в фазах	
+	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ	
 	aWaves = {
 	[ 1 ] = 
 		{
@@ -139,10 +139,10 @@ PvE_Missions.asteroid_building_t1 =
 	resurrection_attempts = 5,
 	item_lvl  = 10,
 	accountRank = 7,
-	rank  = 1,  -- параметр для попадания в очередь.
-	rank_max = PvE_breckets.hi[2], -- параметр для выбора миссии на карте галактики.
+	rank  = 1,  -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
+	rank_max = PvE_breckets.hi[2], -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 	bot_preset_name = PvE_breckets.low[3],
-	bot_difficulty = 0, -- параметр задающий сложность ботов.
+	bot_difficulty = 0, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ.
 	disabled = false,
 	waves_ui_hide = true,
 	turret_health_coef = 0.6,	--#79539
@@ -191,7 +191,7 @@ PvE_Missions.asteroid_building_t1 =
 			{
 				{ spell = "Pve_HealShield",	caster_group = 1, },
 				{ spell = "Pve_HealHullEasy",	caster_group = 1, },
-				{ spell = "Pve_HullResist_Thermal",	caster_group = 1, }, -- чтобы туррели ракетные не делать отдельные + скрипт их подмены
+				{ spell = "Pve_HullResist_Thermal",	caster_group = 1, }, -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ + пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			},
 			
 			sabotage_list = { "RocketGun1", "RocketGun2", "RocketGun3", "RocketGun4", "RocketGun5", "RocketGun6", "RocketGun7", "RocketGun8", "RocketGun9",},

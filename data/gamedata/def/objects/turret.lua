@@ -45,7 +45,7 @@ Def.Turret_PlasmaCannon =
 	class 			= "Turret",
 	in_editor		= true,
 	model			= "models/turret/big_plasma_cannon/big_plasma_cannon",
-	signature		= ai.Signature.HUGE,	---#62744 большая туррель, большая сигнатура
+	signature		= ai.Signature.HUGE,	---#62744 пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	relationship_group = 0,
 
 	physics			= { solid_type = solid.compound_model, static = true, material = "Metal" },
@@ -194,7 +194,7 @@ Def.Turret_RailGun =
 	max_rot_speed	= 90,	-- deg per second
 
 	projectile		= "Projectile_HeavyRailgun", 
-	shot_effect 	= "particles/weapons/drongun/muzzle",  -- заглушка
+	shot_effect 	= "particles/weapons/drongun/muzzle",  -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	shot_once_sound = "sound/weapons/turret/railgun_oneshot", 
 
 	death_effect	= "particles/explosions/objects/explosion_tiny",

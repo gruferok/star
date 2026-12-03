@@ -20,7 +20,7 @@ designers.armor_grades =
 --------------------------------------------------------------------------------------------------
 --    HULL Unique spells
 --------------------------------------------------------------------------------------------------
--- генерим "шип специфик" спелл
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ" пїЅпїЅпїЅпїЅпїЅ
 function GenerateShipUniqueArmor( ship_name, params, common_params, model )
 	local res = sys.new( designers.armor_grades )
 	for i, v in pairs( res ) do
@@ -33,7 +33,7 @@ function GenerateShipUniqueArmor( ship_name, params, common_params, model )
 		end
 		v[ 1 ] = module_name
 		
-		--параметры длЯ отсреливаемости детали
+		--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		if common_params then
 			for i_common, v_common in pairs( common_params ) do
 				Def[module_name][i_common] = v_common
@@ -61,11 +61,11 @@ end
 end
  ]]
 
--- дамагающая аура перед рипером
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 
 designers.armor_grades_reaper = GenerateShipUniqueArmor( "Reaper", { aura_target_offset = Vec3( 0, 0, -13.5 ), spell_on_equip = "Kukan", spell_on_max_speed_plus = "FederationCritBuffOnMovement", max_speed_percent=0.9, item_subtype = ItemSubtype.ReaperArmour } ) -- ModuleArmor_Reaper_Mk1
 
--- тоолкалки стеклЯнных фрегатов
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 
 designers.armor_grades_glass = GenerateShipUniqueArmor( "Glass", { aura_target_offset = Vec3( 0, 0, 0 ), spell_on_equip = "Spell_GlassArmor", item_subtype = ItemSubtype.GlassArmor } ) -- Module_GlassArmor
 
@@ -81,20 +81,20 @@ designers.armor_grades_greenH = GenerateShipUniqueArmor( "GreenH", { spell_on_no
 
 --designers.armor_grades_greenengineer = GenerateShipUniqueArmor( "GreenEngineer", { spell_on_no_firing = "GreenHeal", cooldown = 5 , spell_on_equip = "GreenQuarterHeal", item_subtype = ItemSubtype.GreenArmour } )
 
--- #65473: бафф федерации
+-- #65473: пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 designers.armor_grades_federation = GenerateShipUniqueArmor ( "Federation", {spell_on_max_speed_plus = "FederationCritBuffOnMovement", max_speed_percent=0.9, item_subtype = ItemSubtype.FederationArmor})
 
--- SC-116193 dlc Blood Tormentor. Улучшить корабль
+-- SC-116193 dlc Blood Tormentor. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 designers.armor_grades_tormentor = GenerateShipUniqueArmor( "Tormentor", { --[[aura_target_offset = Vec3( 0, 0, -13.5 ), ]]focus_spell = "Spell_TormentorArmour", item_subtype = ItemSubtype.TormentorArmour } ) -- ModuleArmor_Tormentor_Mk1
 
--- SC-116253 DLC Phoenix простой и элитный. Апнуть корабль
+-- SC-116253 DLC Phoenix пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 designers.armor_grades_phoenix = GenerateShipUniqueArmor( "Phoenix", {emergency_barrier_spell = "Spell_PhoenixArmour", item_subtype = ItemSubtype.PhoenixArmour, cooldown = 60*3, show_cooldown_status = true, default_icon = "ItemSubtype_PhoenixArmour" } ) -- ModuleArmor_Phoenix_Mk1
 
--- SC-118692 Корабль лего
+-- SC-118692 пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 designers.Lego_armor_grades = GenerateShipUniqueArmor( 
-	"LegoA", --имЯ
-	{}, --перманентный спел (?)
- 	{ --параметры длЯ отстрела детали и спелов (пока деталь жива?)
+	"LegoA", --пїЅпїЅпїЅ
+	{}, --пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ (?)
+ 	{ --пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ?)
 		signature		= ai.Signature.TINY,
 		physics 		= { mass = 1, material = "ShipMetalMk3", solid_type = solid.model }, --solid_type = solid.box
 		damageable 		= true,
@@ -114,7 +114,7 @@ designers.Lego_armor_grades = GenerateShipUniqueArmor(
 			-- { effect = "particles/ships/r2_h_relic_cap_fx", },
 		-- },
 		health 			= 2000,
-		health_regen 	= 33.3333,  --модуль  восстанавливатьсЯ по health_regen в секунду. Ќо остаетсЯ в состоЯнии "мертвый" пока не восстановитсЯ полное health.
+		health_regen 	= 33.3333,  --пїЅпїЅпїЅпїЅпїЅпїЅ  пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ health_regen пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ" пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ health.
 		damage_to_host 	= 2500,
 		activate_sound = "sound/gadgets/ReverseThruster_prepare",
 		double_left_spell 	= "Spell_HeliosWingstart_l",
@@ -122,14 +122,14 @@ designers.Lego_armor_grades = GenerateShipUniqueArmor(
 		--hull_health_add = 1000000000,
 		item_subtype			= ItemSubtype.HeliosWingL,
 	},
-	"models/ships/race_1/l/race1_l_helios/race1_l_helios_wings_left" --модель детали
+	"models/ships/race_1/l/race1_l_helios/race1_l_helios_wings_left" --пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 )
 
 -- designers.helios_armor_grades = GenerateShipUniqueArmor( 
-	-- --	uiName = "helios_wing1", --имЯ
-	-- "helios_wing1", --имЯ
-	-- {}, --перманентный спел (?)
- 	-- { --параметры длЯ отстрела детали и спелов (пока деталь жива?)
+	-- --	uiName = "helios_wing1", --пїЅпїЅпїЅ
+	-- "helios_wing1", --пїЅпїЅпїЅ
+	-- {}, --пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ (?)
+ 	-- { --пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ?)
 		-- signature		= ai.Signature.TINY,
 		-- physics 		= { mass = 1000, material = "ShipMetalMk3", solid_type = solid.model }, --solid_type = solid.box
 		-- damageable 		= true,
@@ -147,11 +147,11 @@ designers.Lego_armor_grades = GenerateShipUniqueArmor(
 			-- { effect = "particles/ships/r2_h_relic_cap_fx", },
 		-- },
 		-- health 			= 4000,
-		-- --health_regen 	= 1000/30,  --модуль  восстанавливатьсЯ по health_regen в секунду. Ќо остаетсЯ в состоЯнии "мертвый" пока не восстановитсЯ полное health.
+		-- --health_regen 	= 1000/30,  --пїЅпїЅпїЅпїЅпїЅпїЅ  пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ health_regen пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ" пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ health.
 		-- damage_to_host 	= 40000,
 		-- --death_spell		= "Engine_off",
 	-- },
-	-- "models/ships/race_1/l/race1_l_helios/race1_l_helios_wings_left" --модель детали
+	-- "models/ships/race_1/l/race1_l_helios/race1_l_helios_wings_left" --пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 -- )
 
 -- designers.armor_large_r5_helios = GenerateCapTable(   

@@ -7,13 +7,13 @@ Def.Module_ComputerBase =
 	
 	lock_time		= 3.5,
 
-	-- если цель не видна на радаре, но мы ее видим визуально то можем залочить, дальность лока ship_maxViewDist * long_range_lock_dist_mul
+	-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ ship_maxViewDist * long_range_lock_dist_mul
 	long_range_lock_dist_mul = 6.0,
-	-- во сколько раз дольше будет происходть лок для далеких целей
+	-- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 	long_range_lock_time_mul = 1.5,
 
-	vision_radius	= 350*0.66, --в рамках сжимания пространства на 0.66 
-	vision_offset	= 275*0.66, --в рамках сжимания пространства на 0.66 
+	vision_radius	= 350*0.66, --пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 0.66 
+	vision_offset	= 275*0.66, --пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 0.66 
 	
 	ui_name			= "Electronic Computer",
 	ui_name_long	= "Electronic Computer",
@@ -63,7 +63,7 @@ designers.cpu_green_grades =
 	}
 	
 	 
--- генерим "шип специфик" спелл
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ" пїЅпїЅпїЅпїЅпїЅ
 function GenerateShipUniqueCpu( grades_table, ship_name, params, common_params, model )
 
 	local res = sys.new( grades_table )
@@ -77,7 +77,7 @@ function GenerateShipUniqueCpu( grades_table, ship_name, params, common_params, 
 		end
 		v[ 1 ] = module_name
 
-		--параметры для отсреливаемости детали
+		--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		if common_params then
 			for i_common, v_common in pairs( common_params ) do
 				Def[module_name][i_common] = v_common
@@ -92,10 +92,10 @@ function GenerateShipUniqueCpu( grades_table, ship_name, params, common_params, 
 end
 
 designers.Lego_cpu_grades = GenerateShipUniqueCpu( 
-	designers.cpu_small_grades, --наследуемая таблица грейдов
-	"LegoC", --уникальное имя
+	designers.cpu_small_grades, --пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+	"LegoC", --пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 	{},
-	{ --параметры для отстрела детали и спелов (пока деталь жива?)(возможно не будет работать одновременно с заполнением предыдущей скобки, не проверял)
+	{ --пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ?)(пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 		signature		= ai.Signature.TINY,
 		physics 		= { mass = 1, material = "ShipMetalMk3", solid_type = solid.model }, --solid_type = solid.box
 		damageable 		= true,
@@ -113,13 +113,13 @@ designers.Lego_cpu_grades = GenerateShipUniqueCpu(
 			-- { effect = "particles/ships/r2_h_relic_cap_fx", },
 		-- },
 		health 			= 5000,
-		health_regen 	= 83.3333,  --модуль  восстанавливаться по health_regen в секунду. Но остается в состоянии "мертвый" пока не восстановится полное health.
+		health_regen 	= 83.3333,  --пїЅпїЅпїЅпїЅпїЅпїЅ  пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ health_regen пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ" пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ health.
 		damage_to_host 	= 3000,
 		item_subtype			= ItemSubtype.HeliosSpecialBuff,
 		spell_on_equip = "Spell_HeliosDisintegratorBuffMax",
 		--death_spell		= "Spell_Helios_ModuleOff",
 	},
-	"models/ships/race_1/l/race1_l_helios/race1_l_helios_bottom" --модель детали
+	"models/ships/race_1/l/race1_l_helios/race1_l_helios_bottom" --пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 ) 
 
 -- designers.Lego_cpu_grades = GenerateShipUniqueCpu(

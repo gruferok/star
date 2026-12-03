@@ -1,4 +1,4 @@
--- Специальные объекты для различных PvP-геймплеев
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ PvP-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 
 ---------------- Capture the Base ----------
 --
@@ -28,8 +28,8 @@ Def.BtB_Bomb =
 	class					=	"AnimatedEntity",
 	in_editor				=	false,
 	model					=	"models/objects/gameplay/bombball/bombball_orbit",
-	--model					=	"models/objects/gameplay/bombball/bombball_halloween_orbit", -- тыквы на Halloween, SC-118097, SC-119273
-	--model 					=	"models/objects/gameplay/bombball/bombball_ballon_orbit", -- воздушные шарики на 1 апреля, SC-114709, SC-116196
+	--model					=	"models/objects/gameplay/bombball/bombball_halloween_orbit", -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ Halloween, SC-118097, SC-119273
+	--model 					=	"models/objects/gameplay/bombball/bombball_ballon_orbit", -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 1 пїЅпїЅпїЅпїЅпїЅпїЅ, SC-114709, SC-116196
 	physics					=	{ solid_type = solid.box, mass = 2000, material = "ShipMetalMk1", damping = 0.3, rot_damping = 0.3, },
 	
 	interaction_distance	= 	35,
@@ -114,7 +114,7 @@ Def.BtB_BombSite_Team2_C =
 
 
 
--- Деф для взрыва Бомбы в геймплее Bomb_the_Base
+-- пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ Bomb_the_Base
 Def.Gameplay_BombExplosion =
 {
 	intensity =	3000,
@@ -130,7 +130,7 @@ Def.Gameplay_BombExplosion =
 	light_time = 1.0,
 	
 	default_icon = "damage_explosionBlastwave",	
-	uiName = "damage_gameplayBomb",				-- для нормального отображения в DeathRecap
+	uiName = "damage_gameplayBomb",				-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ DeathRecap
 }
 
 Def.Ship_Bot_ClanShipDrone_Empire = {
@@ -273,7 +273,7 @@ Def.Ship_Bot_ClanShipDrone_Federation = {
 	inherit 			= "Ship_Race3_M_T3",
 	ship4bot			= true,
 	default_modules		= {		
-		[ ai.SpaceShipModuleSlot.PRIMARY_WEAPON_01 ]	= "Weapon_Plasmagun_Heavy_T5_Mk1", --бонус федерации "крутые дроны"	--T4
+		[ ai.SpaceShipModuleSlot.PRIMARY_WEAPON_01 ]	= "Weapon_Plasmagun_Heavy_T5_Mk1", --пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ"	--T4
 		[ ai.SpaceShipModuleSlot.SPECIAL ]				= "Module_Empty_Special",	
 		[ ai.SpaceShipModuleSlot.ENGINE_MOD_01] 			= "ModulePassive_ClanShipDrone_CollisionComp"
 	},
@@ -284,7 +284,7 @@ Def.Ship_Bot_ClanShipDrone_Federation = {
 	vision_radius 		= 100, 
 	pve_ship_level		= ai.PveShipLevel.NORMAL,
 	on_death_damage_to_clanship = 1,
-	--hull_health_mul		= -0.5, --бонус федерации "крутые дроны"
+	--hull_health_mul		= -0.5, --пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ"
 	--shield_health_mul	= -0.5,
 	damage_mul 			= 0.5,
 	max_speed			= 30,
@@ -308,7 +308,7 @@ Def.Ship_Bot_ClanShipDroneBig_Federation = {	-- Big
 	inherit 			= "Ship_Race3_L_T3",
 	ship4bot			= true,
 	default_modules		= {		
-		[ ai.SpaceShipModuleSlot.PRIMARY_WEAPON_01 ]	= "Weapon_ClanShipDrone_FedLaser", --бонус федерации "крутые дроны"	--T4
+		[ ai.SpaceShipModuleSlot.PRIMARY_WEAPON_01 ]	= "Weapon_ClanShipDrone_FedLaser", --пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ"	--T4
 		[ ai.SpaceShipModuleSlot.SPECIAL ]				= "Module_Empty_Special",	
 		[ ai.SpaceShipModuleSlot.ENGINE_MOD_01] 		= "ModulePassive_ClanShipDrone_CollisionComp"	
 	},
@@ -319,9 +319,9 @@ Def.Ship_Bot_ClanShipDroneBig_Federation = {	-- Big
 	vision_radius 		= 100+10, 
 	pve_ship_level		= ai.PveShipLevel.NORMAL,
 	on_death_damage_to_clanship = 1,
-	hull_health_mul		= 2.5+0.25,--бонус федерации "крутые дроны" #65691 отдельно апнул их на 10%
+	hull_health_mul		= 2.5+0.25,--пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ" #65691 пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅ 10%
 	shield_health_mul	= 2.5+0.25,
-	damage_mul 			= 0.5+0.05+0.38, --#72633: Увеличить дпс дронов федератского дредноута на 25%.
+	damage_mul 			= 0.5+0.05+0.38, --#72633: пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 25%.
 	max_speed			= 30+3,
 	death_wreck			="",
 	ship_tier			= 5,
@@ -340,7 +340,7 @@ Def.Ship_Bot_ClanShipDroneBig_Federation = {	-- Big
 }
 
 --------------------------------
---ДЕФЫ ДЛЯ РЕЖИМА ЗАХВАТ ФРАГА--
+--пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ--
 --------------------------------
 
 Def.FragJar =
@@ -407,7 +407,7 @@ Def.FragBaseSpawn =
 }
 
 -------------------------------------------------------------
------- Деф для ослабления радаров на БЗС
+------ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ
 ---#65691
 Def.ClanShip_AntiRadarAuraHolder =
 {
@@ -427,7 +427,7 @@ Def.PvE_Stealth_AntiradarAuraHolder =
 	uiName			= "PvE_Stealth_AntiradarAuraHolder",
 }
 
------- Деф для ослабления фрегатов на порталах
+------ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 ---#SC-113964
 Def.Anomaly_AntiFrigatAuraHolder =
 {

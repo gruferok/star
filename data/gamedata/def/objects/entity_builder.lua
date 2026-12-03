@@ -1,4 +1,4 @@
--- от имени этого энтити
+-- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 Def.Logic_EntityBuilderTrigger = 
 {
 	class			= "EntityBuilderTrigger",

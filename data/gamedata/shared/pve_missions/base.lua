@@ -1,4 +1,4 @@
--- константы для настройки диапозонов ПвЕ, и пресет ботов
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 PvE_breckets = {
 	low = {3, 5, "Easy",},
 	med = {6, 10, "Medium",},
@@ -92,7 +92,7 @@ function GetAllTagPointsByName( prefix )
 	return res
 end
 
---Функция возвращает имя самого ближнего объекта из списка list, находящегося рядом с pos
+--пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ list, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ pos
 function GetClosest( list, pos )
 	if not list or not pos then return end
 
@@ -110,14 +110,14 @@ function GetClosest( list, pos )
 	return closestObject
 end
 
---функция возвращает случайный элемент из списка list
+--пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ list
 function PvE_Func:RandomFromList( list )
 	if list and #list > 0 then
 		return list[ math.random( #list ) ]
 	end
 end
 
---функция удаляет из таблицы элемент
+--пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 function PvE_Func:RemoveFromList( list, testvalue )
 	for index, value in pairs( list ) do
 		if testvalue == value then
@@ -127,12 +127,12 @@ function PvE_Func:RemoveFromList( list, testvalue )
 	end
 end
 
---Функция возвращает имена объектов из списка list, находящийся рядом с pos на минимальной дистанции minDist и максимальной дистанции maxDist
+--пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ list, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ pos пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ minDist пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ maxDist
 function PvE_Func:GetInRange( list, pos, minDist, maxDist )
 	if not list or not pos then return end
 
 	local output = {}
-	--ищем объекты в нужном диапазоне дальности
+	--пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	for _, name in ipairs( list ) do
 		local entity = Entities[ name ]
 		if entity then
@@ -145,14 +145,14 @@ function PvE_Func:GetInRange( list, pos, minDist, maxDist )
 			end
 		end
 	end
-	--если их нет, выходим
+	--пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	if not next( output ) then
 		return false
 	end
 	return output
 end
 
---функция возвращает true, если текущий работающий маяк был отключен
+--пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ true, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 function PvE_Func:VitalsOnUsed( id )
 	if Entities[ id ] then
 		if Entities[ id ]:GetRelationshipGroup() == 2 then
@@ -175,22 +175,22 @@ function PvE_Func:VitalsOnUsed( id )
 end
 
 
--- Общий контейнер с логикой на все мисиии #66867
+-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ #66867
 PvE_Common = {
-	minloglevel = 0,	-- уровень обрезки логов (начиная с этого номера не будет логгирования, если поставить 0 - то логгирование вообще отключается)
-	nkd = 0,	-- сколько попыток вывода лога пропускать по умолчанию
-	akd = {},	-- массив для хранения попыток вывода логов с разными уровнями
+	minloglevel = 0,	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 0 - пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
+	nkd = 0,	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+	akd = {},	-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	
-	nTimeForHead = 10, -- длительность показа одной головы в SV_Pve_ScriptedNotification
-	nPvETimer = 0, -- таймер длительности выполнения пве
+	nTimeForHead = 10, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ SV_Pve_ScriptedNotification
+	nPvETimer = 0, -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 	
-	--	Массив рандомных эвентов, у фазы должно быть поле bRandomEvent = true тогда к этой фазе может быть приписан какой-то из эвентов.
-	--	Эвенты не повторяются, общее количество на ПвЕ задаётся nMinRandomEvents>=0, nMaxRandomEvents <= число фаз с bRandomEvent = true.
-	--	На каждой карте должно быть количество точек деф PvE_RandomEvent_Position для размещение рандомных эвентов (не менее nMaxRandomEvents), поле cPointName в рандомном евенте!
-	--  таблица Events в контейнере миссии будет дополнена элементами из таблицы ниже, пр ипервом обращении к обработчику фаз
-	-- таблица патрулей с идентификаторами (крутостью), в каждом могут быть варианты патруля, которые выбираются рандомно
+	--	пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ bRandomEvent = true пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ-пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
+	--	пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ nMinRandomEvents>=0, nMaxRandomEvents <= пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅ bRandomEvent = true.
+	--	пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ PvE_RandomEvent_Position пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ nMaxRandomEvents), пїЅпїЅпїЅпїЅ cPointName пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ!
+	--  пїЅпїЅпїЅпїЅпїЅпїЅпїЅ Events пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
+	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ), пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	aPatrols = {
-		[1] = {	-- для каждого тека (тира) своя, 
+		[1] = {	-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅ) пїЅпїЅпїЅпїЅ, 
 			
 			["Event_Beacon"] = {
 				{
@@ -260,7 +260,7 @@ PvE_Common = {
 		},
 
 
-		[3] = {	-- для каждого тека своя, 
+		[3] = {	-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, 
 			
 			["Event_Beacon"] = {
 				{
@@ -329,7 +329,7 @@ PvE_Common = {
 			
 		},
 
-		[5] = {	-- для каждого тека своя, 
+		[5] = {	-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, 
 			
 			["Event_Beacon"] = {
 				{
@@ -399,56 +399,56 @@ PvE_Common = {
 		},
 	},				
 	
-	-- список порталов, имя должно совпадать с именем портала на карте
+	-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
    -- <Entity Name="spawn_spot_31" Def="Logic_SpawnArea_Team2Group0" Pos="328.357 126.000 794.140" Rot="0.000 -0.272 0.000 0.962" box_dimensions="60.000 54.000 75.000" spawn_dir="0" from_zone="0" />
    -- <Entity Name="portal_31" Def="VitalPoint_ReiderPortal_PVE" Pos="318.760 158.992 827.524" Rot="-0.715 -0.187 -0.209 0.640" />
 	aPortals = {
-		["Event_Beacon"] = { -- Портал и отряд для охраны маяка
+		["Event_Beacon"] = { -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			cPortal = "portal_event_beacon",
-			--- ? тайминги и сами анимации
+			--- ? пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			cSpawn = "spawn_spot_event",
 			cPatrol = "Event_Beacon",
 			nCount = 1,
 			route = "event_path",
 		},
 
-		["Event_Kill"] = { -- Портал и отряд для охраны маяка
+		["Event_Kill"] = { -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			cPortal = "portal_event_kill",
-			--- ? тайминги и сами анимации
+			--- ? пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			cSpawn = "spawn_spot_event",
 			cPatrol = "Event_Kill",
 			nCount = 1,
 		},
 		
-		["Allie_Supressor"] = { -- Портал и отряд для охраны маяка
+		["Allie_Supressor"] = { -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			cPortal = "portal_event_allie",
-			--- ? тайминги и сами анимации
+			--- ? пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			cSpawn = "spawn_spot_event",
 			cPatrol = "Allie_Supressor",
 			relationship_group = 1,
 			nCount = 1,
 		},
 		
-		["Event_Alien"] = { -- Портал и отряд для охраны маяка
+		["Event_Alien"] = { -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			cPortal = "portal_event_alien",
-			--- ? тайминги и сами анимации
+			--- ? пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			cSpawn = "spawn_spot_event",
 			cPatrol = "Event_Alien",
 			relationship_group = ai.RelationshipGroups.Alien,
 			nCount = 1,
 		},
 		
-		["Kill_Jericho_Runner"] = { -- Портал и отряд для охраны маяка
+		["Kill_Jericho_Runner"] = { -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			cPortal = "portal_event_jericho",
-			--- ? тайминги и сами анимации
+			--- ? пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			cSpawn = "spawn_spot_event",
 			cPatrol = "Kill_Jericho_Runner",
 			nCount = 1,
 		},
 
-		["Kill_Alien_Patrol"] = { -- Портал и отряд для охраны маяка
+		["Kill_Alien_Patrol"] = { -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			cPortal = "portal_event_alien_portal",
-			--- ? тайминги и сами анимации
+			--- ? пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			cSpawn = "spawn_spot_event",
 			cPatrol = "Kill_Alien_Patrol",
 			relationship_group = ai.RelationshipGroups.Alien,
@@ -457,15 +457,15 @@ PvE_Common = {
 
 	}, 
 
-	-- список рандомных евентов - isActive могут быть добавлены в мисиии
+	-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ - isActive пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 	aEvents = {
-		["Defuse_bombs"] = { --Разминирование бомб
-			--isTestEvent	= true, -- использовать только для тестов, этот евет встанет в 1ю фазу точно!
+		["Defuse_bombs"] = { --пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
+			--isTestEvent	= true, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ 1пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ!
 			EventTimer 	= 90, 
-			EventCounter = 0,	-- это универсальный прогресс эвента, при изменений этой переменной будет срабатывать UpdatePVEEvent( id, target_current )
-			EventCounterMax = 7, -- это универсальный максимум для эвента (по умолчанию считаем 1)
-			EventTargetDefs = {"LootCrate_PVE_bb2"}, -- это дефы для подсветки
-			isEndFail	= true, -- если время эвента вышло а сосотояние эвента не определено, зафейлить эвент (или закомплитить)
+			EventCounter = 0,	-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ UpdatePVEEvent( id, target_current )
+			EventCounterMax = 7, -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ 1)
+			EventTargetDefs = {"LootCrate_PVE_bb2"}, -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+			isEndFail	= true, -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 			isActive	= true,
 			isStarted	= false,
 			isComplete	= false,
@@ -473,12 +473,12 @@ PvE_Common = {
 			cDialogOnStart = "PvE_RandomEvent1S",
 			cDialogOnFailed = "PvE_RandomEvent1F",
 			cDialogOnComplit = "PvE_RandomEvent1C",
-			nCount	 = 0,	-- внутренняя переменная
+			nCount	 = 0,	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			boxes = {},
 			precache_defs = {"LootCrate_PVE_bb2"},
-			reward = 0.05,	-- награда за выполнение, 10%
+			reward = 0.05,	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, 10%
 			fStart	 = function (self, container, dt, curPhase, nTier, event)
-							-- надо в точке cPointName разместить ящики
+							-- пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ cPointName пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 							local point = GetObjectByName(self.cPointName)
 							
 							if point then
@@ -494,7 +494,7 @@ PvE_Common = {
 									box:SetPos(p)
 								end
 								
-								-- запоминаем расставленные ящики по id - для дальнейшего отслеживания.
+								-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ id - пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 								for i,pid in pairs(GetEntitiesByClass( "LootCrate" ) ) do
 									p = Entities[pid]
 									if p:GetDefName() == "LootCrate_PVE_bb2" then
@@ -505,9 +505,9 @@ PvE_Common = {
 								PvE_Common:slog("!!!================================= Error RandomEvent Box not found point")
 							end
 							return true
-						end, -- не стандартные действия при запуске эвента
-			fUpdate	 = function (self, container, dt, curPhase, nTier, event) -- проверка выполнения/провала эвента
-					-- считаем число оставшихся ящиков
+						end, -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+			fUpdate	 = function (self, container, dt, curPhase, nTier, event) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+					-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 					local i, pid, p
 					local cnt = 0
 					local deadcnt = 0
@@ -517,7 +517,7 @@ PvE_Common = {
 						else
 							p = Entities[self.boxes[i]]
 							if p then
-								if p:GetHealth() < 1000000 then	-- ящик повреждён
+								if p:GetHealth() < 1000000 then	-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 									PvE_Common:slog("!!!================================= blow")
 									SV_Pve_EmitBlowEffect(p)
 									p:Remove()
@@ -528,7 +528,7 @@ PvE_Common = {
 								end
 							else
 								self.boxes[i] = -1
-								self.nCount = self.nCount + 1	-- собрано
+								self.nCount = self.nCount + 1	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 								self.EventCounter = self.EventCounter + 1
 								if self.EventCounter >= self.EventCounterMax then
 									self.EventCounter = self.EventCounterMax
@@ -552,19 +552,19 @@ PvE_Common = {
 					PvE_Common:slog("!!!================================= blow boxcount ".. #self.boxes)
 					for i = 1, #self.boxes do
 						p = Entities[self.boxes[i]]
-						if self.boxes[i]>0 and p then	-- #83840 походу тут удялялись уже убранные ящики и это приводило к проблемам с физикой
+						if self.boxes[i]>0 and p then	-- #83840 пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 							PvE_Common:slog("!!!================================= blow")
 							SV_Pve_EmitBlowEffect(p)
 							p:Remove()
 						end
 					end
-				end, -- не стандартные действия на окончание времени эвента
+				end, -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		},
 
-		["Event_Beacon"] = { -- Уничтожение глушилки
+		["Event_Beacon"] = { -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			EventTimer 	= 360, 
 			EventTargetDefs = {"Turret_Beacon_bb2_event"},
-			isEndFail	= true, -- если время эвента вышло а сосотояние эвента не определено, зафейлить эвент (или закомплитить)
+			isEndFail	= true, -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 			isActive	= true,
 			isStarted	= false,
 			isComplete	= false,
@@ -573,12 +573,12 @@ PvE_Common = {
 			cDialogOnFailed = "PvE_RandomEvent2F",
 			cDialogOnComplit = "PvE_RandomEvent2C",
 			precache_defs = {"Turret_Beacon_bb2_event", "Turret_Beacon_bb2_event_shadow"},
-			aPatrols = {"Event_Beacon"},	-- имена будут скопированы в миссию - елси эвент будет в неё добавлен
+			aPatrols = {"Event_Beacon"},	-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			aPortals = {"Event_Beacon"},
-			reward = 0.05,	-- награда за выполнение, 10%
+			reward = 0.05,	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, 10%
 			
-			nCount	 = 0,	-- внутренняя переменная
-			fInit	 = 	function (self, container, dt, curPhase, nTier, event) -- не стандартные действия при старте мисиии (1й кадр после отсчёта)
+			nCount	 = 0,	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+			fInit	 = 	function (self, container, dt, curPhase, nTier, event) -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ (1пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 							local point = GetObjectByName(self.cPointName)
 							
 							if point then
@@ -598,9 +598,9 @@ PvE_Common = {
 							end
 
 						end,
-			fStart	 =	function (self, container, dt, curPhase, nTier, event) -- не стандартные действия при запуске фазы
-							-- активировать маяк 1 (чужой, который надо захватывать)
-								-- ищем на сцене объект по имени и активируем его, логично такой поиск желать 1 раз (сохранить уже прямую ссылку на объект)
+			fStart	 =	function (self, container, dt, curPhase, nTier, event) -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
+							-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ 1 (пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
+								-- пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ 1 пїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ)
 							if self.shadow and Entities[self.shadow] then
 								Entities[self.shadow]:Remove()
 							else
@@ -621,7 +621,7 @@ PvE_Common = {
 									end
 								end
 								
-								-- надо сдвинуть спавн spawn_spot_event на точку point, размер спавна большой - маяк вроже не должен помешать
+								-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ spawn_spot_event пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ point, пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 								local spawn = GetObjectByName("spawn_spot_event")
 								if spawn then
 									spawn:SetPos(point:GetPos())
@@ -629,7 +629,7 @@ PvE_Common = {
 									PvE_Common:slog("no spawn_spot_event in Event DestroyBeacon")
 								end
 								
-								-- путь туда же отправить
+								-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 								local p = point:GetPos()
 								p.x = p.x - 20
 								p.y = p.y - 20
@@ -641,7 +641,7 @@ PvE_Common = {
 									PvE_Common:slog("no event_path in Event DestroyBeacon")
 								end
 								
-								-- надо ещё патруль выпустить, пусть обработчик порталов по-работает, там рандом настроен...
+								-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ...
 								container.aPortals["Event_Beacon"].nState = 1
 							end
 							
@@ -650,7 +650,7 @@ PvE_Common = {
 							end
 							return true
 						end,
-			fUpdate	 = 	function (self, container, dt, curPhase, nTier, event) -- проверка окончания фазы (возвращает true если фаза окончена)
+			fUpdate	 = 	function (self, container, dt, curPhase, nTier, event) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ true пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 							if self.beacon and Entities[self.beacon] then
 								if Entities[self.beacon]:GetHealth() <= 0 then
 									self.isComplete = true
@@ -658,14 +658,14 @@ PvE_Common = {
 								end
 							end
 						end,
-			fEnd	 = function (self, container, dt, curPhase, nTier, event) end, -- не стандартные действия на окончание времени эвента
+			fEnd	 = function (self, container, dt, curPhase, nTier, event) end, -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			
 		},
 			
-		["Event_Kill"] = { -- Уничтожение враждебной цели (эсминец)
+		["Event_Kill"] = { -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 			EventTimer 	= 360, 
 			EventTargetDefs = {"Ship_Race3_H_T3_M1_T1", "Ship_Race3_H_T3_M1_T2", "Ship_Race3_H_T3_M1_T3"},
-			isEndFail	= true, -- если время эвента вышло а сосотояние эвента не определено, зафейлить эвент (или закомплитить)
+			isEndFail	= true, -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 			isActive	= true,
 			isStarted	= false,
 			isComplete	= false,
@@ -673,17 +673,17 @@ PvE_Common = {
 			cDialogOnStart = "PvE_RandomEvent3S",
 			cDialogOnFailed = "PvE_RandomEvent3F",
 			cDialogOnComplit = "PvE_RandomEvent3C",
-			aPatrols = {"Event_Kill"},	-- имена будут скопированы в миссию - елси эвент будет в неё добавлен
+			aPatrols = {"Event_Kill"},	-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			aPortals = {"Event_Kill"},
 			reward   = 0.05,
-			nCount	 = 0,	-- внутренняя переменная
+			nCount	 = 0,	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 
-			fStart	 =	function (self, container, dt, curPhase, nTier, event) -- не стандартные действия при запуске фазы
+			fStart	 =	function (self, container, dt, curPhase, nTier, event) -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 							local i, pid, p
 
 							if not container.aPortals["Event_Kill"].nState or container.aPortals["Event_Kill"].nState == 0 then
 							
-								-- надо сдвинуть спавн spawn_spot_event на точку point, размер спавна большой - маяк вроже не должен помешать
+								-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ spawn_spot_event пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ point, пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 								local point = GetObjectByName(self.cPointName)
 								local spawn = GetObjectByName("spawn_spot_event")
 								if spawn then
@@ -692,7 +692,7 @@ PvE_Common = {
 									PvE_Common:slog("no spawn_spot_event in Event DestroyBeacon")
 								end
 								
-								-- надо ещё патруль выпустить, пусть обработчик порталов по-работает, там рандом настроен...
+								-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ...
 								container.aPortals["Event_Kill"].nState = 1
 								PvE_Common:slog("!!!!!!!!!!!!===== nState 1")
 								
@@ -701,32 +701,32 @@ PvE_Common = {
 								self.boss = nil
 								for i, pid in pairs( GetEntitiesByClass( "SpaceShip" ) ) do
 									p = Entities[pid]:GetDefName()
-									if p == "Ship_Race3_H_T3_M1_T1" or p == "Ship_Race3_H_T3_M1_T2" or p == "Ship_Race3_H_T3_M1_T3" then	-- деф цели, его же надо в Patrol прописать на все теки
+									if p == "Ship_Race3_H_T3_M1_T1" or p == "Ship_Race3_H_T3_M1_T2" or p == "Ship_Race3_H_T3_M1_T3" then	-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ Patrol пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 										self.boss = pid
 										return true
 									end
 								end
 							end
 						end,
-			fUpdate	 = 	function (self, container, dt, curPhase, nTier, event) -- проверка окончания фазы (возвращает true если фаза окончена)
+			fUpdate	 = 	function (self, container, dt, curPhase, nTier, event) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ true пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 							if self.boss and Entities[self.boss] then
 								if Entities[self.boss]:IsDead() then
-									--return 1, ai.WinReason.PVE_MISSION_COMPLETE это должен OnUpdateRound вернуть
+									--return 1, ai.WinReason.PVE_MISSION_COMPLETE пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ OnUpdateRound пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 									return true
 								end
 							end
 						end,
-			fEnd	 = function (self, container, dt, curPhase, nTier, event) end, -- не стандартные действия на окончание времени эвента
+			fEnd	 = function (self, container, dt, curPhase, nTier, event) end, -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		},
 	
-		["Event_Alien"] = { -- Мини-боссы пришельцы, враждебные всем фракциям (сильные)
+		["Event_Alien"] = { -- пїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 			--EventTimer 	= 720, 
 			EventCounter = 0,
 			EventCounterMax = 2,
 			EventTargetDefs = {"Ship_Biomorph_Large_T1", "Ship_Large_Precursor_T1", "Ship_Precursor_Predator_T1", "Ship_Precursor_Interceptor_T1", 
 			"Ship_Biomorph_Large_T2", "Ship_Large_Precursor_T2", "Ship_Precursor_Predator_T2", "Ship_Precursor_Interceptor_T2", 
 			"Ship_Biomorph_Large_T3", "Ship_Large_Precursor_T3", "Ship_Precursor_Predator_T3", "Ship_Precursor_Interceptor_T3"},
-			isEndFail	= true, -- если время эвента вышло а сосотояние эвента не определено, зафейлить эвент (или закомплитить)
+			isEndFail	= true, -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 			isActive	= true,
 			isStarted	= false,
 			isComplete	= false,
@@ -734,15 +734,15 @@ PvE_Common = {
 			cDialogOnStart = "PvE_RandomEvent6S",
 			cDialogOnFailed = "PvE_RandomEvent6F",
 			cDialogOnComplit = "PvE_RandomEvent6C",
-			aPatrols = {"Event_Alien"},	-- имена будут скопированы в миссию - елси эвент будет в неё добавлен
+			aPatrols = {"Event_Alien"},	-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			aPortals = {"Event_Alien"},
 			reward   = 0.05,
-			nCount	 = 0,	-- внутренняя переменная
+			nCount	 = 0,	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 
-			fStart	 =	function (self, container, dt, curPhase, nTier, event) -- не стандартные действия при запуске фазы
+			fStart	 =	function (self, container, dt, curPhase, nTier, event) -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 							local i, pid, p
 
-							-- надо сдвинуть спавн spawn_spot_event на точку point, размер спавна большой - маяк вроже не должен помешать
+							-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ spawn_spot_event пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ point, пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 							local point = GetObjectByName(self.cPointName)
 							local spawn = GetObjectByName("spawn_spot_event")
 							if spawn then
@@ -751,32 +751,32 @@ PvE_Common = {
 								PvE_Common:slog("no spawn_spot_event in Event DestroyBeacon")
 							end
 							
-							-- надо ещё патруль выпустить, пусть обработчик порталов по-работает, там рандом настроен...
+							-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ...
 							container.aPortals["Event_Alien"].nState = 1
 							return true
 						end,	
-			fUpdate	 = 	function (self, container, dt, curPhase, nTier, event) -- проверка окончания фазы (возвращает true если фаза окончена)
+			fUpdate	 = 	function (self, container, dt, curPhase, nTier, event) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ true пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 							if container.aPortals["Event_Alien"].nState == 4 then
-								--return 1, ai.WinReason.PVE_MISSION_COMPLETE это должен OnUpdateRound вернуть
+								--return 1, ai.WinReason.PVE_MISSION_COMPLETE пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ OnUpdateRound пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 								return true
 							elseif container.aPortals["Event_Alien"].nState == 3 then
 								local c = container.aPortals["Event_Alien"].cPatrolName
-								if container.aPatrolsBotsCount[c] then -- тут тек и рандом могут вмешаться, поэтому так
+								if container.aPatrolsBotsCount[c] then -- пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 									self.EventCounter = self.EventCounterMax - container.aPatrolsBotsCount[c]
 								end
 							end
 						end,
-			fEnd	 = function (self, container, dt, curPhase, nTier, event) end, -- не стандартные действия на окончание времени эвента
+			fEnd	 = function (self, container, dt, curPhase, nTier, event) end, -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		},
 		
-		["Kill_Jericho_Runner"] = { -- Уничтожение быстрых врагов-беглецов из Иерихона
+		["Kill_Jericho_Runner"] = { -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			EventTimer 	= 180, 
-			EventCounter = 0,	-- это универсальный прогресс эвента, при изменений этой переменной будет срабатывать UpdatePVEEvent( id, target_current )
-			EventCounterMax = 2, -- это универсальный максимум для эвента (по умолчанию считаем 1)
+			EventCounter = 0,	-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ UpdatePVEEvent( id, target_current )
+			EventCounterMax = 2, -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ 1)
 			EventTargetDefs = {"Ship_Jericho_Escapist_M1_T1", "Ship_Jericho_Escapist_M2_T1", "Ship_Jericho_Escapist_M3_T1", "Ship_Jericho_Escapist_M4_T1",
 			"Ship_Jericho_Escapist_M1_T2", "Ship_Jericho_Escapist_M2_T2", "Ship_Jericho_Escapist_M3_T2", "Ship_Jericho_Escapist_M4_T2",
 			"Ship_Jericho_Escapist_M1_T3", "Ship_Jericho_Escapist_M2_T3", "Ship_Jericho_Escapist_M3_T3", "Ship_Jericho_Escapist_M4_T3"},
-			isEndFail	= true, -- если время эвента вышло а сосотояние эвента не определено, зафейлить эвент (или закомплитить)
+			isEndFail	= true, -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 			--isActive	= true,
 			isStarted	= false,
 			isComplete	= false,
@@ -784,15 +784,15 @@ PvE_Common = {
 			cDialogOnStart = "PvE_RandomEvent5S",
 			cDialogOnFailed = "PvE_RandomEvent5F",
 			cDialogOnComplit = "PvE_RandomEvent5C",
-			aPatrols = {"Kill_Jericho_Runner"},	-- имена будут скопированы в миссию - елси эвент будет в неё добавлен
+			aPatrols = {"Kill_Jericho_Runner"},	-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			aPortals = {"Kill_Jericho_Runner"},
 			reward   = 0.05,
-			nCount	 = 0,	-- внутренняя переменная
+			nCount	 = 0,	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 
-			fStart	 =	function (self, container, dt, curPhase, nTier, event) -- не стандартные действия при запуске фазы
+			fStart	 =	function (self, container, dt, curPhase, nTier, event) -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 							local i, pid, p
 
-							-- надо сдвинуть спавн spawn_spot_event на точку point, размер спавна большой - маяк вроже не должен помешать
+							-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ spawn_spot_event пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ point, пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 							local point = GetObjectByName(self.cPointName)
 							local spawn = GetObjectByName("spawn_spot_event")
 							if spawn then
@@ -801,32 +801,32 @@ PvE_Common = {
 								PvE_Common:slog("no spawn_spot_event in Event DestroyBeacon")
 							end
 							
-							-- надо ещё патруль выпустить, пусть обработчик порталов по-работает, там рандом настроен...
+							-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ...
 							container.aPortals["Kill_Jericho_Runner"].nState = 1
 							return true
 						end,	
-			fUpdate	 = 	function (self, container, dt, curPhase, nTier, event) -- проверка окончания фазы (возвращает true если фаза окончена)
+			fUpdate	 = 	function (self, container, dt, curPhase, nTier, event) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ true пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 							if container.aPortals["Kill_Jericho_Runner"].nState == 4 then
-								--return 1, ai.WinReason.PVE_MISSION_COMPLETE это должен OnUpdateRound вернуть
+								--return 1, ai.WinReason.PVE_MISSION_COMPLETE пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ OnUpdateRound пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 								return true
 							elseif container.aPortals["Kill_Jericho_Runner"].nState == 3 then
 								local c = container.aPortals["Kill_Jericho_Runner"].cPatrolName
-								if container.aPatrolsBotsCount[c] then -- тут тек и рандом могут вмешаться, поэтому так
+								if container.aPatrolsBotsCount[c] then -- пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 									self.EventCounter = self.EventCounterMax - container.aPatrolsBotsCount[c]
 								end
 							end
 						end,
-			fEnd	 = function (self, container, dt, curPhase, nTier, event) end, -- не стандартные действия на окончание времени эвента
+			fEnd	 = function (self, container, dt, curPhase, nTier, event) end, -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		},
 		
-		["Kill_Alien_Patrol"] = { -- Мини-боссы пришельцы, враждебные всем фракциям (слабые)
+		["Kill_Alien_Patrol"] = { -- пїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅ)
 			--EventTimer 	= 720, 
 			EventCounter = 0,
 			EventCounterMax = 4,
 			EventTargetDefs = {"Ship_Large_Precursor_T1_Squad", "Ship_Biomorph_Large_T1_Squad", "Ship_Precursor_Predator_T1_Squad", "Ship_Precursor_Interceptor_T1_Squad",
 			"Ship_Large_Precursor_T2_Squad", "Ship_Biomorph_Large_T2_Squad", "Ship_Precursor_Predator_T2_Squad", "Ship_Precursor_Interceptor_T2_Squad",
 			"Ship_Large_Precursor_T3_Squad", "Ship_Biomorph_Large_T3_Squad", "Ship_Precursor_Predator_T3_Squad", "Ship_Precursor_Interceptor_T3_Squad"},
-			isEndFail	= true, -- если время эвента вышло а сосотояние эвента не определено, зафейлить эвент (или закомплитить)
+			isEndFail	= true, -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 			isActive	= true,
 			isStarted	= false,
 			isComplete	= false,
@@ -834,15 +834,15 @@ PvE_Common = {
 			cDialogOnStart = "PvE_RandomEvent6S",
 			cDialogOnFailed = "PvE_RandomEvent6F",
 			cDialogOnComplit = "PvE_RandomEvent6C",
-			aPatrols = {"Kill_Alien_Patrol"},	-- имена будут скопированы в миссию - елси эвент будет в неё добавлен
+			aPatrols = {"Kill_Alien_Patrol"},	-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			aPortals = {"Kill_Alien_Patrol"},
 			reward   = 0.05,
-			nCount	 = 0,	-- внутренняя переменная
+			nCount	 = 0,	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 
-			fStart	 =	function (self, container, dt, curPhase, nTier, event) -- не стандартные действия при запуске фазы
+			fStart	 =	function (self, container, dt, curPhase, nTier, event) -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 							local i, pid, p
 
-							-- надо сдвинуть спавн spawn_spot_event на точку point, размер спавна большой - маяк вроже не должен помешать
+							-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ spawn_spot_event пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ point, пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 							local point = GetObjectByName(self.cPointName)
 							local spawn = GetObjectByName("spawn_spot_event")
 							if spawn then
@@ -851,31 +851,31 @@ PvE_Common = {
 								PvE_Common:slog("no spawn_spot_event in Event DestroyBeacon")
 							end
 							
-							-- надо ещё патруль выпустить, пусть обработчик порталов по-работает, там рандом настроен...
+							-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ...
 							container.aPortals["Kill_Alien_Patrol"].nState = 1
 							return true
 						end,	
-			fUpdate	 = 	function (self, container, dt, curPhase, nTier, event) -- проверка окончания фазы (возвращает true если фаза окончена)
+			fUpdate	 = 	function (self, container, dt, curPhase, nTier, event) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ true пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 							if container.aPortals["Kill_Alien_Patrol"].nState == 4 then
-								--return 1, ai.WinReason.PVE_MISSION_COMPLETE это должен OnUpdateRound вернуть
+								--return 1, ai.WinReason.PVE_MISSION_COMPLETE пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ OnUpdateRound пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 								return true
 							elseif container.aPortals["Kill_Alien_Patrol"].nState == 3 then
 								local c = container.aPortals["Kill_Alien_Patrol"].cPatrolName
-								if container.aPatrolsBotsCount[c] then -- тут тек и рандом могут вмешаться, поэтому так
+								if container.aPatrolsBotsCount[c] then -- пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 									self.EventCounter = self.EventCounterMax - container.aPatrolsBotsCount[c]
 								end
 							end
 						end,
-			fEnd	 = function (self, container, dt, curPhase, nTier, event) end, -- не стандартные действия на окончание времени эвента
+			fEnd	 = function (self, container, dt, curPhase, nTier, event) end, -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		},
 		
-		["Grab_Hero"] = { -- Эвакуация тела пилота
+		["Grab_Hero"] = { -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			EventTimer 	= 420, 
 			--EventCounter = 1,
 			--EventCounterMax = 1,
 			EventTargetDefs = {"LootCrate2_PVE_bb2"},
 			
-			isEndFail	= true, -- если время эвента вышло а сосотояние эвента не определено, зафейлить эвент (или закомплитить)
+			isEndFail	= true, -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 			isActive	= true,
 			isStarted	= false,
 			isComplete	= false,
@@ -883,13 +883,13 @@ PvE_Common = {
 			cDialogOnStart = "PvE_RandomEvent7S",
 			cDialogOnFailed = "PvE_RandomEvent7F",
 			cDialogOnComplit = "PvE_RandomEvent7C",
-			nCount	 = 0,	-- внутренняя переменная
+			nCount	 = 0,	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			boxes = {},
 			precache_defs = {"LootCrate2_PVE_bb2"},
 			reward = 0.05,
 			
 			fStart	 = function (self, container, dt, curPhase, nTier, event)
-							-- надо в точке cPointName разместить ящики
+							-- пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ cPointName пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 							local point = GetObjectByName(self.cPointName)
 							
 							if point then
@@ -905,7 +905,7 @@ PvE_Common = {
 									box:SetPos(p)
 								end
 								
-								-- запоминаем расставленные ящики по id - для дальнейшего отслеживания.
+								-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ id - пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 								for i,pid in pairs(GetEntitiesByClass( "LootCrate" ) ) do
 									p = Entities[pid]
 									if p:GetDefName() == "LootCrate2_PVE_bb2" then
@@ -916,9 +916,9 @@ PvE_Common = {
 								PvE_Common:slog("!!!================================= Error RandomEvent Box not found point")
 							end
 							return true
-						end, -- не стандартные действия при запуске эвента
-			fUpdate	 = function (self, container, dt, curPhase, nTier, event) -- проверка выполнения/провала эвента
-					-- считаем число оставшихся ящиков
+						end, -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+			fUpdate	 = function (self, container, dt, curPhase, nTier, event) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+					-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 					local i, pid, p
 					local cnt = 0
 					local deadcnt = 0
@@ -929,13 +929,13 @@ PvE_Common = {
 							p = Entities[self.boxes[i]]
 							if p then
 								cnt = cnt + 1
-								if p:GetHealth() < 1000000 then	-- ящик повреждён
+								if p:GetHealth() < 1000000 then	-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 									p:Remove()
 									self.boxes[i] = 0
 								end
 							else
 								self.boxes[i] = -1
-								self.nCount = self.nCount + 1	-- собрано
+								self.nCount = self.nCount + 1	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 							end
 						end
 					end
@@ -946,7 +946,7 @@ PvE_Common = {
 						return true
 					end
 					
-					-- если их меньше ??? фэйлим эвент
+					-- пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ ??? пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 				end, 
 			fEnd	 = function (self, container, dt, curPhase, nTier, event)
 					local p, i
@@ -959,13 +959,13 @@ PvE_Common = {
 							p:Remove()
 						end
 					end
-				end, -- не стандартные действия на окончание времени эвента
+				end, -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		},
 		
-		["Allie_Supressor"] = { --Союзный эсминец на подмоге
+		["Allie_Supressor"] = { --пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			--EventTimer 	= 20, 
 			EventTargetDefs = {"Ship_Race1_H_T3_M1_T1_Friendly", "Ship_Race1_H_T3_M1_T2_Friendly", "Ship_Race1_H_T3_M1_T3_Friendly"},
-			isEndFail	= false, -- !если время эвента вышло а союзник ещё жив - то считать выполненным
+			isEndFail	= false, -- !пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ - пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			isActive	= true,
 			isStarted	= false,
 			isComplete	= false,
@@ -973,17 +973,17 @@ PvE_Common = {
 			cDialogOnStart = "PvE_RandomEvent8S",
 			cDialogOnFailed = "PvE_RandomEvent8F",
 			cDialogOnComplit = "PvE_RandomEvent8C",
-			aPatrols = {"Allie_Supressor"},	-- имена будут скопированы в миссию - елси эвент будет в неё добавлен
+			aPatrols = {"Allie_Supressor"},	-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			aPortals = {"Allie_Supressor"},
 			reward   = 0.05,
-			nCount	 = 0,	-- внутренняя переменная
+			nCount	 = 0,	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 
-			fStart	 =	function (self, container, dt, curPhase, nTier, event) -- не стандартные действия при запуске фазы
+			fStart	 =	function (self, container, dt, curPhase, nTier, event) -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 							local i, pid, p
 
 							if not container.aPortals["Allie_Supressor"].nState or container.aPortals["Allie_Supressor"].nState == 0 then
 							
-								-- надо сдвинуть спавн spawn_spot_event на точку point, размер спавна большой - маяк вроже не должен помешать
+								-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ spawn_spot_event пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ point, пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 								local point = GetObjectByName(self.cPointName)
 								local spawn = GetObjectByName("spawn_spot_event")
 								if spawn then
@@ -992,7 +992,7 @@ PvE_Common = {
 									PvE_Common:slog("no spawn_spot_event in Event DestroyBeacon")
 								end
 								
-								-- надо ещё патруль выпустить, пусть обработчик порталов по-работает, там рандом настроен...
+								-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ...
 								container.aPortals["Allie_Supressor"].nState = 1
 								PvE_Common:slog("!!!!!!!!!!!!===== nState 1")
 								
@@ -1001,31 +1001,31 @@ PvE_Common = {
 								self.boss = nil
 								for i, pid in pairs( GetEntitiesByClass( "SpaceShip" ) ) do
 									p = Entities[pid]:GetDefName()
-									if p == "Ship_Race1_H_T3_M1_T1_Friendly" or p == "Ship_Race1_H_T3_M1_T2_Friendly" or p == "Ship_Race1_H_T3_M1_T3_Friendly" then	-- деф цели, его же надо в Patrol прописать на все теки
+									if p == "Ship_Race1_H_T3_M1_T1_Friendly" or p == "Ship_Race1_H_T3_M1_T2_Friendly" or p == "Ship_Race1_H_T3_M1_T3_Friendly" then	-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ Patrol пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 										self.boss = pid
 										return true
 									end
 								end
 							end
 						end,
-			fUpdate	 = 	function (self, container, dt, curPhase, nTier, event) -- проверка окончания фазы (возвращает true если фаза окончена)
+			fUpdate	 = 	function (self, container, dt, curPhase, nTier, event) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ true пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 							if self.boss and Entities[self.boss] then
 								if Entities[self.boss]:IsDead() then
-									self.isFailed = true -- союзник убит раньше окончания, провал эевента
-									--return 1, ai.WinReason.PVE_MISSION_COMPLETE это должен OnUpdateRound вернуть
+									self.isFailed = true -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+									--return 1, ai.WinReason.PVE_MISSION_COMPLETE пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ OnUpdateRound пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 									return true
 								end
 							end
 						end,
-			fEnd	 = function (self, container, dt, curPhase, nTier, event) end, -- не стандартные действия на окончание времени эвента
+			fEnd	 = function (self, container, dt, curPhase, nTier, event) end, -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		},
 	},
 }
 
--- функция выборочного логгирования
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 PvE_Common.slog = function (self, stext, nlevel, nkd)
-	if not nkd then nkd = PvE_Common.nkd end -- если не указать таймер, то берём по умолчанию
-	if not nlevel then nlevel = 0 end -- если не указать уровень, то логгировать всегда
+	if not nkd then nkd = PvE_Common.nkd end -- пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+	if not nlevel then nlevel = 0 end -- пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 	if nlevel < PvE_Common.minloglevel then
 		local b = true
 		if nkd > 0 then
@@ -1035,7 +1035,7 @@ PvE_Common.slog = function (self, stext, nlevel, nkd)
 			else
 				PvE_Common.akd[nlevel] = PvE_Common.akd[nlevel] - 1
 			end
-			if PvE_Common.akd[nlevel] < 0 then	-- делаем лог и восстанавливаем количество кадров до следующего лога
+			if PvE_Common.akd[nlevel] < 0 then	-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 				PvE_Common.akd[nlevel] = nkd - 1
 				b = true
 			end
@@ -1047,7 +1047,7 @@ PvE_Common.slog = function (self, stext, nlevel, nkd)
 end
 
 
--- функция заполнения списка сквадов в миссии по таблице
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 PvE_Common.SetSquads = function (self, container)
 	PvE_Common:slog("============ SetSquads", 5)
 	local nTier, cMission
@@ -1056,10 +1056,10 @@ PvE_Common.SetSquads = function (self, container)
 	local nVariant, a
 	local nSquadAdded
 
-	self.nPvETimer = 0 -- сброс таймера миссии
+	self.nPvETimer = 0 -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 
-	-- рандомные эвенты могут потребовать прекеш дефов
-	local nRandomEvents = 0 -- количество доступных рандомных евентов
+	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+	local nRandomEvents = 0 -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	local cEvent, dEvent
 	local precache_defs = {}
 	for cEvent, dEvent in pairs(PvE_Common.aEvents) do
@@ -1074,7 +1074,7 @@ PvE_Common.SetSquads = function (self, container)
 		end
 	end
 
-	for cEvent, dEvent in pairs(container.aEvents) do	-- обычные эвенты тоже могут иметь precache_defs
+	for cEvent, dEvent in pairs(container.aEvents) do	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ precache_defs
 		if dEvent.precache_defs then
 			local i
 			for i = 1, #dEvent.precache_defs do
@@ -1083,15 +1083,15 @@ PvE_Common.SetSquads = function (self, container)
 		end
 	end
 
-	-- проверки на рандомные эвенты
-	local nPhaseCount = 0 -- количество фаз доступных для вставки эвента
+	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+	local nPhaseCount = 0 -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 	local nPhase, dPhase
 	for nPhase, dPhase in pairs(container.aPhases) do
 		if dPhase.bRandomEvent then
 			nPhaseCount = nPhaseCount + 1
 		end
 
-		if dPhase.precache_defs then	-- в фазах тоже можно создавать объекты precache_defs
+		if dPhase.precache_defs then	-- пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ precache_defs
 			local i
 			for i = 1, #dPhase.precache_defs do
 				precache_defs[#precache_defs + 1] = dPhase.precache_defs[i]
@@ -1099,48 +1099,48 @@ PvE_Common.SetSquads = function (self, container)
 		end
 	end
 
-	nTier = next(container.aMissions)	-- нам пофиг, лишь бы был валидный
+	nTier = next(container.aMissions)	-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	if nTier then
-		if nPhaseCount < container.nMaxRandomEvents then -- не хватает фаз
+		if nPhaseCount < container.nMaxRandomEvents then -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 			PvE_Common:slog("!!!============ Error in cMission="..container.aMissions[nTier]..", not enough phases for place random events "..nPhaseCount.."<"..container.nMaxRandomEvents)
 		end
-		if nRandomEvents < container.nMaxRandomEvents then -- не хватает евентов
+		if nRandomEvents < container.nMaxRandomEvents then -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			PvE_Common:slog("!!!============ Error in cMission="..container.aMissions[nTier]..", not enough random events for place "..nRandomEvents.."<"..container.nMaxRandomEvents)
 		end
 	else
 		PvE_Common:slog("!!!============ Error in cMission. No Tier")
 	end
 
-		-- рандомные эвенты вставляем
+		-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		local nRandomEventCount = container.nMinRandomEvents
 		local r = container.nMaxRandomEvents - nRandomEventCount
 		if r > 0 then
 			nRandomEventCount = nRandomEventCount + math.random(r+1)-1
 		end
 
-		local aPos = {} -- список фаз для вставки рандомных евентов
+		local aPos = {} -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		for nPhase, dPhase in pairs(container.aPhases) do
 			if dPhase.bRandomEvent then
 				aPos[#aPos+1] = nPhase
 				if nPhase==1 then
-					--sys.log("======== Тестовый эвент место "..#aPos)
+					--sys.log("======== пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ "..#aPos)
 					PvE_Common.cTestEventNPos = #aPos
 				end
 			end
 		end
 
-		local aRandomEvents = {} -- список сid рандомных евентов для вставки
+		local aRandomEvents = {} -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅid пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		for cEvent, dEvent in pairs(PvE_Common.aEvents) do
 			if dEvent.isActive then
 				aRandomEvents[#aRandomEvents+1] = cEvent
-				if dEvent.isTestEvent then -- для тестов
+				if dEvent.isTestEvent then -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 					PvE_Common.cTestEventN = #aRandomEvents
-					sys.log("======== Тестовый эвент "..cEvent.." N="..PvE_Common.cTestEventN)
+					sys.log("======== пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ "..cEvent.." N="..PvE_Common.cTestEventN)
 				end
 			end
 		end
 		
-		local aRandomPoints = {} -- список точек на карте в которых может разместиться рандомный эвент, считаем что их всегда 10 и называются они posN
+		local aRandomPoints = {} -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ 10 пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ posN
 		local i
 		for i = 1, 10 do
 			aRandomPoints[#aRandomPoints+1] = "pos"..i
@@ -1150,61 +1150,61 @@ PvE_Common.SetSquads = function (self, container)
 			PvE_Common:slog("!!!============ Error in cMission="..container.aMissions[nTier]..", not enough random points events DefName==PvE_RandomEvent_Position for place events "..#aRandomPoints.."<"..nRandomEventCount)
 		end
 
-		nRandomEventCount = math.min(#aRandomPoints, #aPos, nRandomEventCount) -- оставляем эвентов не больше, чем есть места и фаз (ошибку с фазами должно было написать ещё на запуске игры)
+		nRandomEventCount = math.min(#aRandomPoints, #aPos, nRandomEventCount) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ)
 		
 		local i
 		for i = 1, nRandomEventCount do
 			local nPos = math.random(#aPos)
-			if PvE_Common.cTestEventN and i==1 then -- для тестов
+			if PvE_Common.cTestEventN and i==1 then -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 				nPos = PvE_Common.cTestEventNPos
 			end
 			
 			local nPhase = aPos[nPos]
-			table.remove(aPos, nPos) -- 1 фаза максимум 1 евент
+			table.remove(aPos, nPos) -- 1 пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 1 пїЅпїЅпїЅпїЅпїЅ
 
 			nPos = math.random(#aRandomEvents)
-			if PvE_Common.cTestEventN and i==1 then  -- для тестов
+			if PvE_Common.cTestEventN and i==1 then  -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 				nPos = PvE_Common.cTestEventN
 			end
 
 			local cEvent = aRandomEvents[nPos]
-			table.remove(aRandomEvents, nPos) -- 1 евент максимум 1 раз за мисиию
+			table.remove(aRandomEvents, nPos) -- 1 пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 1 пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			
 			local nPos = math.random(#aRandomPoints)
 			local cPointName = aRandomPoints[nPos]
-			table.remove(aRandomPoints, nPos) -- 1 точка максимум 1 раз за мисиию
+			table.remove(aRandomPoints, nPos) -- 1 пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 1 пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			
 			
-			container.aEvents[cEvent] = PvE_Common.aEvents[cEvent] -- это не копирование а ссылка! но вроде как у нас 1 разовое всё и должно прокатить и так
+			container.aEvents[cEvent] = PvE_Common.aEvents[cEvent] -- пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ! пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ 1 пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ
 			container.aEvents[cEvent].nPhaseStart = nPhase
-			--container.aEvents[cEvent].nPhaseEnd = #container.aPhases -- #81738 по окончании миссии то всё равно надо принудительно завершить любой эвент.
+			--container.aEvents[cEvent].nPhaseEnd = #container.aPhases -- #81738 пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ.
 			container.aEvents[cEvent].cPointName = cPointName
-			--а собстна и всё, дальше это обрабатывается как обычный эвент, вот только его надо так изначально настроить - чтобы он ни от чего не зависел
+			--пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			PvE_Common:slog("Mission="..container.aMissions[nTier]..", RandomEvent = "..cEvent.." added in Phase = "..nPhase.." on Point = "..cPointName, 4)
 			
-			-- тут надо ещё нужные евенту патрули и порталы скопировать в миссию
+			-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			if container.aEvents[cEvent].aPatrols then
 				for i, cPatrol in pairs(container.aEvents[cEvent].aPatrols) do
-					-- пробегаемся по всем сложностям
+					-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 					for nTier, cMission in pairs(container.aMissions) do
-						container.aPatrols[nTier][cPatrol] = PvE_Common.aPatrols[nTier][cPatrol] -- это не копирование а ссылка!
+						container.aPatrols[nTier][cPatrol] = PvE_Common.aPatrols[nTier][cPatrol] -- пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ!
 					end
 				end
 			end
 			
 			if container.aEvents[cEvent].aPortals then
 				for i, cPortal in pairs(container.aEvents[cEvent].aPortals) do
-					container.aPortals[cPortal] = PvE_Common.aPortals[cPortal] -- это не копирование а ссылка!
+					container.aPortals[cPortal] = PvE_Common.aPortals[cPortal] -- пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ!
 				end
 			end
 
 		end
 	
 	
-	-- список боссов
-	container.aBoss = {} -- заполнится в процессе создания списка сквадов и потом на появление/смерть будет колбек в интерфейс
+	-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+	container.aBoss = {} -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	
-	-- пробегаемся по всем сложностям
+	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	for nTier, cMission in pairs(container.aMissions) do
 		mission = PvE_Missions[cMission]
 		nSquadAdded = 0
@@ -1216,18 +1216,18 @@ PvE_Common.SetSquads = function (self, container)
 					table.insert( mission.rounds[ 1 ].precache_defs, precache_def )
 				end	
 			end	
-			-- делаем запуск обработчиков фаз/волн/эвентов на каждый кадр
+			-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ/пїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 			mission.rounds[1].SV_OnUpdateRound = function (self, dt, curPhase)
 				return PvE_Common:OnUpdateRound(container, dt, curPhase, nTier)
 			end
 			
-			-- дублируем диалоги в каждую сложность
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			local i
 			for i = 1, #container.HudDialogs do
 				table.insert(mission.HudDialogs, container.HudDialogs[i])
 			end
 			
-			---кастомные награды тут организовать SV_GetFinishRewardCoefs SV_GetBaseLootAttempts
+			---пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ SV_GetFinishRewardCoefs SV_GetBaseLootAttempts
 			mission.rounds[1].SV_GetFinishRewardCoefs = function(self, roundsFinished)
 				return container:SV_GetFinishRewardCoefs(nTier, roundsFinished)
 			end
@@ -1237,7 +1237,7 @@ PvE_Common.SetSquads = function (self, container)
 			end
 			
 			local nSquad = 1
-			-- пробегаемся по всем порталам
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			for nPortal, pdata in pairs(container.aPortals) do
 				local cPortal	= pdata.cPortal
 				local cSpawn	= pdata.cSpawn
@@ -1248,16 +1248,16 @@ PvE_Common.SetSquads = function (self, container)
 				local relationship_group = 2
 				if pdata.relationship_group then relationship_group = pdata.relationship_group end
 				local boss		= pdata.boss
-				pdata.aPatrolNames = {}	-- имена патрулей для портала, нужно чтобы потом можно было патрули вызывать без вычисления имён
+				pdata.aPatrolNames = {}	-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 				
-				-- пробегаемся по вариантам патрулей нужной сложности
+				-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				local apt = container.aPatrols[nTier]
 				if apt then
 					local aptt = container.aPatrols[nTier][cPatrol]
 					local cPatrolName
 					if aptt then
 						for nVariant = 1, #aptt do
-							-- берём заготовку сквада
+							-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 							cPatrolName = cPortal.."_"..cPatrol.."_"..nVariant
 							table.insert(pdata.aPatrolNames, cPatrolName)
 							
@@ -1272,7 +1272,7 @@ PvE_Common.SetSquads = function (self, container)
 								members = {{}},
 							}
 							
-							if cargoship then -- меняем параметры сквада
+							if cargoship then -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 								a.squad_type = ai.AISquadType.CONVOY
 								a.cargoship = cargoship	
 							end
@@ -1282,24 +1282,24 @@ PvE_Common.SetSquads = function (self, container)
 								--a.spawn_ignore_collision = true
 								a.collision_handling = ai.AICargoCollisionHandling.MOVE_TO_SPAWN
 								PvE_Common:slog("!============ Boss squad in cMission="..cMission..", Tier="..nTier.." , cPatrolName="..cPatrolName .. " , nSquad="..nSquad)
-								container.aBoss[aptt[nVariant][1][1]] = true -- первый корабль патруля считается боссом, тут можно и более тонко определять, но пока так
+								container.aBoss[aptt[nVariant][1][1]] = true -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 							end
 							
-							--table.insert(a.members, aptt[nVariant]) -- это не копирование а подстановка ссылки, и потом проблемы возникают при добавлении элитников (везде добавляются)
+							--table.insert(a.members, aptt[nVariant]) -- пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 							local iship
 							for key, value in pairs(aptt[nVariant]) do	--iship = 1, #aptt[nVariant] do
 								a.members[1][key] = value
 							end
 							
-							-- добавление элитников
+							-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 							if container.nRandomEliteChance and container.cRandomElite and container.aRandomSpawn then
-								--nRandomEliteChance = 0.01,	-- вероятность добавления элитного бота/отряда в патрули из списка aRandomSpawn
-								--cRandomElite = "RandomElite", -- список элитников
-								--aRandomSpawn = { RandomSpawn = true }, -- в эти патрули может быть добавлен элитник, формат имя = true !
-								if container.aRandomSpawn[cPatrol] and math.random() < container.nRandomEliteChance then -- надо добавить элитника
+								--nRandomEliteChance = 0.01,	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ aRandomSpawn
+								--cRandomElite = "RandomElite", -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+								--aRandomSpawn = { RandomSpawn = true }, -- пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ = true !
+								if container.aRandomSpawn[cPatrol] and math.random() < container.nRandomEliteChance then -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 									--PvE_Common:slog("!============ Elite squad in cMission="..cMission..", Tier="..nTier.." , cPatrolName="..cPatrolName .. " , nSquad="..nSquad)
-									local aRandomElite = container.aPatrols[nTier][container.cRandomElite] -- список вариантов элитников
-									local nRandomElite = math.random(#aRandomElite) -- выбираем конкретный вариант элитников (добавится только 1й корабль!!!)
+									local aRandomElite = container.aPatrols[nTier][container.cRandomElite] -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+									local nRandomElite = math.random(#aRandomElite) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ 1пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ!!!)
 									table.insert(a.members[1], aRandomElite[nRandomElite][1])
 								end
 							end
@@ -1330,13 +1330,13 @@ PvE_Common.SetSquads = function (self, container)
 end
 
 
--- функция обработчик фаз
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 PvE_Common.PhasesUpdate = function (self, container, dt, curPhase, nTier)
 	local ph = container.aPhases[curPhase]
 	if ph then
 		if ph.isStarted then
 			PvE_Common:slog("Mission="..container.aMissions[nTier]..", Update Phase = "..curPhase,3,200)
-			if ph.DialogAfterStartTimer then -- 2я голова
+			if ph.DialogAfterStartTimer then -- 2пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 				ph.DialogAfterStartTimer = ph.DialogAfterStartTimer - dt
 				if ph.DialogAfterStartTimer < 0 then
 					--PvE_Common:slog("========================================= cDialogAfterStart now")
@@ -1349,10 +1349,10 @@ PvE_Common.PhasesUpdate = function (self, container, dt, curPhase, nTier)
 				end
 			end
 			
-			if ph:fUpdate(container, dt, curPhase, nTier) then	-- фаза окончена
+			if ph:fUpdate(container, dt, curPhase, nTier) then	-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				PvE_Common:slog("Mission="..container.aMissions[nTier]..", End of Phase = "..curPhase)
 
-				if container.nPhaseComplete then -- нужно чтобы вычислить награду - если не дошли до конца
+				if container.nPhaseComplete then -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 					container.nPhaseComplete = container.nPhaseComplete + 1
 				else
 					container.nPhaseComplete = 1
@@ -1361,10 +1361,10 @@ PvE_Common.PhasesUpdate = function (self, container, dt, curPhase, nTier)
 				ph:fEnd(container, dt, curPhase, nTier)
 				if ph.nNextPhase then
 					SV_Pve_StartPhase(ph.nNextPhase)
-					container.bChangeWave = true	-- ставим флаг смены волны
-				else -- а может и не быть у последней волны
+					container.bChangeWave = true	-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+				else -- пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 					PvE_Common:slog("Mission="..container.aMissions[nTier]..", End of Mission on Phase = "..curPhase)
-					--container.aPhases[curPhase] = nil -- убираем фазу, тем самым останавливается вообще PhasesUpdate (!убирать совсем как-то кажется опасным, пусть лучше апдейт зацикливается)
+					--container.aPhases[curPhase] = nil -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ PhasesUpdate (!пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 				end
 				
 				return true
@@ -1374,14 +1374,14 @@ PvE_Common.PhasesUpdate = function (self, container, dt, curPhase, nTier)
 			if ph:fStart(container, dt, curPhase, nTier) then
 				PvE_Common:slog("Mission="..container.aMissions[nTier]..", Started Phase = "..curPhase)
 				ph.isStarted = true
-				-- показать голову для 1й фазы (сейчас это как-то черезе Билимбай деалается)
+				-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ 1пїЅ пїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 				PvE_Common:slog("Mission="..container.aMissions[nTier]..", Head on Phase = "..curPhase.." cDialogOnStart")
 				if ph.cDialogOnStart then
 					PvE_Common:slog("Mission="..container.aMissions[nTier]..", Head on Phase = "..curPhase.." cDialogOnStart="..ph.cDialogOnStart)
 					SV_Pve_ScriptedNotification( ph.cDialogOnStart)
-					if ph.cDialogAfterStart then -- есть 2я глова
+					if ph.cDialogAfterStart then -- пїЅпїЅпїЅпїЅ 2пїЅ пїЅпїЅпїЅпїЅпїЅ
 						--PvE_Common:slog("========================================= cDialogAfterStart = "..ph.cDialogAfterStart)
-						ph.DialogAfterStartTimer = PvE_Common.nTimeForHead -- пережидаем основную голову
+						ph.DialogAfterStartTimer = PvE_Common.nTimeForHead -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 					end
 				end
 			end
@@ -1393,27 +1393,27 @@ PvE_Common.PhasesUpdate = function (self, container, dt, curPhase, nTier)
 end
 
 
--- функция обработчик эвентов
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 PvE_Common.EventsUpdate = function (self, container, dt, curPhase, nTier)
 	local cEvent, dEvent
 	local nPhase, dPhase
 
 	if not container.bRandomEventsInit then
 	
-		if Game_IsServer() then	-- зачищаем возможные остатки информации от предыдущих пве на клиентах
+		if Game_IsServer() then	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			ServerLuaRpcEx( ai.MAX_PLAYERS, "CL_PveEventsReset")
 		else
 			CL_PveEventsReset()
 		end
 		
 		for cEvent, dEvent in pairs(container.aEvents) do
-			if dEvent.fInit then -- если есть что сделать на старте миссии - то делаем
+			if dEvent.fInit then -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 				dEvent:fInit(container, dt, curPhase, nTier, dEvent)
 			end
 		end
 		
 		container.bRandomEventsInit = true
-		PvE_Common.nWinCommand = nil	-- чтобы повторный запуск с консоли работал
+		PvE_Common.nWinCommand = nil	-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		PvE_Common.nWinReason = nil
 	end
 	
@@ -1423,18 +1423,18 @@ PvE_Common.EventsUpdate = function (self, container, dt, curPhase, nTier)
 				PvE_Common:slog("Mission="..container.aMissions[nTier]..", update of Event = "..cEvent, 8, 100)
 				if dEvent:fUpdate(container, dt, curPhase, nTier, dEvent) then
 					PvE_Common:slog("Mission="..container.aMissions[nTier]..", end of Event = "..cEvent)
-					if not dEvent.isFailed and not dEvent.isComplete then	-- если не указано, то автокомплитим или файлим
+					if not dEvent.isFailed and not dEvent.isComplete then	-- пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 						dEvent.isComplete = true
 						PvE_Common:slog("Mission="..container.aMissions[nTier]..", end of Event = "..cEvent..", autoComplite")
 					end
 					dEvent:fEnd(container, dt, curPhase, nTier, dEvent)
 				end
-				if dEvent.EventTimer then -- есть время действия эвента
+				if dEvent.EventTimer then -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 					dEvent.EventTimer = dEvent.EventTimer - dt
 				end
-				--#81738 добавил окончание евента при окончании миссии
-				if PvE_Common.nWinCommand or curPhase == dEvent.nPhaseEnd or (dEvent.EventTimer and dEvent.EventTimer < 0) then	-- закончиться может только начинавшийся эвент
-					if not (dEvent.isComplete or dEvent.isFailed) then -- это на случай одновременного штатного завершения в fUpdate
+				--#81738 пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+				if PvE_Common.nWinCommand or curPhase == dEvent.nPhaseEnd or (dEvent.EventTimer and dEvent.EventTimer < 0) then	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+					if not (dEvent.isComplete or dEvent.isFailed) then -- пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ fUpdate
 						dEvent.isFailed = dEvent.isEndFail
 						dEvent.isComplete = not dEvent.isEndFail
 						
@@ -1449,8 +1449,8 @@ PvE_Common.EventsUpdate = function (self, container, dt, curPhase, nTier)
 					end
 				end
 
-				-- головы на окончание евента выношу сюда, ибо закончиться можно и штатно
-				-- + апдейт или окончание как у квестов в опен-спейсе #72075
+				-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+				-- + пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅ #72075
 				if dEvent.isFailed then
 					PvE_Common:slog("Mission="..container.aMissions[nTier]..", head for Event = "..cEvent.." cDialogOnFailed")
 					if dEvent.cDialogOnFailed then
@@ -1475,7 +1475,7 @@ PvE_Common.EventsUpdate = function (self, container, dt, curPhase, nTier)
 						PvE_Common.UI.PveEvents:UpdatePVEEvent(cEvent, dEvent.EventCounterMax)
 						PvE_Common.UI.PveEvents:CompletePVEEvent( cEvent )
 					end
-				elseif dEvent.EventCounterLast < dEvent.EventCounter then -- апдейт
+				elseif dEvent.EventCounterLast < dEvent.EventCounter then -- пїЅпїЅпїЅпїЅпїЅпїЅ
 					dEvent.EventCounterLast = dEvent.EventCounter
 					if Game_IsServer() then
 						ServerLuaRpcEx( ai.MAX_PLAYERS, "CL_UpdatePVEEvent", cEvent, dEvent.EventCounterLast )
@@ -1488,10 +1488,10 @@ PvE_Common.EventsUpdate = function (self, container, dt, curPhase, nTier)
 		else
 			if curPhase == dEvent.nPhaseStart then
 				if not dEvent.timer then
-					if container.aPhases[curPhase].cDialogAfterStart then -- есть 2я глова
-						dEvent.timer = 3 * PvE_Common.nTimeForHead	-- время показа головы от фазы надо переждать, обе головы
+					if container.aPhases[curPhase].cDialogAfterStart then -- пїЅпїЅпїЅпїЅ 2пїЅ пїЅпїЅпїЅпїЅпїЅ
+						dEvent.timer = 3 * PvE_Common.nTimeForHead	-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 					else
-						dEvent.timer = PvE_Common.nTimeForHead	-- время показа головы от фазы надо переждать
+						dEvent.timer = PvE_Common.nTimeForHead	-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 					end
 					PvE_Common:slog("Mission="..container.aMissions[nTier]..", timer for Event = "..cEvent)
 				end
@@ -1499,7 +1499,7 @@ PvE_Common.EventsUpdate = function (self, container, dt, curPhase, nTier)
 				if dEvent.timer < 0 then
 					PvE_Common:slog("Mission="..container.aMissions[nTier]..", try start of Event = "..cEvent, 10, 100)
 					dEvent.isStarted = dEvent:fStart(container, dt, curPhase, nTier, dEvent)
-					-- головы
+					-- пїЅпїЅпїЅпїЅпїЅпїЅ
 					if dEvent.isStarted then
 						PvE_Common:slog("Mission="..container.aMissions[nTier]..", head for Event = "..cEvent.." cDialogOnStart")
 						if dEvent.cDialogOnStart then
@@ -1507,7 +1507,7 @@ PvE_Common.EventsUpdate = function (self, container, dt, curPhase, nTier)
 							SV_Pve_ScriptedNotification( dEvent.cDialogOnStart )
 						end
 					
-						-- Отображение как у квестов в опен-спейсе #72075
+						-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅ #72075
 						local time_max = -1
 						if dEvent.EventTimer then
 							time_max = dEvent.EventTimer
@@ -1520,7 +1520,7 @@ PvE_Common.EventsUpdate = function (self, container, dt, curPhase, nTier)
 						
 						local target_def = {}
 						if dEvent.EventTargetDefs then
-							if type( dEvent.EventTargetDefs ) == "table" then	-- доп проверка
+							if type( dEvent.EventTargetDefs ) == "table" then	-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 								target_def = dEvent.EventTargetDefs
 							else
 								sys.log( "PvE_Common.UI.PveEvents:EventsUpdate()[ERROR]: invalid type of EventTargetDefs in "..cEvent)
@@ -1529,7 +1529,7 @@ PvE_Common.EventsUpdate = function (self, container, dt, curPhase, nTier)
 						
 						local reward = dEvent.reward
 						
-						-- тут надо передать строку на клиент
+						-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 						PvE_Common:slog("Mission="..container.aMissions[nTier]..", info for Event = "..cEvent.." ActivatePVEEvent time_max="..time_max..", target_max="..target_max..", #target_def="..#target_def)
 						if Game_IsServer() then
 							ServerLuaRpcEx( ai.MAX_PLAYERS, "CL_ActivatePVEEvent", cEvent, time_max, target_max, target_def, reward )
@@ -1540,7 +1540,7 @@ PvE_Common.EventsUpdate = function (self, container, dt, curPhase, nTier)
 						if not dEvent.EventCounter then
 							dEvent.EventCounter = 0
 						end
-						dEvent.EventCounterLast = dEvent.EventCounter -- запоминаем текущее значение чтобы потом автоматически отслеживать изменения, но надо в Update не забывыать его считать - если там больше 1 состояния
+						dEvent.EventCounterLast = dEvent.EventCounter -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ Update пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ 1 пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 					end
 				end
 			end
@@ -1549,7 +1549,7 @@ PvE_Common.EventsUpdate = function (self, container, dt, curPhase, nTier)
 end
 
 
--- функция обработчик волн, волны от старой фазы игнориуем, но надо закрытие порталов обеспечить
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 PvE_Common.WavesUpdate = function (self, container, dt, curPhase, nTier)
 	local nWave, dWave, i
 
@@ -1564,58 +1564,58 @@ PvE_Common.WavesUpdate = function (self, container, dt, curPhase, nTier)
 		end
 	end
 	
-	if container.bChangeWave then -- надо найти новую волну
-		container.bChangeWave = false	-- сняли флаг новой волны
+	if container.bChangeWave then -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+		container.bChangeWave = false	-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 
-		local nnext = 1 -- по умолчанию следующей будет 1я волна
-		if not (ncw==0) then	-- была волна
+		local nnext = 1 -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ 1пїЅ пїЅпїЅпїЅпїЅпїЅ
+		if not (ncw==0) then	-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			PvE_Common:slog("============ w.nPhase="..w.nPhase..", curPhase = "..curPhase.." w.n="..w.n)
-			if w.nPhase == curPhase then -- фаза не сменилась
-				nnext = w.n + 1 -- будем искать следующую волну той же фазы
+			if w.nPhase == curPhase then -- пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+				nnext = w.n + 1 -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ
 			end
 		end
 		
-		-- закрываем порталы от текущей волны, если она есть
+		-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 		if w then
-			-- деактивация дополнительных патрулей из порталов (на случай если там респаун nCount большой стоит, то после смены фазы никто уже не заспавнится)
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ nCount пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 			if w.aPortalsUse then
 				for i = 1, #w.aPortalsUse do
-					container.aPortals[w.aPortalsUse[i]].nPatrolUseCount = container.aPortals[w.aPortalsUse[i]].nCount	-- обработчик порталов пусть на это реагирует
+					container.aPortals[w.aPortalsUse[i]].nPatrolUseCount = container.aPortals[w.aPortalsUse[i]].nCount	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				end
-			else -- порталы у текущей фазы ещё не открылись и даже не определились
+			else -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				PvE_Common:slog("== wait for open portals in currwent wave", 7, 50)
 				--return
 			end
 		end
 		
-		-- ищем следующую волну
+		-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 		PvE_Common:slog("============ cMission="..container.aMissions[nTier]..", Search Next Wave for Phase = "..curPhase..", in wave = "..ncw..", nnext="..nnext)
-		local bFound = false -- пока не нашли
+		local bFound = false -- пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 		for nWave, dWave in pairs(container.aWaves) do
 			if (dWave.nPhase == curPhase) and (dWave.n == nnext) then
-				bFound = true	-- нашли
-				container.nCurrentWave = nWave	-- запомнили номер следующей волны
-				if container.aWaves[nWave].nState then -- если волна уже запускалась, сообщим об этом
+				bFound = true	-- пїЅпїЅпїЅпїЅпїЅ
+				container.nCurrentWave = nWave	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+				if container.aWaves[nWave].nState then -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ
 					PvE_Common:slog("!============ cMission="..container.aMissions[nTier]..", Next Wave for Phase = "..curPhase..", is = "..nWave..", already in state="..container.aWaves[nWave].nState)
 				end
-				container.aWaves[nWave].nState = 1	-- обнулили состояние волны
-				container.nTimerWave = container.nWaitWaveTime -- включаем таймер запуска
-				break -- дальше можно не искать
+				container.aWaves[nWave].nState = 1	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+				container.nTimerWave = container.nWaitWaveTime -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+				break -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			end
 		end
 		
-		if not bFound then	-- а нету следующей волны, что странно, но может быть кончились
-			container.nCurrentWave = 0		-- а нету новой волны
+		if not bFound then	-- пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+			container.nCurrentWave = 0		-- пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			PvE_Common:slog("!============ cMission="..container.aMissions[nTier]..", Next Wave not found for Phase = "..curPhase..", Last wave = "..ncw)
 		end
-	else	-- новую волну искать не надо
-		if container.nTimerWave > 0 then -- идёт отсчёт до старта волны
-			container.nTimerWave = container.nTimerWave - dt	-- ждём
-		else -- таймер не включен или прошёл
-			-- Состояние волн и порталов: 1-не запущен, но дана команда, 2-в процессе запуска, 3-запущен, 4-закрыт (= 0 не было)
-			if w then -- есть текущая волна
-				-- тут надо в зависимости от состояния волны делать разные вещи, состояния: не запущена, запускается, запущена, закрывается...
-				if w.nState == 1 then -- волна ещё не запущена
+	else	-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ
+		if container.nTimerWave > 0 then -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+			container.nTimerWave = container.nTimerWave - dt	-- пїЅпїЅпїЅ
+		else -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ: 1-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, 2-пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, 3-пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, 4-пїЅпїЅпїЅпїЅпїЅпїЅ (= 0 пїЅпїЅ пїЅпїЅпїЅпїЅ)
+			if w then -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+				-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ: пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ...
+				if w.nState == 1 then -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 					if not w.nWaveUseCount then
 						w.nWaveUseCount = 1
 					else
@@ -1623,64 +1623,64 @@ PvE_Common.WavesUpdate = function (self, container, dt, curPhase, nTier)
 					end
 					
 					PvE_Common:slog("============ Wave activation Phase = "..curPhase..", Wave = "..ncw.." nWaveUseCount="..w.nWaveUseCount)
-					-- выбираем порталы для запуска
+					-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 					local cnt = w.nMinPortals
-					if w.nMaxPortals - w.nMinPortals > 0 then cnt = cnt + math.random(w.nMaxPortals - w.nMinPortals + 1) - 1  end	-- определяем конкретное число порталов
+					if w.nMaxPortals - w.nMinPortals > 0 then cnt = cnt + math.random(w.nMaxPortals - w.nMinPortals + 1) - 1  end	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 					--PvE_Common:slog("cnt="..cnt.." w.nMaxPortals="..w.nMaxPortals.." w.nMinPortals="..w.nMinPortals)
 					
 					if not w.aMainPortals then w.aMainPortals = {} end
-					w.aPortalsUse = {unpack(w.aMainPortals)}	-- будущий список порталов
-					local aPortalsSrc = {unpack(w.aPortals)}	-- копируем список возможных порталов, будем потом его резать
+					w.aPortalsUse = {unpack(w.aMainPortals)}	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+					local aPortalsSrc = {unpack(w.aPortals)}	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 					
 					local i, n
 					for i = 1, cnt do
-						n = math.random(#aPortalsSrc)	-- выбираем какой=то конкретный портал и копируем его номер в список порталов волны
+						n = math.random(#aPortalsSrc)	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ=пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 						table.insert(w.aPortalsUse, aPortalsSrc[n])
 						table.remove(aPortalsSrc, n)
 					end
 
-					-- активация порталов
+					-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 					for i = 1, #w.aPortalsUse do
-						if container.aPortals[w.aPortalsUse[i]].nState and (container.aPortals[w.aPortalsUse[i]].nState > 1) then	-- портал то уже что-то делает!
+						if container.aPortals[w.aPortalsUse[i]].nState and (container.aPortals[w.aPortalsUse[i]].nState > 1) then	-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ!
 							PvE_Common:slog(i.."/"..#w.aPortalsUse.." ============ cMission="..container.aMissions[nTier]..", Phase = "..curPhase..", wave = "..ncw.." Portal = "..w.aPortalsUse[i].." already in state = "..container.aPortals[w.aPortalsUse[i]].nState)
 						else
 							--PvE_Common:slog(i.."/"..#w.aPortalsUse.." ============ cMission="..container.aMissions[nTier]..", Phase = "..curPhase..", wave = "..ncw.." Portal = "..w.aPortalsUse[i].." activated 1st time ")
 						end
 						container.aPortals[w.aPortalsUse[i]].nPatrolUseCount = 0
-						container.aPortals[w.aPortalsUse[i]].nState = 1	-- обработчик порталов пусть на это реагирует
+						container.aPortals[w.aPortalsUse[i]].nState = 1	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 					end
 					
-					w.nState = 2 -- волна теперь считается в процессе запуска
+					w.nState = 2 -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 
-				elseif w.nState == 2 then -- волна в процессе запуска
-					-- тут надо проверить, все ли порталы открылись чтобы считать волну полностью запущенной (возможны варианты с блокировкой спавна!)
+				elseif w.nState == 2 then -- пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+					-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ!)
 					local bStarted = true
 					for i = 1, #w.aPortalsUse do
-						if container.aPortals[w.aPortalsUse[i]].nState < 2 then	-- портал всё ещё не открылся
-							bStarted = false	-- чтобы волна считалась запущенной надо чтобы все порталы открылись, одного не открытого достаточно, чтобы ждать
+						if container.aPortals[w.aPortalsUse[i]].nState < 2 then	-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+							bStarted = false	-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 							break
 						end
 					end
 					
 					if bStarted then
-						w.nState = 3 -- все порталы открыты - волна полностью запущена
+						w.nState = 3 -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 						PvE_Common:slog("============ Wave active Phase = "..curPhase..", Wave = "..ncw)
 					end
 					
-					-- фаза 0я: волна запущена (или перезапущена)
-					w.timer = nil -- сброс таймера респавна волны
-					--w.bRespawnTimerActive = nil -- таймер ещё не взводился
+					-- пїЅпїЅпїЅпїЅ 0пїЅ: пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
+					w.timer = nil -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+					--w.bRespawnTimerActive = nil -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 
-				elseif w.nState == 3 then -- волна полностью запущена
-					-- тут надо следить за состоянием порталов (они ниже обрабатываются), если все закрыты - то волну надо завершать и запускать следующую bChangeWave = true
+				elseif w.nState == 3 then -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+					-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ), пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ bChangeWave = true
 
 					local bFinished = true
-					local nBotsCount = 0 -- сколько всего ботов в волне осталось
+					local nBotsCount = 0 -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 					local i
 					for i = 1, #w.aPortalsUse do
-						if container.aPortals[w.aPortalsUse[i]].nState < 4 then	-- портал всё ещё не закрыт
+						if container.aPortals[w.aPortalsUse[i]].nState < 4 then	-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 							if container.aPortals[w.aPortalsUse[i]].nBotsCount then
-								nBotsCount = nBotsCount + container.aPortals[w.aPortalsUse[i]].nBotsCount -- плюсуем ботов
+								nBotsCount = nBotsCount + container.aPortals[w.aPortalsUse[i]].nBotsCount -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 								--PvE_Common:slog(i.."/"..#w.aPortalsUse.." ============ Wave Phase = "..curPhase..", Wave = "..ncw..", Portal = ".. w.aPortalsUse[i] ..", nBotsCount = "..container.aPortals[w.aPortalsUse[i]].nBotsCount )
 							else
 								--PvE_Common:slog(i.."/"..#w.aPortalsUse.." ============ Wave Phase = "..curPhase..", Wave = "..ncw..", Portal = ".. w.aPortalsUse[i] ..", no nBotsCount!!!")
@@ -1692,26 +1692,26 @@ PvE_Common.WavesUpdate = function (self, container, dt, curPhase, nTier)
 						end
 					end
 					
-					-- фаза 1я: ботов много
-					--if not w.timer and w.nRespawnTimer and nBotsCount>container.nBotsCountToRespawn then	-- у волны есть таймер на респавн, и ботов хоть когда-то было больше нормы (защита от ложно срабатывания на старте волны)
-						--w.bRespawnTimerActive = true	-- таймер теперь может включиться
+					-- пїЅпїЅпїЅпїЅ 1пїЅ: пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+					--if not w.timer and w.nRespawnTimer and nBotsCount>container.nBotsCountToRespawn then	-- пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ-пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ)
+						--w.bRespawnTimerActive = true	-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 						--PvE_Common:slog("============ Wave respawn timer ON Phase = "..curPhase..", Wave = "..ncw..", nBotsCount = "..nBotsCount )
 					--elseif not w.bRespawnTimerActive then
 						--PvE_Common:slog("============ Wave respawn timer OFF Phase = "..curPhase..", Wave = "..ncw..", nBotsCount = "..nBotsCount )
 					--end
 					
-					-- фаза 2я: ботов стало мало, активируем таймер
-					if not w.timer and w.nRespawnTimer and nBotsCount<container.nBotsCountToRespawn then	-- у волны готов таймер на респавн, и осталось ботов меньше нормы
-						w.timer = w.nRespawnTimer -- запускаем
+					-- пїЅпїЅпїЅпїЅ 2пїЅ: пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+					if not w.timer and w.nRespawnTimer and nBotsCount<container.nBotsCountToRespawn then	-- пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+						w.timer = w.nRespawnTimer -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 						PvE_Common:slog("============ Wave respawn timer RUN Phase = "..curPhase..", Wave = "..ncw..", nBotsCount = "..nBotsCount )
 					end
 
-					-- фаза 3я: идёт осчёт на респавн
+					-- пїЅпїЅпїЅпїЅ 3пїЅ: пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 					if w.timer then
-						if w.timer < 0 then -- время на учничтожение волны вышло - делаем респавн или запускаем следующую волну
+						if w.timer < 0 then -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 							bFinished = true
-							-- !!! тут надо бы всех старых ботов убить - а то волна поди не перезапустится (хотя х.з. надо проверить)
-						else -- время волны ещё тикает
+							-- !!! пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ - пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅ пїЅ.пїЅ. пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
+						else -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 							w.timer = w.timer - dt
 						end
 					end
@@ -1719,16 +1719,16 @@ PvE_Common.WavesUpdate = function (self, container, dt, curPhase, nTier)
 					if bFinished then
 						PvE_Common:slog("============ Wave end Phase = "..curPhase..", Wave = "..ncw)
 						
-						-- но может быть перезапуск той же волны
+						-- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 						local nCount = 1
 						if w.nCount then
 							nCount = w.nCount
 						end
 						if w.nWaveUseCount < nCount then
-							w.nState = 1 -- надо запустить ещё раз волну
+							w.nState = 1 -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 						else
-							w.nState = 4 -- все порталы закрыты - волна закончилась
-							container.bChangeWave = true	-- просим следующую волну
+							w.nState = 4 -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+							container.bChangeWave = true	-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 						end
 						
 					end
@@ -1739,14 +1739,14 @@ PvE_Common.WavesUpdate = function (self, container, dt, curPhase, nTier)
 	end
 end
 
--- функция обработчик порталов, они живут своей жизнью, постоянно мониторят ботов
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 PvE_Common.PortalsUpdate = function (self, container, dt, curPhase, nTier)
 	local nPortal, dPortal
 	
-	-- разовая инициализация массива имём порталов
+	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	if not container.aPortalsName2Id then
 		container.aPortalsName2Id = {}
-		-- пробегаем по порталам на карте, и запоминаем соответсвие имени и id
+		-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ id
 		local i, pid, name
 		for i, pid in pairs( GetEntitiesByClass( "VitalPoint" ) ) do
 			name = Entities[pid]:GetName()
@@ -1754,18 +1754,18 @@ PvE_Common.PortalsUpdate = function (self, container, dt, curPhase, nTier)
 		end
 	end
 
-	local aBots = {} -- объединённый список кораблей и каргошипов, чтобы делать провери единообразно в одном месте
-	container.aPatrolsBotsCount = {} -- список патрулей, у которых есть живые корабли (теперь доступен извне)
+	local aBots = {} -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+	container.aPatrolsBotsCount = {} -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ)
 	local aPatrols = container.aPatrolsBotsCount
 	local ii, id, defname
 	local bossalive = false
-	-- пробежимся по всем кораблям и каргошипам
+	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	for ii, id in pairs( GetEntitiesByClass( "SpaceShip" ) ) do
 		aBots[#aBots+1] = Entities[id]
 		defname = Entities[id]:GetDefName()
-		if container.aBoss[defname] then -- босс жив
+		if container.aBoss[defname] then -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 			bossalive = true
-			if not container.boss_id then -- первое появление, запоминаем и сообщаем в клиент
+			if not container.boss_id then -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 				container.boss_id = id
 				PvE_Common:slog("!=== boss on id = "..container.boss_id, 10)
 				if Game_IsServer() then
@@ -1773,13 +1773,13 @@ PvE_Common.PortalsUpdate = function (self, container, dt, curPhase, nTier)
 				else
 					PvE_Common.UI.PveEvents:SetBossId( defname )	--id
 				end
-			elseif not container.boss_id == id then -- что за фигня - другой босс!
+			elseif not container.boss_id == id then -- пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ!
 				PvE_Common:slog("!!!=== Error second boss found oldid = "..container.boss_id.." newid = "..id)
 			end
 		end
 	end
 	
-	if container.boss_id and not bossalive then -- босс был, но кончился, сообщаем клиенту
+	if container.boss_id and not bossalive then -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		PvE_Common:slog("!=== boss off id = "..container.boss_id, 11)
 		container.boss_id = nil
 		if Game_IsServer() then
@@ -1793,12 +1793,12 @@ PvE_Common.PortalsUpdate = function (self, container, dt, curPhase, nTier)
 		aBots[#aBots+1] = Entities[id]
 	end
 	
-	--запомним из каких они патрулей, посчитаем даже количество
+	--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	local bot, cPatrol
 	for ii = 1, #aBots do
 		bot = aBots[ii]
 		if bot then
-			if bot:GetRelationshipGroup() == 2 or bot:GetRelationshipGroup() == ai.RelationshipGroups.Alien then	-- тут не уверен что это корректно, может алиенты тоже будут
+			if bot:GetRelationshipGroup() == 2 or bot:GetRelationshipGroup() == ai.RelationshipGroups.Alien then	-- пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 				if not bot:IsDead() then
 					cPatrol = bot:GetAISquadName()
 					PvE_Common:slog("=== Found bot from patrol = "..cPatrol, 51, 100)
@@ -1813,121 +1813,121 @@ PvE_Common.PortalsUpdate = function (self, container, dt, curPhase, nTier)
 	end
 	--PvE_Common:slog("=== Portal open = "..#aPatrols.." bots alive = "..#aBots, 2, 50)
 
-	-- открытые порталы проверить надо и возможно закрыть, или запустить закрытие...
-		-- если портал открыт и его нет в текущей фазе - надо закрыть (считаем что порталы не используются повторно, хотя бы в тех фазах что могут запуститься в процессе закрытия)
+	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ...
+		-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 	for nPortal, dPortal in pairs(container.aPortals) do
 	
-		if dPortal.cPatrolName and aPatrols[dPortal.cPatrolName] then -- для портал определён патруль и есть боты из него, переносим количество ботов в портал - для дельнейшего более удобного использования
+		if dPortal.cPatrolName and aPatrols[dPortal.cPatrolName] then -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			dPortal.nBotsCount = aPatrols[dPortal.cPatrolName]
 		else
 			dPortal.nBotsCount = nil
 		end
 		
-		-- смотрим состояние самого портала как энтити
+		-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		if dPortal.nTimer then
-			if dPortal.nTimer > 0 then -- анимация закрытия идёт
+			if dPortal.nTimer > 0 then -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 				dPortal.nTimer = dPortal.nTimer - dt
 			else
 				if dPortal.Portal then
 					dPortal.Portal:FullActivate(false)
 				else
-					-- !!! а нет самого портала, возможно стоит об этом сообщить, а можно просто проигнорить
+					-- !!! пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 					PvE_Common:slog("======= Portal = "..dPortal.cPortal.." not found (close)")
 				end
 				dPortal.nTimer = false
 			end
 		end
 
-		-- смотрим состояни патрулей из портала
+		-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		if not dPortal.nState then
-			---!!!логично спрятать портал тут или до начала миссии вообще
+			---!!!пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			dPortal.Portal = Entities[container.aPortalsName2Id[dPortal.cPortal]]
 			if dPortal.Portal then
 				dPortal.Portal:FullActivate(false)
 			else
-				-- !!! а нет самого портала, возможно стоит об этом сообщить, а можно просто проигнорить
+				-- !!! пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				PvE_Common:slog("======= Portal = "..dPortal.cPortal.." not found (init)")
 			end
 
 			dPortal.nState = 0
 		end
 		
-		if dPortal.nState == 1 then	-- портал надо открыть
-			-- надо выбрать патруль для запуска, и запомнить его имя
+		if dPortal.nState == 1 then	-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+			-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ
 			local nPatrol = math.random(#dPortal.aPatrolNames)
 			--PvE_Common:slog("======= Portal = "..dPortal.cPortal..", #dPortal.aPatrolNames = "..#dPortal.aPatrolNames..", nPatrol = "..nPatrol)
 			dPortal.cPatrolName = dPortal.aPatrolNames[nPatrol]
 			
 			SV_Pve_AISquadSpawn(dPortal.cPatrolName)
 			
-			-- надо помнить какой по счёту патруль пошёл спортала
+			-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			if not dPortal.nPatrolUseCount then dPortal.nPatrolUseCount = 0 end
 			dPortal.nPatrolUseCount = dPortal.nPatrolUseCount + 1
 			
-			-- сам портал надо включить открытие
+			-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			dPortal.Portal = Entities[container.aPortalsName2Id[dPortal.cPortal]]
 			if dPortal.Portal then
 				dPortal.Portal:FullActivate(true)
-				dPortal.Portal:SV_SetActivity( "7", false )	-- дефолтная анимация вращения
+				dPortal.Portal:SV_SetActivity( "7", false )	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			else
-				-- !!! а нет самого портала, возможно стоит об этом сообщить, а можно просто проигнорить
+				-- !!! пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				PvE_Common:slog("======= Portal = "..dPortal.cPortal.." not found (open)")
 			end
-			dPortal.nTimer = false	-- если был таймер на закрытие - то сбросим его
+			dPortal.nTimer = false	-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 			
-			dPortal.nState = 2 -- считаем что мы в процессе
-		elseif dPortal.nState == 2 then	-- портал открывается, но ждём пока из него вылетят
-			if aPatrols[dPortal.cPatrolName] then	-- есть корабли с патруля
+			dPortal.nState = 2 -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+		elseif dPortal.nState == 2 then	-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+			if aPatrols[dPortal.cPatrolName] then	-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				PvE_Common:slog("======= Portal = "..dPortal.cPatrolName.." is spawned squad")
 
-				dPortal.nTimer = container.nClosePortalTime -- прятать портал после этого времени (чтобы не болтался и не отвлекал игроков)
+				dPortal.nTimer = container.nClosePortalTime -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 				if dPortal.Portal then
-					dPortal.Portal:SV_SetActivity( "8", false ) -- анимацию закрытия портала запустили
+					dPortal.Portal:SV_SetActivity( "8", false ) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				else
-					-- !!! а нет самого портала, возможно стоит об этом сообщить, а можно просто проигнорить
+					-- !!! пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 					PvE_Common:slog("======= Portal = "..dPortal.cPortal.." not found (closing)")
 				end
-				dPortal.nState = 3 -- считаем что портал открыт
+				dPortal.nState = 3 -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			end
-		elseif dPortal.nState == 3 then	-- портал открыт, смотрим анимацию закрытия и не убиты ли все боты
-			if not aPatrols[dPortal.cPatrolName] then	-- кораблей с нашего патруля не осталось
+		elseif dPortal.nState == 3 then	-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
+			if not aPatrols[dPortal.cPatrolName] then	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				PvE_Common:slog("======= Portal = "..dPortal.cPortal.." Patrol="..dPortal.cPatrolName.." has no active bots")
 				local nCount = 1
 				if dPortal.nCount then
 					nCount = dPortal.nCount
 				end
 				
-				if dPortal.nPatrolUseCount < nCount then	-- надо запустить ещё патруль
+				if dPortal.nPatrolUseCount < nCount then	-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 					dPortal.nState = 1
-				else -- всё патрули кончились, надо отрубать портал
+				else -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 					dPortal.nState = 4
 				end
 			end
 		end
-	end -- перебор порталов
+	end -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 end
 
--- функция вызывается каждый кадр
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 PvE_Common.OnUpdateRound = function (self, container, dt, curPhase, nTier)
 
 	self.nPvETimer = self.nPvETimer + dt
 
-	-- обработчик порталов
+	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	PvE_Common:PortalsUpdate(container, dt, curPhase, nTier)
 
-	-- обработчик волн
+	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 	PvE_Common:WavesUpdate(container, dt, curPhase, nTier)
 
-	-- обработчик фаз
+	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 	PvE_Common:PhasesUpdate(container, dt, curPhase, nTier)
 
-	-- обработчик эвентов
+	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	PvE_Common:EventsUpdate(container, dt, curPhase, nTier)
 	
 	AID:Update( dt )
 	
-	if PvE_Common.nWinCommand then	-- завершение миссии
-		if Game_IsServer() then	-- зачищаем возможные остатки информации на предыдущих пве на клиентах #75782
+	if PvE_Common.nWinCommand then	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+		if Game_IsServer() then	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ #75782
 			ServerLuaRpcEx( ai.MAX_PLAYERS, "CL_PveEventsReset")
 		else
 			CL_PveEventsReset()
@@ -1974,8 +1974,8 @@ PvE_Missions.TestMission =
 	desc = "",
 	--exp_mul = "",
 	--min_iLvl = 30, 
-	item_lvl  = 18, -- по этому числу настраивается лут и деньги ( обычно в других геймплеях это средний илвл кораблей игрока )
-	-- на 18.12.12   т1= 16 т2 =18 т3 = 20 т4 = 22
+	item_lvl  = 18, -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ ( пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ )
+	-- пїЅпїЅ 18.12.12   пїЅ1= 16 пїЅ2 =18 пїЅ3 = 20 пїЅ4 = 22
 	bot_difficulty = 3,
 	bot_preset_name = PvE_breckets.hi[3],
 	
@@ -2095,10 +2095,10 @@ PvE_Missions.TestMission =
 	},
 }
 
--- БЗС стартует в 4,13,18,20 рейд не должен наслаиваться на парвый час БЗС + турниры в воскресенье 1, 17, 19 длительность час
--- 0 понедельник, минимальный период - час, всё по GMT
--- работает с i по j часов + 1 
---- последние правки от SC-114650 15.02.2021
+-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ 4,13,18,20 пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ + пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 1, 17, 19 пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
+-- 0 пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅ GMT
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ i пїЅпїЅ j пїЅпїЅпїЅпїЅпїЅ + 1 
+--- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ SC-114650 15.02.2021
 RaidSchedule =
 {
     { time = "0.0-0.0", level = "s8256_pve_raid_planetoid" },
@@ -2197,10 +2197,10 @@ RaidSchedule =
 
 
 -------------------------------------------------------------------
----  Хранение и управления данными по евентам на клиенте  ---------
+---  пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ  ---------
 -------------------------------------------------------------------
 
-PvE_Common.UI = {}	-- слой для UI, сохраняю уже готовые рабочие функции (минимальный набор)
+PvE_Common.UI = {}	-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ UI, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ)
 
 if PvE_Common.UI.PveEvents then
 	return	
@@ -2270,7 +2270,7 @@ function PvE_Common.UI.PveEvents:ActivatePVEEvent( id, time_max, target_max, tar
 
 	end
 
-	event.startTime		= _G.MasterServer_GetServerTime() or u64( _G.TimerGetGameTime() * 1000 )	-- TimerGetGameTime чтобы не было ошибки если нет мультиплеера
+	event.startTime		= _G.MasterServer_GetServerTime() or u64( _G.TimerGetGameTime() * 1000 )	-- TimerGetGameTime пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	event.duration		= time_max
 	event.valMax		= target_max
 	event.valCur		= 0
@@ -2629,7 +2629,7 @@ function PvE_Common.UI.PveEvents:GetEventLeftTime( id, bLogErrors )
 
 	if event.bActive then
 
-    	local curTime = _G.MasterServer_GetServerTime() or u64( _G.TimerGetGameTime() * 1000 )	-- TimerGetGameTime чтобы не было ошибки если нет мультиплеера
+    	local curTime = _G.MasterServer_GetServerTime() or u64( _G.TimerGetGameTime() * 1000 )	-- TimerGetGameTime пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
     	local endTime = event.startTime + event.duration * 1000
 
     	leftTime = 0
@@ -2716,16 +2716,16 @@ end
 
 
 ------------------- boss
-function PvE_Common.UI.PveEvents:SetBossId(cDefName) -- вызывается 2 раза на появление и на смерть босса (id = nil)
+function PvE_Common.UI.PveEvents:SetBossId(cDefName) -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 2 пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (id = nil)
 	local id
 
-	if cDefName then -- закостылил на передачу имени, ибо id не обязаны совпадать на сервере и клиенте!
+	if cDefName then -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ id пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ!
 		--sys.log( "! PvE_Common.UI.PveEvents:SetBossId(id): cDefName = "..cDefName)
 		id = GetEntityIdByDefName(cDefName)
 		if not id then
 			--sys.log( "!!! PvE_Common.UI.PveEvents:SetBossId(id): no id cDefName = "..cDefName)
-			id = cDefName -- код может передать сразу число, по старому
-			if type(id) ~= "number" then -- #75839 чтобы не палал ui, если босс не нашёлся на клиенте
+			id = cDefName -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+			if type(id) ~= "number" then -- #75839 пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ ui, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				id = nil
 			end
 		end
@@ -2733,7 +2733,7 @@ function PvE_Common.UI.PveEvents:SetBossId(cDefName) -- вызывается 2 раза на поя
 		--sys.log( "!!! PvE_Common.UI.PveEvents:SetBossId(id): no cDefName")
 	end
 
-	--[[if id then -- временное логгирование чтобы понять что происходит
+	--[[if id then -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		sys.log( "! PvE_Common.UI.PveEvents:SetBossId(id): old id = %s , new id = %s", self.boss_id, id )
 		if Entities[id] then
 			--sys.log( "! PvE_Common.UI.PveEvents:SetBossId(id): Entities[id].class = "..Entities[id].class )
@@ -2745,17 +2745,17 @@ function PvE_Common.UI.PveEvents:SetBossId(cDefName) -- вызывается 2 раза на поя
 	end]]
 
 	if id then
-		--[[if self.boss_id > -1 then -- босса был и опять?
+		--[[if self.boss_id > -1 then -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ?
 			sys.log( "PvE_Common.UI.PveEvents:SetBossId() - boss already in. old id = %s , new id = %s", self.boss_id, id )
 		end]]
-		-- но всё равно показываем, мало ли
+		-- пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅ
 		self.boss_id = id
 		if not Game_IsServer() then
 			UI:UIBossSpawned( id )
 		else
 			--sys.log( "! PvE_Common.UI.PveEvents:SetBossId(): no UI for UI:UIBossSpawned( id )")
 		end
-	elseif self.boss_id > -1 then -- босс был и помер
+	elseif self.boss_id > -1 then -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ
 		if not Game_IsServer() then
 			UI:UIBossRemoved()
 		else
@@ -2768,7 +2768,7 @@ function PvE_Common.UI.PveEvents:SetBossId(cDefName) -- вызывается 2 раза на поя
 
 end
 
-function PvE_Common.UI.PveEvents:GetBossId() -- возвращает id босса для интерфейса
+function PvE_Common.UI.PveEvents:GetBossId() -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ id пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 
 	--return self.boss_id
 	if self.boss_id > -1 then
@@ -2787,7 +2787,7 @@ end
 
 
 
--- обвязка для вызовов ServerLuaRpcEx
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ ServerLuaRpcEx
 function CL_PveEventsReset()
 	PvE_Common.UI.PveEvents:Reset()
 end
@@ -2813,27 +2813,27 @@ function CL_SetBossId(id)
 	PvE_Common.UI.PveEvents:SetBossId(id)
 end
 
---отображение wow сообщений
+--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ wow пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 function ShowWow( text, positive, timer, param )
 	UI:ShowWowMsg( text, positive, timer, param )   
 end
 
---отображение диалогов
+--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 function PvE_Func:ShowDialogs( cDialog )
 	SV_Pve_ScriptedNotification( cDialog )
 end
 
---отображение прогрессбара
+--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 function CL_ShowProgressPhase( strId, nCurrent, nMax )
 	UI:ShowPhaseProgressBar( strId, nCurrent, nMax )
 end
 
---скрытие прогрессбара
+--пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 function CL_HideProgressPhase()
 	UI:HidePhaseProgressBar()
 end
 
---создание источника света
+--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 function CL_LightSpawn( posX, posY, posZ, DefName )
 	local light = ai.Spawn( DefName )
 	local pos = Vec3( posX, posY, posZ )
@@ -2845,7 +2845,7 @@ end
 -- ---------------------------
 
 PvE_Common.UI.PveEvents.events	= {}
-PvE_Common.UI.PveEvents.boss_id	= -1	-- когда босса нет то -1
+PvE_Common.UI.PveEvents.boss_id	= -1	-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ -1
 
 -- ---------------------------
 -- work functions
@@ -2857,7 +2857,7 @@ function PvE_Common.UI.PveEvents:MakeEmptyEvent()
 	return
 	{
 		id			= "",
-		startTime	= u64(0),	-- константы интерфейса не стоит использовать
+		startTime	= u64(0),	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		duration	= -1,
 		valMax		= 0,
 		valCur		= 0,
@@ -2865,7 +2865,7 @@ function PvE_Common.UI.PveEvents:MakeEmptyEvent()
 		bActive		= false,
 		bCompleted	= false,			
 		bSuccess	= false,
-		reward 		= 0.1, -- по умолчанию 10% серебра за евент
+		reward 		= 0.1, -- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 10% пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 	}
 
 end

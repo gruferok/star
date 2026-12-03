@@ -94,7 +94,7 @@ if ($args -contains "-ApplyOnly") { Save-All $cfg; exit 0 }
 
 while ($true) {
     Clear-Host
-    Write-Host "=== STAR CONFLICT GODMODE v7.0 - НАСТРОЙКИ РЕЖИМОВ, БОТОВ И БОССОВ ===" -ForegroundColor Yellow
+    Write-Host "=== STAR CONFLICT GODMODE v7.2 - НАСТРОЙКИ РЕЖИМОВ, БОТОВ И БОССОВ ===" -ForegroundColor Yellow
     Write-Host ("1. PvP Боты (Союз/Враг): {0}/{1} ({2}/{3}) | 2. Режим PvP: {4}" -f $cfg.pvpAllyBots,$cfg.pvpEnemyBots,$cfg.pvpAllyAi,$cfg.pvpEnemyAi,$cfg.pvpModePreset)
     Write-Host ("3. Coop Боты (Союз/Враг): {0}/{1} | 4. Тренировка (Союз/Враг): {2}/{3} | 5. Потасовки (Союз/Враг): {4}/{5}" -f $cfg.coopAllyBots,$cfg.coopEnemyBots,$cfg.practiceAllyBots,$cfg.practiceEnemyBots,$cfg.brawlAllyBots,$cfg.brawlEnemyBots)
     Write-Host ("6. Команда PvE: {0} ({1}, Враги: {2}) | 7. Команда Боссы: {3} ({4}, Враги: {5})" -f $cfg.pveTeamBots,$cfg.pveTeamAi,$cfg.pveEnemyAi,$cfg.bossTeamBots,$cfg.bossTeamAi,$cfg.bossEnemyAi)

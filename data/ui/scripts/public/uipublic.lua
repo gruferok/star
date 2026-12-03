@@ -776,6 +776,11 @@ function UI:OnEscapeMenuBind()
 	if UI:IsEditWndActive() then
 		return
 	end
+
+	if UI.ModPanelWnd and UI.ModPanelWnd.IsOnScreen and UI.ModPanelWnd:IsOnScreen() then
+		UI.ModPanelWnd:ClosePanel( false )
+		return
+	end
 	
 	local interactionType = _G.CL_GetLocalPlayerInteraction()
 	
@@ -3534,6 +3539,20 @@ function UI:OnClientStatsToggleBind()
 
 	if UI.HudWnd then
 		UI.HudWnd:OnClientStatsToggleBind()
+	end
+
+end
+
+-- called from binds (F9)
+function UI:OnModPanelToggleBind()
+
+	if UI:IsEditWndActive() then
+		return
+	end
+
+	if UI.ModPanelWnd and UI.ModPanelWnd.Toggle then
+		UI.ModPanelWnd._handledByBindThisFrame = true
+		UI.ModPanelWnd:Toggle( true )
 	end
 
 end

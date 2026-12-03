@@ -237,7 +237,7 @@ Def.Drug_LootAssuranceWinLoseTry =
 	stacks			= true,
 	premiumPrice	= 300,
 	default_icon	= "Drug_LootAssuranceWinLoseTry_ico",
-	cant_be_bought	= true, -- #61115 Убрал лишние бустеры
+	cant_be_bought	= true, -- #61115 пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 }
 
 
@@ -364,7 +364,7 @@ Def.Drug_LootAssuranceWinLose100 =
 }
 
 
-Пример
+пїЅпїЅпїЅпїЅпїЅпїЅ
 
 Def.Drug_Sample = 
 {

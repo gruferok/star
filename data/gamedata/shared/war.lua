@@ -1,8 +1,8 @@
 --
 WarSettings =
 {
-	warClanReviveCost = 10000, -- цена ремонта корпы, иридиум корпы
-	warBaseReward = 10000, -- базовая награда за участие в войне, иридиум корпы
+	warClanReviveCost = 10000, -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
+	warBaseReward = 10000, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 }
 
 
@@ -131,7 +131,7 @@ MilitarySettings =
 			},
 		},
 
-		-- militaryRank -> 11 Старший лейтенант SC-111555
+		-- militaryRank -> 11 пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ SC-111555
 		{
 			{
 				type = MasterServer.RewardType.RT_CUSTOM_ELEMENT,
@@ -154,7 +154,7 @@ MilitarySettings =
 			},
 		},
 
-		-- militaryRank -> 12 Капитан-лейтенант SC-107153
+		-- militaryRank -> 12 пїЅпїЅпїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ SC-107153
 		{
 			{
 				type = MasterServer.RewardType.RT_CUSTOM_ELEMENT,
@@ -166,7 +166,7 @@ MilitarySettings =
 			},
 		},
 
-		-- militaryRank -> 13 Капитан 3-го ранга
+		-- militaryRank -> 13 пїЅпїЅпїЅпїЅпїЅпїЅпїЅ 3-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 		{
 			{
 				type = MasterServer.RewardType.RT_CUSTOM_ELEMENT,
@@ -178,7 +178,7 @@ MilitarySettings =
 			},
 		},
 
-		-- militaryRank -> 14 Капитан 2-го ранга
+		-- militaryRank -> 14 пїЅпїЅпїЅпїЅпїЅпїЅпїЅ 2-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 		{
 			{
 				type = MasterServer.RewardType.RT_CUSTOM_ELEMENT,
@@ -190,7 +190,7 @@ MilitarySettings =
 			},
 		},
 
-		-- militaryRank -> 15 Капитан 1-го ранга
+		-- militaryRank -> 15 пїЅпїЅпїЅпїЅпїЅпїЅпїЅ 1-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 		{
 			{
 				type = MasterServer.RewardType.RT_CUSTOM_ELEMENT,

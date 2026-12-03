@@ -336,7 +336,7 @@ mmValue = clamp(mmValue + squadPenalty(squadSize), -mm_totalMMVMdCap, +mm_totalM
 
 | CVAR | Текущее значение | Что делает |
 |---|---:|---|
-| `mm_botsCount` | `6` | Количество ботов по умолчанию для режимов, где они используются. |
+| `mm_botsCount` | `11` | Количество ботов по умолчанию для режимов, где они используются (в базовой конфигурации `.bak` — `6`; синхронизируется с `pvpBots`). |
 | `mm_defaultGameplay` | `3` | Gameplay по умолчанию для создаваемой игры. |
 | `mm_timeInQueueAveragingCf` | `200` | Сглаживание среднего времени ожидания в очереди. |
 
@@ -566,8 +566,9 @@ special = { brawl = 1 }
 | `mmParams.autogen_dm` | Autogen deathmatch. |
 | `mmParams.three_teams_dm` | Три команды. |
 | `mmParams.april_control` | April control. |
+| `mmParams.sentinel` | Sentinel (Страж). |
 
-Для каждого такого режима можно отдельно менять `minPlayers`, `optimalPlayers`, `maxPlayers`, карты в `levelsDesc` и параметры `special`.
+Для каждого такого режима можно отдельно менять `minPlayers`, `optimalPlayers`, `maxPlayers`, карты в `levelsDesc` и параметры `special`. В конфигурации с модом `BrawlManager_SetupSchedule` открывает все 12 режимов потасовок 24/7.
 
 ## Поле `levelsDesc`
 
@@ -586,7 +587,7 @@ levelsDesc = {
 - `s1338_devilsjaw` — имя карты/уровня;
 - `{ 9 }` — список gameplay-типов, разрешённых на этой карте.
 
-Если список карт слишком коротки, игроки могут чаще видеть одни и те же карты. Нужно убедиться, что все карты корректно поддерживают выбранный режим.
+Если список карт слишком короток, игроки могут чаще видеть одни и те же карты. Нужно убедиться, что все карты корректно поддерживают выбранный режим.
 
 ## Поле `special`
 

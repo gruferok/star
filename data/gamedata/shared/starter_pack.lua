@@ -40,7 +40,7 @@ StarterPack.Vessels =
 		}, ]]
 		put_in_battle_slot							= 1,
 	},
---[[ -- корабли Harpy (Ship_Race1_L_T1) + Dvergr 2 (Ship_Race1_S_T1_Faction1) + King Dvergr (Ship_Race1_S_T1_Premium) закомментированы 04.09.2025 - в рамках
+--[[ -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ Harpy (Ship_Race1_L_T1) + Dvergr 2 (Ship_Race1_S_T1_Faction1) + King Dvergr (Ship_Race1_S_T1_Premium) пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 04.09.2025 - пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 	Ship_Race1_L_T1 = 
 	{
 		put_in_battle_slot							= 2,
@@ -52,7 +52,7 @@ StarterPack.Vessels =
 	Ship_Race1_S_T1_Premium =
 	{
 		put_in_battle_slot							= 3,
-	}, ]] -- -- корабли Harpy (Ship_Race1_L_T1) + Dvergr 2 (Ship_Race1_S_T1_Faction1) + King Dvergr (Ship_Race1_S_T1_Premium) закомментированы 04.09.2025 - в рамках
+	}, ]] -- -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ Harpy (Ship_Race1_L_T1) + Dvergr 2 (Ship_Race1_S_T1_Faction1) + King Dvergr (Ship_Race1_S_T1_Premium) пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 04.09.2025 - пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 
 --[[ 	Ship_Race3_M_T1 = 
 	{
@@ -89,7 +89,7 @@ StarterPack.Vessels =
 		--put_in_battle_slot							= 3,
 	}, ]]
 	
---[[ 	Ship_Race1_H_T3 =  -- слоты пассивок {1,2,1,3,2}
+--[[ 	Ship_Race1_H_T3 =  -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ {1,2,1,3,2}
 	{
 		preset 										= "Ship_Race2_H_T3_StartPack", --Ship_Race2_H_T3_StartPack
 		put_in_battle_slot							= 3,

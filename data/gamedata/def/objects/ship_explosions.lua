@@ -17,7 +17,7 @@ Def.SmallShipExplodeBlastWave =
 	blast_maxDistance	= 10, 
 	
 	default_icon		= "damage_explosionBlastwave",	
-	uiName				= "damage_shipExplodeBlastWave",	-- для нормального отображения в DeathRecap
+	uiName				= "damage_shipExplodeBlastWave",	-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ DeathRecap
 }
 
 

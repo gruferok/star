@@ -10,8 +10,8 @@
 |--------|------|------------|
 | `sys_data/` | `sys_data/gamedata/def/` | Движковые базовые определения (`base_defs.lua`, `main.lua`, `logic.lua`) и скрипты интерфейса |
 | `data/` | `data/gamedata/`, `data/ui/`, `data/levels/` | Игровые данные клиента: определения сущностей, интерфейс, карты |
-| `cloud/data/` | `cloud/data/` | Серверная конфигурация: `default_platform_config.lua`, `*.xml`, `*.cfg`, демоны |
-| `win64/` | `win64/` | Клиентский бинарник, `local_server.xml`, `datasources.txt` |
+| `cloud/` | `cloud/`, `cloud/data/` | Серверный кластер (`20` демонов `*.exe`), `default_platform_config.lua`, `39` `*.xml`, `14` `*.cfg` |
+| `win64/` | `win64/` | Конфиги локального запуска: `local_server.xml`, `datasources.txt`, `launch_server_and_db.bat` |
 
 ## Виртуальная файловая система и `sys.execscript`
 
@@ -25,9 +25,11 @@
 `datasources.txt` (в `cloud/`, `win64/`) задаёт корни поиска файлов:
 
 ```
-..\data
+# cloud/datasources.txt          # win64/datasources.txt
+.\data                           ..\data
+..\data                          ..\sys_data
 ..\sys_data
-..\local_data        (только в cloud/datasources.txt)
+..\local_data
 ```
 
 Механизм загрузки — `sys.execscript(path)`:
@@ -42,7 +44,7 @@
 
 Отсутствующие глобальные таблицы движка
 (`InfluenceTypeColor`, `GameStore`, `MasterServer`, `cvars` и т.д.) заменены
-стабами с единой 메татаблицей `stub_mt`, поэтому доступ к отсутствующему полю
+стабами с единой метатаблицей `stub_mt`, поэтому доступ к отсутствующему полю
 не падает.
 
 ## Пошаговый граф инициализации
@@ -55,7 +57,7 @@ sys_data/gamedata/def/main.lua
   │     ├─ gamedata/preparedvessels.lua
   │     ├─ gamedata/gameplaysettings.lua             → GameplayDef (ai.Gameplay.*)
   │     │     └─ gamedata/def/ex/rank_buffs.lua
-  │     │     └─ gamedata/mod_server_cfg.lua         → оверрайды мода (бой, боты, награды)
+  │     │     └─ gamedata/mod_server_cfg.lua         → оверрайды мода (бой, боты, PvE/рейды)
   │     ├─ gamedata/trade.lua
   │     ├─ gamedata/misc_settings.lua
   │     ├─ gamedata/music_states.lua
@@ -101,7 +103,7 @@ sys_data/gamedata/def/main.lua
   ├─ sys.execscript('gamedata/def/logic.lua')
   ├─ sys.execscript('gamedata/def/joints.lua')
   ├─ sys.execscript('gamedata/def/filters.lua')
-  ├─ sys.execscript('gamedata/def/base_defs.lua')      → Def.Ship_Base, Def.BaseEntity и т.д.
+  ├─ sys.execscript('gamedata/def/base_defs.lua')      → Def.BaseEntity, Def.ModelEntity, Def.EffectEntity и т.д.
   ├─ sys.execscript('gamedata/def/sounds.lua')
   ├─ sys.execscript('gamedata/spell/spell.lua')         → Spell
   ├─ sys.execscript('gamedata/developer.lua')
@@ -118,9 +120,9 @@ sys_data/gamedata/def/main.lua
 | Скрипт | Точка вызова | Ожидаемые глобалы/функции |
 |--------|--------------|---------------------------|
 | `scripts/system.lua` | `designersdefs.lua:1` | базовые системные функции (`sys.*`, `ai.*`) |
-| `scripts/general/constants.lua` | `designersdefs.lua` (не вызывается напрямую) | игровые константы |
-| `scripts/general/events.lua` | `designersdefs.lua` | события игры |
-| `scripts/general/quests.lua` | `designersdefs.lua` | логика квестов |
+| `scripts/general/constants.lua` | не вызывается в `designersdefs.lua` (подключается клиентом/сервером из `.pak`) | игровые константы |
+| `scripts/general/events.lua` | не вызывается в `designersdefs.lua` (подключается из `.pak`) | события игры |
+| `scripts/general/quests.lua` | не вызывается в `designersdefs.lua` (подключается из `.pak`) | логика квестов |
 | `scripts/hangar.lua` | — | интерфейс ангара |
 | `scripts/dummymenuadv.lua` | — | заставка/меню |
 | `scripts/open_space/pvp_vitalpoints.lua` | — | очки vital в открытом космосе (PvP) |

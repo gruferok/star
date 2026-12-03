@@ -1,25 +1,25 @@
 
 Achievements = {}
 
--- ВНИМАНИЕ! Получение ачивментов можно ограничивать по геймплеям с помощью параметра 'gameplays'.
--- Значения брать из ai.GameplayMask в constants.lua
--- Если параметр не указан, ачивмент можно получить в любом геймплее, за исключением тренировочных/обучающих.
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ! пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 'gameplays'.
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ ai.GameplayMask пїЅ constants.lua
+-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 
--- ВНИМАНИЕ! Возможные значения для параметра value_type:
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ! пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ value_type:
 -- ai.AchievementValueType = 
 -- {
--- 	CUMULATIVE	= 1, -- накопительное - прогресс ачивки сдвигается вперед каждый раз, когда совершается требуемое действие
--- 	HIGHEST		= 2, -- наибольшее ("рекорд") - прогресс ачивки сдвигается вперед только когда побит предыдущий результат по требуемоему действию
--- 	LIST		= 3, -- список (максимум 32 элемента) - прогресс ачивки сдвигается вперед каждый раз, когда выполняется одно из требуемых действий
+-- 	CUMULATIVE	= 1, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+-- 	HIGHEST		= 2, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ ("пїЅпїЅпїЅпїЅпїЅпїЅ") - пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+-- 	LIST		= 3, -- пїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 32 пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ) - пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 -- }
 
--- Активные геймплеи:
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ:
 -- ai.Gameplay.CAPTURE_THE_BASE
 -- ai.Gameplay.CONTROL, ai.Gameplay.SENTINEL, ai.Gameplay.KING_OF_THE_HILL, ai.Gameplay.BOMB_THE_BASE 
 -- ai.Gameplay.PVE_MISSION, ai.Gameplay.FREE_SPACE
 --- ai.Gameplay.CLANSHIP, CAPTURE_THE_BASE_2
 
---coop_vs_ai = false, -- ачивку нельзя получить в режиме "Против ИИ"
+--coop_vs_ai = false, -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ"
 
 
 
@@ -32,13 +32,13 @@ Achievements[ ai.AchievementId.FLEET ] =
 	numerical_conditions = 
 	{
 		{
-			-- сколько процентов маяка должен игрок "снять", чтобы захват засчитался
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅ", пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
 			value 		= 1.0,
 		},
 		
 		{
-			-- сколько маяков нужно захватить описанным в numerical_conditions[1] способом
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions[1] пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
 			value 		= 3,
 		},
@@ -49,7 +49,7 @@ Achievements[ ai.AchievementId.FLEET ] =
 		{
 			steam_id	= "ACHIEV_FLEET_R1",
 			points		= 10,
-			value 		= 1, -- сколько раз нужно выполнить условие в numerical_conditions[2]
+			value 		= 1, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions[2]
 		},
 	},
 }
@@ -63,13 +63,13 @@ Achievements[ ai.AchievementId.BERSERK ] =
 	numerical_conditions = 
 	{
 		{
-			-- сколько процентов от общего дамага команды нужно нанести
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
 			value 		= 0.5,
 		},
 		
 		{
-			-- сколько игроков (не ботов) должно быть в команде игрока, включая его самого
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ) пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
 			value 		= 4,
 		}
@@ -80,7 +80,7 @@ Achievements[ ai.AchievementId.BERSERK ] =
 		{
 			steam_id	= "ACHIEV_BERSERK_R1",
 			points		= 10,
-			value 		= 1, -- сколько боев нужно сыграть с условиями в numerical_conditions
+			value 		= 1, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions
 			reward_title = PlayerTitleId.BERSERK,
 		},
 	},
@@ -95,7 +95,7 @@ Achievements[ ai.AchievementId.BLITZ ] =
 	numerical_conditions = 
 	{
 		{
-			-- за сколько секунд нужно выиграть
+			-- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			comparison	= ai.Comparison.LESSER_OR_EQUAL,
 			value 		= 180,
 		}
@@ -106,7 +106,7 @@ Achievements[ ai.AchievementId.BLITZ ] =
 		{
 			steam_id	= "ACHIEV_BLITZ_R1",
 			points		= 10,
-			value 		= 1, -- сколько раз нужно выполнить условие в numerical_conditions[1]
+			value 		= 1, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions[1]
 		},
 	},
 }
@@ -120,7 +120,7 @@ Achievements[ ai.AchievementId.FLAWLESS_VICTORY ] =
 	numerical_conditions = 
 	{
 		{
-			-- сколько раз можно умереть в бою
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ
 			comparison	= ai.Comparison.LESSER_OR_EQUAL,
 			value 		= 0,
 		},
@@ -131,7 +131,7 @@ Achievements[ ai.AchievementId.FLAWLESS_VICTORY ] =
 		{
 			steam_id	= "ACHIEV_FLAWLESS_VICTORY_R1",
 			points		= 10,
-			value 		= 1, -- сколько боев нужно провести с выполнением условия в numerical_conditions[1]
+			value 		= 1, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions[1]
 		},
 	},
 }
@@ -439,7 +439,7 @@ Achievements[ ai.AchievementId.ANTIAIRCRAFTER ] =
 	},
 }
 
--- победы в день космонавтики
+-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.SPACE_RACE ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -487,7 +487,7 @@ Achievements[ ai.AchievementId.SC_VETERAN ] =
 	},
 }
 
--- участник ЗБТ
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 Achievements[ ai.AchievementId.CBT_PARTICIPANT ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -504,7 +504,7 @@ Achievements[ ai.AchievementId.CBT_PARTICIPANT ] =
 	},
 }
 
--- годовщина игры
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.SC_ANNIVERSARY ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -515,7 +515,7 @@ Achievements[ ai.AchievementId.SC_ANNIVERSARY ] =
 	{
 		{
 			--steam_id	= "ACHIEV_SC_ANNIVERSARY_R1",
-			value 		= 1, -- сколько раз нужно нанести урон сопернику праздничными ракетами
+			value 		= 1, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			points		= 10,
 		},
 	},
@@ -531,7 +531,7 @@ Achievements[ ai.AchievementId.SPACE_MISSION ] =
 		{
 			steam_id	= "SPACE_MISSION_R1",
 			points		= 10,
-			value 		= 3, -- сколько раз нужно полностью пройти пве миссию
+			value 		= 3, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		},
 		
 		{
@@ -555,7 +555,7 @@ Achievements[ ai.AchievementId.SPACE_MISSION ] =
 }
 
 
--- 23 февраля
+-- 23 пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.FEBRUARY_23 ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -573,7 +573,7 @@ Achievements[ ai.AchievementId.FEBRUARY_23 ] =
 }
 
 
--- 8 марта
+-- 8 пїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.MARCH_8 ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -834,7 +834,7 @@ Achievements[ ai.AchievementId.USEFUL_DROP ] =
 	numerical_conditions = 
 	{
 		{
-			-- минимальный уровень рарности полутанного предмета
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
 			value 		= 3,
 		},
@@ -843,7 +843,7 @@ Achievements[ ai.AchievementId.USEFUL_DROP ] =
 	ranks = 
 	{
 		{
-			value 		= 1, -- сколько раз нужно полутать предмет в PvP/PvE
+			value 		= 1, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ PvP/PvE
 			points		= 10,
 		},
 	},
@@ -1058,7 +1058,7 @@ Achievements[ ai.AchievementId.SYNERGETIC ] =
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
 	category			= "SHIPS",
-	-- subCategory			= "SYNERGY", пока 1 тип достижений в категории синергия, данная категория не актуальна.
+	-- subCategory			= "SYNERGY", пїЅпїЅпїЅпїЅ 1 пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 	
 	ranks = 
 	{
@@ -1139,7 +1139,7 @@ Achievements[ ai.AchievementId.RANK_JER ] =
 	},
 }
 
--- ачивки на получение новой лояльности у легиона
+-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.LOYALTY_LEG ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -1148,13 +1148,13 @@ Achievements[ ai.AchievementId.LOYALTY_LEG ] =
 	ranks = 
 	{
 		{
-			value 		= 2147483647, -- максимальное значение int32, чтобы никто пока не получил ачивку
+			value 		= 2147483647, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ int32, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			points		= 0,
 		},
 	},
 }
 
--- ачивки на получение новой лояльности у варденов
+-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.LOYALTY_WAR ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -1163,13 +1163,13 @@ Achievements[ ai.AchievementId.LOYALTY_WAR ] =
 	ranks = 
 	{
 		{
-			value 		= 2147483647, -- максимальное значение int32, чтобы никто пока не получил ачивку
+			value 		= 2147483647, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ int32, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			points		= 0,
 		},
 	},
 }
 
--- ачивки на получение новой лояльности у армада
+-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.LOYALTY_ARM ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -1178,13 +1178,13 @@ Achievements[ ai.AchievementId.LOYALTY_ARM ] =
 	ranks = 
 	{
 		{
-			value 		= 2147483647, -- максимальное значение int32, чтобы никто пока не получил ачивку
+			value 		= 2147483647, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ int32, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			points		= 0,
 		},
 	},
 }
 
--- ачивки на получение новой лояльности у авангарада
+-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.LOYALTY_AVA ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -1193,13 +1193,13 @@ Achievements[ ai.AchievementId.LOYALTY_AVA ] =
 	ranks = 
 	{
 		{
-			value 		= 2147483647, -- максимальное значение int32, чтобы никто пока не получил ачивку
+			value 		= 2147483647, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ int32, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			points		= 0,
 		},
 	},
 }
 
--- ачивки на получение новой лояльности у рейда
+-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.LOYALTY_RAI ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -1208,13 +1208,13 @@ Achievements[ ai.AchievementId.LOYALTY_RAI ] =
 	ranks = 
 	{
 		{
-			value 		= 2147483647, -- максимальное значение int32, чтобы никто пока не получил ачивку
+			value 		= 2147483647, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ int32, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			points		= 0,
 		},
 	},
 }
 
--- ачивки на получение новой лояльности у технологов
+-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.LOYALTY_TEC ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -1223,13 +1223,13 @@ Achievements[ ai.AchievementId.LOYALTY_TEC ] =
 	ranks = 
 	{
 		{
-			value 		= 2147483647, -- максимальное значение int32, чтобы никто пока не получил ачивку
+			value 		= 2147483647, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ int32, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			points		= 0,
 		},
 	},
 }
 
--- победы за империю
+-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.CHAMPION_EMP ] = 
 {
 	disabled			= true,
@@ -1244,7 +1244,7 @@ Achievements[ ai.AchievementId.CHAMPION_EMP ] =
 	},
 }
 
--- победы за федерацию
+-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.CHAMPION_FED ] = 
 {
 	disabled			= true,
@@ -1259,7 +1259,7 @@ Achievements[ ai.AchievementId.CHAMPION_FED ] =
 	},
 }
 
--- победы за иерихон
+-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.CHAMPION_JER ] = 
 {
 	disabled			= true,
@@ -1274,7 +1274,7 @@ Achievements[ ai.AchievementId.CHAMPION_JER ] =
 	},
 }
 	
--- килл\ассист кораблей империи
+-- пїЅпїЅпїЅпїЅ\пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.DESTROY_EMP ] = 
 {
 	disabled			= true,
@@ -1289,7 +1289,7 @@ Achievements[ ai.AchievementId.DESTROY_EMP ] =
 	},
 }
 
--- килл\ассист кораблей федерации
+-- пїЅпїЅпїЅпїЅ\пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.DESTROY_FED ] = 
 {
 	disabled			= true,
@@ -1304,7 +1304,7 @@ Achievements[ ai.AchievementId.DESTROY_FED ] =
 	},
 }
 
--- килл\ассист кораблей иерихона
+-- пїЅпїЅпїЅпїЅ\пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.DESTROY_JER ] = 
 {
 	disabled			= true,
@@ -1425,7 +1425,7 @@ Achievements[ ai.AchievementId.ROCKING_LARGE ] =
 	},
 }
 
--- Первое сентября
+-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 
 Achievements[ ai.AchievementId.KD_BADDIE ] = 
 {
@@ -1457,7 +1457,7 @@ Achievements[ ai.AchievementId.KD_BIOLOGIST ] =
 	numerical_conditions = 
 	{
 		{
-			-- сколько кораблей нужно убить в одном бою
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
 			value 		= 5,
 		},
@@ -1466,7 +1466,7 @@ Achievements[ ai.AchievementId.KD_BIOLOGIST ] =
 	ranks = 
 	{
 		{
-			value 		= 1, -- сколько раз нужно выполнить условие в numerical_conditions[1]
+			value 		= 1, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions[1]
 			points		= 10,
 			reward_title = PlayerTitleId.KD_BIOLOGIST,
 		},
@@ -1485,13 +1485,13 @@ Achievements[ ai.AchievementId.KD_FRESHMAN ] =
 	numerical_conditions = 
 	{
 		{
-			-- минимальный разрешенный ранг корабля игрока
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
 			value 		= 1,
 		},
 		
 		{
-			-- максимальный разрешенный ранг корабля игрока
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			comparison	= ai.Comparison.LESSER_OR_EQUAL,
 			value 		= 9,
 		},
@@ -1500,7 +1500,7 @@ Achievements[ ai.AchievementId.KD_FRESHMAN ] =
 	ranks = 
 	{
 		{
-			value 		= 5, -- сколько боев нужно выиграть с условиями в numerical_conditions
+			value 		= 5, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions
 			points		= 10,
 			reward_title = PlayerTitleId.KD_FRESHMAN,
 		},
@@ -1519,13 +1519,13 @@ Achievements[ ai.AchievementId.KD_SENIOR ] =
 	numerical_conditions = 
 	{
 		{
-			-- минимальный разрешенный ранг корабля игрока
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
 			value 		= 10,
 		},
 		
 		{
-			-- максимальный разрешенный ранг корабля игрока
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			comparison	= ai.Comparison.LESSER_OR_EQUAL,
 			value 		= 17,
 		},
@@ -1534,7 +1534,7 @@ Achievements[ ai.AchievementId.KD_SENIOR ] =
 	ranks = 
 	{
 		{
-			value 		= 5, -- сколько боев нужно выиграть с условиями в numerical_conditions
+			value 		= 5, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions
 			points		= 10,
 			reward_title = PlayerTitleId.KD_SENIOR,
 		},
@@ -1553,7 +1553,7 @@ Achievements[ ai.AchievementId.KD_GRIND ] =
 	numerical_conditions = 
 	{
 		{
-			-- на кораблях какой роли нужно убивать
+			-- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			comparison	= ai.Comparison.EQUAL,
 			value 		= ai.ShipRoles.SNIPER,
 		},
@@ -1562,7 +1562,7 @@ Achievements[ ai.AchievementId.KD_GRIND ] =
 	ranks = 
 	{
 		{
-			value 		= 20, -- сколько нужно набрать киллов с условием в numerical_conditions[1]
+			value 		= 20, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions[1]
 			points		= 10,
 			reward_title = PlayerTitleId.KD_GRIND,
 		},
@@ -1653,7 +1653,7 @@ Achievements[ ai.AchievementId.KD_META ] =
 	},
 }
 
--- за код с игромира
+-- пїЅпїЅ пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.PROMO_IGROMIR ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -1672,7 +1672,7 @@ Achievements[ ai.AchievementId.PROMO_IGROMIR ] =
 
 -- Open World --
 
--- Использовать джамп-гейты в открытом мире 
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ 
 Achievements[ ai.AchievementId.JUMP_AROUND ] = 
 {
 	--disabled			= true,
@@ -1720,7 +1720,7 @@ Achievements[ ai.AchievementId.JUMP_AROUND ] =
 	},
 }
 
--- Лутать объекты(loot) в открытом мире
+-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ(loot) пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.MARAUDER ] = 
 {
 	--disabled			= true,
@@ -1768,7 +1768,7 @@ Achievements[ ai.AchievementId.MARAUDER ] =
 	},
 }
 
--- достижение на открытие зон фронтиров И\И\Ф
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ\пїЅ\пїЅ
 Achievements[ ai.AchievementId.SPACE_PROBE ] = 
 {
 	--disabled			= true,
@@ -1779,7 +1779,7 @@ Achievements[ ai.AchievementId.SPACE_PROBE ] =
 	
 	parts = 
 	{
-		-- Frontier zone_id локаций
+		-- Frontier zone_id пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		SpaceZone.Empire_Frontier.zone_id,
 		SpaceZone.Federation_Frontier.zone_id,
 		SpaceZone.Jericho_Frontier.zone_id,
@@ -1790,13 +1790,13 @@ Achievements[ ai.AchievementId.SPACE_PROBE ] =
 	{
 		{
 			steam_id	= "SPACE_PROBE_R1", 
-			value 		= 4, -- кол-во локаций
+			value 		= 4, -- пїЅпїЅпїЅ-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			points		= 10,
 		},
 	},
 }
 
--- достижение на обнраужение имперских зон опенспейса 
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 
 Achievements[ ai.AchievementId.SPACE_PROBE_EMP ] = 
 {
 	--disabled			= true,
@@ -1807,7 +1807,7 @@ Achievements[ ai.AchievementId.SPACE_PROBE_EMP ] =
 	
 	parts = 
 	{
-		-- Империя zone_id локаций
+		-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ zone_id пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		SpaceZone.Empire_IlayStation3.zone_id,
 		SpaceZone.Empire_IlayGateSirus2.zone_id,
 		SpaceZone.Empire_IlayGateSirus.zone_id,
@@ -1827,13 +1827,13 @@ Achievements[ ai.AchievementId.SPACE_PROBE_EMP ] =
 	{
 		{
 			steam_id	= "SPACE_PROBE_EMP_R1", 
-			value 		= 13, -- кол-во локаций
+			value 		= 13, -- пїЅпїЅпїЅ-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			points		= 10,
 		},
 	},
 }
 
--- достижение на обнраужение федератских зон опенспейса 
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 
 Achievements[ ai.AchievementId.SPACE_PROBE_FED ] = 
 {
 	--disabled			= true,
@@ -1844,7 +1844,7 @@ Achievements[ ai.AchievementId.SPACE_PROBE_FED ] =
 	
 	parts = 
 	{
-		-- Федерация zone_id локаций
+		-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ zone_id пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		SpaceZone.Federation_NalnifanShipyard2.zone_id,
 		SpaceZone.Federation_NalnifanShipyard.zone_id,
 		SpaceZone.Federation_NalnifanGateLumen.zone_id,
@@ -1864,13 +1864,13 @@ Achievements[ ai.AchievementId.SPACE_PROBE_FED ] =
 	{
 		{
 			steam_id	= "SPACE_PROBE_FED_R1", 
-			value 		= 13, -- кол-во локаций
+			value 		= 13, -- пїЅпїЅпїЅ-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			points		= 10,
 		},
 	},
 }
 
--- достижение на обнраужение иерихонских зон опенспейса  
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ  
 Achievements[ ai.AchievementId.SPACE_PROBE_JER ] = 
 {
 	--disabled			= true,
@@ -1881,7 +1881,7 @@ Achievements[ ai.AchievementId.SPACE_PROBE_JER ] =
 	
 	parts = 
 	{
-		-- Иерихон zone_id локаций
+		-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ zone_id пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		SpaceZone.Jericho_IsidStation3.zone_id,
 		SpaceZone.Jericho_IsidStation2.zone_id,
 		SpaceZone.Jericho_IsidGasharvest.zone_id,
@@ -1900,13 +1900,13 @@ Achievements[ ai.AchievementId.SPACE_PROBE_JER ] =
 	{
 		{
 			steam_id	= "SPACE_PROBE_JER_R1", 
-			value 		= 12, -- кол-во локаций
+			value 		= 12, -- пїЅпїЅпїЅ-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			points		= 10,
 		},
 	},
 }
 
---  Пролететь километры в опенспейсе
+--  пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.MILEAGE ] = 
 {
 	--disabled			= true,
@@ -1954,7 +1954,7 @@ Achievements[ ai.AchievementId.MILEAGE ] =
 	},
 }
 
--- Киллы/ассисты в открытом мире
+-- пїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.FREE_KILLS ] = 
 {
 	--disabled			= true,
@@ -1997,7 +1997,7 @@ Achievements[ ai.AchievementId.FREE_KILLS ] =
 	},
 }
 
--- Убивать(килл и ассист дамагом) игроков с высокой кармой в открытом мире 
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ(пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ) пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ 
 Achievements[ ai.AchievementId.KILL_GOOD_GUYS ] = 
 {
 	--disabled			= true,
@@ -2008,7 +2008,7 @@ Achievements[ ai.AchievementId.KILL_GOOD_GUYS ] =
 	numerical_conditions = 
 	{
 		{
-			-- какой уровень кармы должен быть у убитого игрока
+			-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
 			value 		= 5,
 		},
@@ -2018,13 +2018,13 @@ Achievements[ ai.AchievementId.KILL_GOOD_GUYS ] =
 	{
 		{
 			steam_id	= "KILL_GOOD_GUYS_R1",
-			value 		= 1, -- сколько нужно набрать киллов с условием в numerical_conditions[1]
+			value 		= 1, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions[1]
 			points		= 10,
 		},
 	},
 }
 
--- Убивать(килл и ассист дамагом) игроков с низкой кармой в открытом мире 
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ(пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ) пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ 
 Achievements[ ai.AchievementId.KILL_BAD_GUYS ] = 
 {
 	--disabled			= true,
@@ -2034,7 +2034,7 @@ Achievements[ ai.AchievementId.KILL_BAD_GUYS ] =
 	numerical_conditions = 
 	{
 		{
-			-- какой уровень кармы должен быть у убитого игрока
+			-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			comparison	= ai.Comparison.LESSER_OR_EQUAL,
 			value 		= -5,
 		},
@@ -2044,13 +2044,13 @@ Achievements[ ai.AchievementId.KILL_BAD_GUYS ] =
 	{
 		{
 			steam_id	= "KILL_BAD_GUYS_R1",
-			value 		= 1, -- сколько нужно набрать киллов с условием в numerical_conditions[1]
+			value 		= 1, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions[1]
 			points		= 10,
 		},
 	},
 }
 
--- Убивать(килл и ассист дамагом) пиратские корабли в открытом мире 
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ(пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ) пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ 
 Achievements[ ai.AchievementId.MILITIA_SHIPS ] = 
 {
 	--disabled			= true,
@@ -2098,7 +2098,7 @@ Achievements[ ai.AchievementId.MILITIA_SHIPS ] =
 	},
 }
 
--- Убивать(килл и ассист дамагом) пиратские турели в открытом мире 
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ(пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ) пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ 
 Achievements[ ai.AchievementId.MILITIA_TURRETS ] = 
 {
 	--disabled			= true,
@@ -2146,7 +2146,7 @@ Achievements[ ai.AchievementId.MILITIA_TURRETS ] =
 	},
 }
 
--- Убивать(килл и ассист дамагом) полицейские корабли в открытом мире 
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ(пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ) пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ 
 Achievements[ ai.AchievementId.MAFIOSO_SHIPS ] = 
 {
 	--disabled			= true,
@@ -2195,7 +2195,7 @@ Achievements[ ai.AchievementId.MAFIOSO_SHIPS ] =
 	},
 }
 
--- Убивать(килл и ассист дамагом) полицейские турели в открытом мире 
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ(пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ) пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ 
 Achievements[ ai.AchievementId.MAFIOSO_TURRETS ] = 
 {
 	--disabled			= true,
@@ -2237,7 +2237,7 @@ Achievements[ ai.AchievementId.MAFIOSO_TURRETS ] =
 	},
 }
 
--- Убивать(килл и ассист дамагом) транспортные корабли в открытом мире 
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ(пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ) пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ 
 Achievements[ ai.AchievementId.BANDIT ] = 
 {
 	--disabled			= true,
@@ -2285,7 +2285,7 @@ Achievements[ ai.AchievementId.BANDIT ] =
 	},
 }
 
--- Получить высокий уровень кармы 
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ 
 Achievements[ ai.AchievementId.GOOD_GUY ] = 
 {
 	--disabled			= true,
@@ -2297,7 +2297,7 @@ Achievements[ ai.AchievementId.GOOD_GUY ] =
 	{	
 		{
 			steam_id	= "GOOD_GUY_R1",
-			value 		= 1, -- требуемый уровень положительной кармы
+			value 		= 1, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			points		= 10,
 		},
 		
@@ -2328,7 +2328,7 @@ Achievements[ ai.AchievementId.GOOD_GUY ] =
 
 }
 
--- Получить низкий уровень кармы 
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ 
 Achievements[ ai.AchievementId.BAD_GUY ] = 
 {
 	--disabled			= true,
@@ -2340,7 +2340,7 @@ Achievements[ ai.AchievementId.BAD_GUY ] =
 	{	
 		{
 			steam_id	= "BAD_GUY_R1",
-			value 		= 1, -- требуемый уровень отрицательной кармы
+			value 		= 1, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			points		= 10,
 		},
 		
@@ -2370,7 +2370,7 @@ Achievements[ ai.AchievementId.BAD_GUY ] =
 	},
 }
 
--- Убить все классы в одном бою 
+-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ 
 Achievements[ ai.AchievementId.ALL_SIZES ] = 
 {
 	disabled			= true,
@@ -2379,7 +2379,7 @@ Achievements[ ai.AchievementId.ALL_SIZES ] =
 	numerical_conditions = 
 	{
 		{
-			-- какие классы кораблей нужно убить в одном бою
+			-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
 			value 		= ai.ShipClass.SMALL + ai.ShipClass.MEDIUM + ai.ShipClass.LARGE,
 		},
@@ -2388,7 +2388,7 @@ Achievements[ ai.AchievementId.ALL_SIZES ] =
 	ranks = 
 	{
 		{
-			value 		= 1, -- сколько раз нужно выполнить условие в numerical_conditions[1]
+			value 		= 1, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions[1]
 			points		= 10,
 		},
 	},
@@ -2448,7 +2448,7 @@ Achievements[ ai.AchievementId.SPONGE ] =
 	numerical_conditions = 
 	{
 		{
-			-- сколько урона нужно поглотить относительно суммарного запаса хп корабля, не умерев
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
 			value 		= 10,
 		},
@@ -2457,7 +2457,7 @@ Achievements[ ai.AchievementId.SPONGE ] =
 	ranks = 
 	{
 		{
-			value 		= 1, -- сколько раз нужно выполнить условие в numerical_conditions[1]
+			value 		= 1, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions[1]
 			points		= 10,
 		},
 	},
@@ -2504,7 +2504,7 @@ Achievements[ ai.AchievementId.SHARPSHOOTER ] =
 	numerical_conditions = 
 	{
 		{
-			-- сколько кораблей нужно убить в одном бою, не промахнувшись
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
 			value 		= 3,
 		},
@@ -2513,7 +2513,7 @@ Achievements[ ai.AchievementId.SHARPSHOOTER ] =
 	ranks = 
 	{
 		{
-			value 		= 1, -- сколько раз нужно выполнить условие в numerical_conditions[1]
+			value 		= 1, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions[1]
 			points		= 10,
 		},
 	},
@@ -2529,7 +2529,7 @@ Achievements[ ai.AchievementId.OVERCHARGER ] =
 	numerical_conditions = 
 	{
 		{
-			-- сколько кораблей нужно убить, не умерев
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
 			value 		= 5,
 		},
@@ -2538,7 +2538,7 @@ Achievements[ ai.AchievementId.OVERCHARGER ] =
 	ranks = 
 	{
 		{
-			value 		= 1, -- сколько раз нужно выполнить условие в numerical_conditions[1]
+			value 		= 1, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions[1]
 			points		= 10,
 		},
 	},
@@ -2554,7 +2554,7 @@ Achievements[ ai.AchievementId.SPIDER_SHIP ] =
 	numerical_conditions = 
 	{
 		{
-			-- сколько кораблей нужно убить в одном бою
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
 			value 		= 5,
 		},
@@ -2563,7 +2563,7 @@ Achievements[ ai.AchievementId.SPIDER_SHIP ] =
 	ranks = 
 	{
 		{
-			value 		= 1, -- сколько раз нужно выполнить условие в numerical_conditions[1]
+			value 		= 1, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions[1]
 			points		= 10,
 		},
 	},
@@ -2579,7 +2579,7 @@ Achievements[ ai.AchievementId.FROM_STEALTH ] =
 	numerical_conditions = 
 	{
 		{
-			-- сколько кораблей нужно убить в одном бою
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
 			value 		= 3,
 		},
@@ -2588,7 +2588,7 @@ Achievements[ ai.AchievementId.FROM_STEALTH ] =
 	ranks = 
 	{
 		{
-			value 		= 1, -- сколько раз нужно выполнить условие в numerical_conditions[1]
+			value 		= 1, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions[1]
 			points		= 10,
 		},
 	},
@@ -2604,7 +2604,7 @@ Achievements[ ai.AchievementId.GUIDED_DEATH ] =
 	numerical_conditions = 
 	{
 		{
-			-- сколько кораблей нужно убить, не умерев
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
 			value 		= 5,
 		},
@@ -2613,7 +2613,7 @@ Achievements[ ai.AchievementId.GUIDED_DEATH ] =
 	ranks = 
 	{
 		{
-			value 		= 1, -- сколько раз нужно выполнить условие в numerical_conditions[1]
+			value 		= 1, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions[1]
 			points		= 10,
 		},
 	},
@@ -2629,7 +2629,7 @@ Achievements[ ai.AchievementId.STUNNING_SHIP ] =
 	numerical_conditions = 
 	{
 		{
-			-- сколько кораблей нужно застанить за один раз
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
 			value 		= 5,
 		},
@@ -2638,7 +2638,7 @@ Achievements[ ai.AchievementId.STUNNING_SHIP ] =
 	ranks = 
 	{
 		{
-			value 		= 1, -- сколько раз нужно выполнить условие в numerical_conditions[1]
+			value 		= 1, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions[1]
 			points		= 10,
 		},
 	},
@@ -2660,7 +2660,7 @@ Achievements[ ai.AchievementId.FULL_HOUSE ] =
 	},
 }
 
--- старая лояльность. получить 15 ранг со всеми фракциями.
+-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 15 пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 Achievements[ ai.AchievementId.VETERAN_DISLOYAL ] = 
 {
 	invisible_by_default = true,
@@ -2676,7 +2676,7 @@ Achievements[ ai.AchievementId.VETERAN_DISLOYAL ] =
 	},
 }
 
--- старая лояльность. получить каокй-нибудь ранг с любой из фракций
+-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.VETERAN_LOYAL ] = 
 {
 	invisible_by_default = true,
@@ -2712,7 +2712,7 @@ Achievements[ ai.AchievementId.VETERAN_LOYAL ] =
 	},
 }
 
--- на заработанную лояльность
+-- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.LOYALTY_TOTAL ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -2721,13 +2721,13 @@ Achievements[ ai.AchievementId.LOYALTY_TOTAL ] =
 	ranks = 
 	{
 		{
-			value 		= 2147483647, -- максимальное значение int32, чтобы никто пока не получил ачивку
+			value 		= 2147483647, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ int32, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			points		= 0,
 		},
 	},
 }
 
--- дается за доступ к опенворлд. на 01,11,13 за месяц премиума
+-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅ 01,11,13 пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.PREMIUM_ACCESS ] = 
 {
 	--invisible_by_default = true,
@@ -2739,7 +2739,7 @@ Achievements[ ai.AchievementId.PREMIUM_ACCESS ] =
 		{
 			value 		= 6000,
 			points		= 0,
-			--reward_premium_access = true, -- это какаято древняя дичь, типа "пускать ли игрока в OW..."	(см. тикет SC-120396 и комментарий SC-37110#focus=Comments-4-392019.0-0)
+			--reward_premium_access = true, -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ OW..."	(пїЅпїЅ. пїЅпїЅпїЅпїЅпїЅ SC-120396 пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ SC-37110#focus=Comments-4-392019.0-0)
 		},
 	},
 }
@@ -2775,7 +2775,7 @@ Achievements[ ai.AchievementId.WITCH_HUNT ] =
 	},
 }
 
--- участник обт
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 Achievements[ ai.AchievementId.OBT_PARTICIPANT ] = 
 {
 	invisible_by_default = true,
@@ -3402,7 +3402,7 @@ Achievements[ ai.AchievementId.GOLDEN_RIDE ] =
 	},
 }
 
--- достижение за больше всего захваченных секторов Имперской корпорацией
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.CONQUEROR_S1_EMP ] =
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -3418,7 +3418,7 @@ Achievements[ ai.AchievementId.CONQUEROR_S1_EMP ] =
 	},
 }
 
--- достижение за больше всего захваченных секторов Федеративной корпорацией
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.CONQUEROR_S1_FED ] =
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -3434,7 +3434,7 @@ Achievements[ ai.AchievementId.CONQUEROR_S1_FED ] =
 	},
 }
 
--- достижение за больше всего захваченных секторов Иерихонской корпорацией
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.CONQUEROR_S1_JER ] =
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -3450,7 +3450,7 @@ Achievements[ ai.AchievementId.CONQUEROR_S1_JER ] =
 	},
 }
 
--- достижение, которое выдается хотя бы за один захваченный сектор.
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ.
 Achievements[ ai.AchievementId.CONQUEROR_S1 ] =
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -3482,7 +3482,7 @@ Achievements[ ai.AchievementId.NY_COLD_BLOOD ] =
 	},
 }
 
--- достижение за полное прохождение игры (прокачка всех серебряных кораблей)
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 Achievements[ ai.AchievementId.ULTIMATE_PLAYER ] =
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -3499,7 +3499,7 @@ Achievements[ ai.AchievementId.ULTIMATE_PLAYER ] =
 	},
 }
 
--- пилот миллионого призыва, выдается 1000 игроков (#36844)
+-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 1000 пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (#36844)
 Achievements[ ai.AchievementId.ONE_MLN_REG ] =
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -3515,7 +3515,7 @@ Achievements[ ai.AchievementId.ONE_MLN_REG ] =
 	},
 }
 
--- "Элитный пилот" миллионного призыва, выдается миллионому игроку(#36844)
+-- "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ" пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ(#36844)
 Achievements[ ai.AchievementId.ONE_MLN_PILOT ] =
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -3531,7 +3531,7 @@ Achievements[ ai.AchievementId.ONE_MLN_PILOT ] =
 	},
 } 
 
--- достижение на посещение всех ангаров в опенспейсе.
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 Achievements[ ai.AchievementId.SPACE_DOCKER ] = 
 {
 	--disabled			= true,
@@ -3542,7 +3542,7 @@ Achievements[ ai.AchievementId.SPACE_DOCKER ] =
 	
 	parts = 
 	{
-		-- Стартовые ангары zone_id локаций
+		-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ zone_id пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		SpaceZone.Empire_HomeWorld.zone_id,
 		SpaceZone.Federation_HomeWorld.zone_id,
 		SpaceZone.Jericho_HomeWorld.zone_id,
@@ -3552,13 +3552,13 @@ Achievements[ ai.AchievementId.SPACE_DOCKER ] =
 	{
 		{
 			steam_id	= "SPACE_DOCKER_R1",
-			value 		= 3, -- кол-во локаций
+			value 		= 3, -- пїЅпїЅпїЅ-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			points		= 10,
 		},
 	},
 }
 
--- достижение на сбор конкретного лута в опенспейсе
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.SPACE_BUM ] = 
 {
 	category			= "OPENWORLD",
@@ -3586,13 +3586,13 @@ Achievements[ ai.AchievementId.SPACE_BUM ] =
 	{
 		{
 			steam_id	= "SPACE_BUM_R1",
-			value 		= 12, -- кол-во собранных предметов
+			value 		= 12, -- пїЅпїЅпїЅ-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			points		= 10,
 		},
 	},
 }
 
---[[ достижение на сбор конкретного лута в опенспейсе
+--[[ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.SPACE_BUM_EMP ] = 
 {
 	--disabled			= true,
@@ -3620,13 +3620,13 @@ Achievements[ ai.AchievementId.SPACE_BUM_EMP ] =
 	ranks = 
 	{
 		{
-			value 		= 12, -- кол-во собранных предметов
+			value 		= 12, -- пїЅпїЅпїЅ-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			points		= 10,
 		},
 	},
 }
 
---достижение на сбор конкретного лута в опенспейсе
+--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.SPACE_BUM_FED ] = 
 {
 	--disabled			= true,
@@ -3654,7 +3654,7 @@ Achievements[ ai.AchievementId.SPACE_BUM_FED ] =
 	ranks = 
 	{
 		{
-			value 		= 1, -- кол-во собранных предметов
+			value 		= 1, -- пїЅпїЅпїЅ-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			points		= 10,
 		},
 	},
@@ -3688,13 +3688,13 @@ Achievements[ ai.AchievementId.SPACE_BUM_JER ] =
 	ranks = 
 	{
 		{
-			value 		= 1, -- кол-во собранных предметов
+			value 		= 1, -- пїЅпїЅпїЅ-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			points		= 10,
 		},
 	},
 }--]]
 
--- достижение на убийство "пришельцев"
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
 Achievements[ ai.AchievementId.REPELLENT ] = 
 {
 	--disabled			= true,
@@ -3758,7 +3758,7 @@ Achievements[ ai.AchievementId.CHILD_PROTECTOR ] =
 	numerical_conditions = 
 	{
 		{
-			-- разница в Akari-рейтингах игроков #52184 уже в игровом рейтинге.
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ Akari-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ #52184 пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
 			value 		= 1000,	--300
 		},
@@ -3767,7 +3767,7 @@ Achievements[ ai.AchievementId.CHILD_PROTECTOR ] =
 	ranks = 
 	{
 		{
-			value 		= 1, -- кол-во побед в скваде с условием, описанным в numerical_conditions[1]
+			value 		= 1, -- пїЅпїЅпїЅ-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions[1]
 			points		= 10,
 			reward_title = PlayerTitleId.CHILD_PROTECTOR,
 		},
@@ -3784,7 +3784,7 @@ Achievements[ ai.AchievementId.LBRD_TOP_1 ] =
 	numerical_conditions = 
 	{
 		{
-			-- место в лидерборде, которое нужно занять по его окончании
+			-- пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			comparison	= ai.Comparison.LESSER_OR_EQUAL,
 			value 		= 10,
 		},
@@ -3793,7 +3793,7 @@ Achievements[ ai.AchievementId.LBRD_TOP_1 ] =
 	ranks = 
 	{
 		{
-			value 		= 1, -- сколько раз нужно выполнить условие в numerical_conditions[1]
+			value 		= 1, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions[1]
 			points		= 0,
 		},
 	},
@@ -3808,15 +3808,15 @@ Achievements[ ai.AchievementId.SPACE_ACHIEVER ] =
 	ranks = 
 	{
 		{
-			value 		= 1000, -- сколько очков достижений нужно набрать
+			value 		= 1000, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			points		= 0,
-			--reward_premium_access = true, -- это какаято древняя дичь, типа "пускать ли игрока в OW..."	(см. тикет SC-120396 и комментарий SC-37110#focus=Comments-4-392019.0-0)
+			--reward_premium_access = true, -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ OW..."	(пїЅпїЅ. пїЅпїЅпїЅпїЅпїЅ SC-120396 пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ SC-37110#focus=Comments-4-392019.0-0)
 		},
 	},
 }
 
--- Наставничество
--- Победы учеников
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.TEACHING_WINS ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -3828,20 +3828,20 @@ Achievements[ ai.AchievementId.TEACHING_WINS ] =
 	{
 		{
 			steam_id	= "TEACHING_WINS_R1",
-			value 		= 100, -- в базе 100 для тестов ставим 1
+			value 		= 100, -- пїЅ пїЅпїЅпїЅпїЅ 100 пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ 1
 			points		= 20,
-			--reward_custom_element	= "USSR", -- стикер ("флог СССР") ВАЖНО!!! КАСТОМКА (стикер/краска/покраска/декор) В НАГРАДЕ МОЖЕТ БЫТЬ ТОЛЬКО ОДНА (остальные коментируем. иначе выдаст только нижнюю)
-			--reward_custom_element	= "Mosaic_02", -- покраска ("Оранжевый витраж")
-			--reward_custom_element	= "Matt_Dawning_Red", -- краска ("Цвет долгой весны") ВАЖНО!!! КАСТОМКА (стикер/краска/покраска/декор) В НАГРАДЕ МОЖЕТ БЫТЬ ТОЛЬКО ОДНА (остальные коментируем. иначе выдаст только нижнюю)
-			--reward_custom_element	= "BP18_Robot", -- декор ("Сгибатель")
-			reward_ship				= "Ship_Race1_M_T1_Premium", -- корабль (Ghost)
-			--reward_title 			= PlayerTitleId.SUPER_TESTER, -- титул "Офицер ЕЦН"
-			--reward_premium_access	= true, -- НЕТ, это не "месяц Премиум-лицензии", это какаято древняя дичь, типа "пускать ли игрока в OW..."	(см. тикет SC-120396 и комментарий SC-37110#focus=Comments-4-392019.0-0)		
+			--reward_custom_element	= "USSR", -- пїЅпїЅпїЅпїЅпїЅпїЅ ("пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ") пїЅпїЅпїЅпїЅпїЅ!!! пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅ) пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ)
+			--reward_custom_element	= "Mosaic_02", -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ ("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ")
+			--reward_custom_element	= "Matt_Dawning_Red", -- пїЅпїЅпїЅпїЅпїЅпїЅ ("пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ") пїЅпїЅпїЅпїЅпїЅ!!! пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅ) пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ)
+			--reward_custom_element	= "BP18_Robot", -- пїЅпїЅпїЅпїЅпїЅ ("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ")
+			reward_ship				= "Ship_Race1_M_T1_Premium", -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (Ghost)
+			--reward_title 			= PlayerTitleId.SUPER_TESTER, -- пїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ"
+			--reward_premium_access	= true, -- пїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅ "пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ", пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ OW..."	(пїЅпїЅ. пїЅпїЅпїЅпїЅпїЅ SC-120396 пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ SC-37110#focus=Comments-4-392019.0-0)		
 		},	
 	}
 }
 	
--- Достижение учениками рангов
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.TEACHING_RANKS ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -3851,7 +3851,7 @@ Achievements[ ai.AchievementId.TEACHING_RANKS ] =
 	numerical_conditions = 
 	{
 		{
-			-- какой ранг должен набрать ученик
+			-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
 			value 		= 6,
 		},
@@ -3861,45 +3861,45 @@ Achievements[ ai.AchievementId.TEACHING_RANKS ] =
 	{
 		{
 			steam_id	= "TEACHING_RANKS_R1",
-			value 		= 50, -- сколько раз нужно выполнить условие в numerical_conditions[1] | в базе 50 для тестов ставим 1
+			value 		= 50, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions[1] | пїЅ пїЅпїЅпїЅпїЅ 50 пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ 1
 			points		= 40,
-			--reward_custom_element	= "USSR", -- стикер ("флаг СССР")
-			--reward_custom_element	= "Mosaic_02", -- покраска ("Оранжевый витраж")
-			--reward_custom_element	= "BP19_Matt_19_LightTeal", -- краска ("Бергамот")
-			reward_custom_element	= "BP20_Goose", -- декор ("Гуси-лебеди") ВАЖНО!!! КАСТОМКА (стикер/краска/покраска/декор) В НАГРАДЕ МОЖЕТ БЫТЬ ТОЛЬКО ОДНА (остальные коментируем. иначе выдаст только нижнюю)
-			--reward_ship			= "Ship_Race3_M_T4_PremUniq", -- корабль (Stingray)
-			--reward_title 			= PlayerTitleId.SUPER_TESTER, -- титул "Офицер ЕЦН"
-			--reward_premium_access	= true, -- НЕТ, это не "месяц Премиум-лицензии", это какаято древняя дичь, типа "пускать ли игрока в OW..."	(см. тикет SC-120396 и комментарий SC-37110#focus=Comments-4-392019.0-0)
+			--reward_custom_element	= "USSR", -- пїЅпїЅпїЅпїЅпїЅпїЅ ("пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ")
+			--reward_custom_element	= "Mosaic_02", -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ ("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ")
+			--reward_custom_element	= "BP19_Matt_19_LightTeal", -- пїЅпїЅпїЅпїЅпїЅпїЅ ("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ")
+			reward_custom_element	= "BP20_Goose", -- пїЅпїЅпїЅпїЅпїЅ ("пїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅ") пїЅпїЅпїЅпїЅпїЅ!!! пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅ) пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ)
+			--reward_ship			= "Ship_Race3_M_T4_PremUniq", -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (Stingray)
+			--reward_title 			= PlayerTitleId.SUPER_TESTER, -- пїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ"
+			--reward_premium_access	= true, -- пїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅ "пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ", пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ OW..."	(пїЅпїЅ. пїЅпїЅпїЅпїЅпїЅ SC-120396 пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ SC-37110#focus=Comments-4-392019.0-0)
 		},
 	},
 }
 
--- Победы в скваде вместе с учениками (не используется >>> c 26.08.2025 включено)
+-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ >>> c 26.08.2025 пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 Achievements[ ai.AchievementId.TEACHING_TRAINS ] = 
 {
-	--disabled			= true, -- c 26.08.2025 включено (закомментирована строка)
+	--disabled			= true, -- c 26.08.2025 пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ)
 	value_type			= ai.AchievementValueType.CUMULATIVE,
-	category			= "TACTIC", -- при включении достижения строка раскомментирована
+	category			= "TACTIC", -- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	
 	ranks = 
 	{
 		{
 			steam_id	= "TEACHING_TRAINS_R1",
-			value 		= 10, -- в базе 10 для тестов ставим 1
-			points		= 20, -- очки допуска Пилота в награду за получение достижения
+			value 		= 10, -- пїЅ пїЅпїЅпїЅпїЅ 10 пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ 1
+			points		= 20, -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			
-			--reward_custom_element	= "USSR", -- стикер ("флаг СССР")
-			--reward_custom_element	= "Mosaic_02", -- покраска ("Оранжевый витраж")
-			reward_custom_element	= "Matt_Dawning_Red", -- краска ("Цвет долгой весны") ВАЖНО!!! КАСТОМКА (стикер/краска/покраска/декор) В НАГРАДЕ МОЖЕТ БЫТЬ ТОЛЬКО ОДНА (остальные коментируем. иначе выдаст только нижнюю)
-			--reward_custom_element	= "BP18_Robot", -- декор ("Сгибатель")
-			--reward_ship			= "Ship_Race1_L_T5_PremUniq", -- корабль (Brokk)
-			--reward_title 			= PlayerTitleId.SUPER_TESTER, -- титул "Офицер ЕЦН"
-			--reward_premium_access	= true, -- НЕТ, это не "месяц Премиум-лицензии", это какаято древняя дичь, типа "пускать ли игрока в OW..."	(см. тикет SC-120396 и комментарий SC-37110#focus=Comments-4-392019.0-0)
+			--reward_custom_element	= "USSR", -- пїЅпїЅпїЅпїЅпїЅпїЅ ("пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ")
+			--reward_custom_element	= "Mosaic_02", -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ ("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ")
+			reward_custom_element	= "Matt_Dawning_Red", -- пїЅпїЅпїЅпїЅпїЅпїЅ ("пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ") пїЅпїЅпїЅпїЅпїЅ!!! пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅ) пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ)
+			--reward_custom_element	= "BP18_Robot", -- пїЅпїЅпїЅпїЅпїЅ ("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ")
+			--reward_ship			= "Ship_Race1_L_T5_PremUniq", -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (Brokk)
+			--reward_title 			= PlayerTitleId.SUPER_TESTER, -- пїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ"
+			--reward_premium_access	= true, -- пїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅ "пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ", пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ OW..."	(пїЅпїЅ. пїЅпїЅпїЅпїЅпїЅ SC-120396 пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ SC-37110#focus=Comments-4-392019.0-0)
 		},
 	}
 }
 
--- Лайки в скваде с учениками, один лайк - один ученик
+-- пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.TEACHING_LIKES ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -3911,20 +3911,20 @@ Achievements[ ai.AchievementId.TEACHING_LIKES ] =
 	{
 		{
 			steam_id	= "TEACHING_LIKES_R1",
-			value 		= 20, -- в базе 20 для тестов ставим 1
+			value 		= 20, -- пїЅ пїЅпїЅпїЅпїЅ 20 пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ 1
 			points		= 20,
-			--reward_custom_element	= "USSR", -- стикер ("флаг СССР")
-			reward_custom_element	= "Crossout_BloodHand02", -- покраска ("Тихий холм") ВАЖНО!!! КАСТОМКА (стикер/краска/покраска/декор) В НАГРАДЕ МОЖЕТ БЫТЬ ТОЛЬКО ОДНА (остальные коментируем. иначе выдаст только нижнюю)
-			--reward_custom_element	= "Matt_Dawning_Red", -- краска ("Цвет долгой весны")
-			--reward_custom_element	= "BP18_Robot", -- декор ("Сгибатель")
-			--reward_title 			= PlayerTitleId.SUPER_TESTER, -- титул "Офицер ЕЦН"
-			--reward_ship			= "Ship_Race1_L_T5_PremUniq", -- корабль (Brokk)
-			--reward_premium_access	= true, -- НЕТ, это не "месяц Премиум-лицензии", это какаято древняя дичь, типа "пускать ли игрока в OW..."	(см. тикет SC-120396 и комментарий SC-37110#focus=Comments-4-392019.0-0)
+			--reward_custom_element	= "USSR", -- пїЅпїЅпїЅпїЅпїЅпїЅ ("пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ")
+			reward_custom_element	= "Crossout_BloodHand02", -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ ("пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ") пїЅпїЅпїЅпїЅпїЅ!!! пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅ) пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ)
+			--reward_custom_element	= "Matt_Dawning_Red", -- пїЅпїЅпїЅпїЅпїЅпїЅ ("пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ")
+			--reward_custom_element	= "BP18_Robot", -- пїЅпїЅпїЅпїЅпїЅ ("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ")
+			--reward_title 			= PlayerTitleId.SUPER_TESTER, -- пїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ"
+			--reward_ship			= "Ship_Race1_L_T5_PremUniq", -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (Brokk)
+			--reward_premium_access	= true, -- пїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅ "пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ", пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ OW..."	(пїЅпїЅ. пїЅпїЅпїЅпїЅпїЅ SC-120396 пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ SC-37110#focus=Comments-4-392019.0-0)
 		},
 	}
 }
 
--- метаачивка за наставничество
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.TEACHING_META ] = 
 {
 	value_type			= ai.AchievementValueType.LIST,
@@ -3947,18 +3947,18 @@ Achievements[ ai.AchievementId.TEACHING_META ] =
 			value 		= 4,
 			points		= 40,
 
-			reward_custom_element	= "Tutorship", -- стикер ("Наставник") ВАЖНО!!! КАСТОМКА (стикер/краска/покраска/декор) В НАГРАДЕ МОЖЕТ БЫТЬ ТОЛЬКО ОДНА (остальные коментируем. иначе выдаст только нижнюю)
-			--reward_custom_element	= "Crossout_BloodHand02", -- покраска ("Тихий холм")
-			--reward_custom_element	= "Matt_Dawning_Red", -- краска ("Цвет долгой весны")
-			--reward_custom_element	= "BP18_Robot", -- декор ("Сгибатель")
+			reward_custom_element	= "Tutorship", -- пїЅпїЅпїЅпїЅпїЅпїЅ ("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ") пїЅпїЅпїЅпїЅпїЅ!!! пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅ) пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ)
+			--reward_custom_element	= "Crossout_BloodHand02", -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ ("пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ")
+			--reward_custom_element	= "Matt_Dawning_Red", -- пїЅпїЅпїЅпїЅпїЅпїЅ ("пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ")
+			--reward_custom_element	= "BP18_Robot", -- пїЅпїЅпїЅпїЅпїЅ ("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ")
 			reward_title 			= PlayerTitleId.TRUE_TEACHER,
-			reward_ship				= "Ship_Race5_L_ENGINEER_Rank5", -- добавить выдачу корабль (Waz'Got, 5 ранга)
-			--reward_premium_access	= true, -- -- НЕТ, это не "месяц Премиум-лицензии", это какаято древняя дичь, типа "пускать ли игрока в OW..."	(см. тикет SC-120396 и комментарий SC-37110#focus=Comments-4-392019.0-0) 
+			reward_ship				= "Ship_Race5_L_ENGINEER_Rank5", -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (Waz'Got, 5 пїЅпїЅпїЅпїЅпїЅ)
+			--reward_premium_access	= true, -- -- пїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅ "пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ", пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ OW..."	(пїЅпїЅ. пїЅпїЅпїЅпїЅпїЅ SC-120396 пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ SC-37110#focus=Comments-4-392019.0-0) 
 		},
 	}
 }
 
--- великое достижение на убийство пришельцев до релиза игры #43348
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ #43348
 Achievements[ ai.AchievementId.ALIENATED ] = 
 {
 	invisible_by_default = true,
@@ -3975,7 +3975,7 @@ Achievements[ ai.AchievementId.ALIENATED ] =
 	},
 }
 
--- Орден за вооружение
+-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.MEDALS_GROUP_1 ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -4035,7 +4035,7 @@ Achievements[ ai.AchievementId.MEDALS_GROUP_1 ] =
 }
 
 
--- Орден за пилотирование
+-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.MEDALS_GROUP_2 ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -4095,7 +4095,7 @@ Achievements[ ai.AchievementId.MEDALS_GROUP_2 ] =
 }
 
 
--- Орден за убийство
+-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.MEDALS_GROUP_3 ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -4155,7 +4155,7 @@ Achievements[ ai.AchievementId.MEDALS_GROUP_3 ] =
 }
 
 
--- Орден за захват
+-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.MEDALS_GROUP_4 ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -4215,7 +4215,7 @@ Achievements[ ai.AchievementId.MEDALS_GROUP_4 ] =
 }
 
 
--- Орден за захват
+-- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.MEDALS_GROUP_5 ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -4300,7 +4300,7 @@ Achievements[ ai.AchievementId.RAID_1_HARD ] =
 	numerical_conditions = 
 	{
 		{
-			-- сколько раз можно умереть в бою с боссом
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			comparison	= ai.Comparison.LESSER_OR_EQUAL,
 			value 		= 0,
 		},
@@ -4310,7 +4310,7 @@ Achievements[ ai.AchievementId.RAID_1_HARD ] =
 	{
 		{
 			points		= 30,
-			value 		= 1, -- сколько боев нужно провести с выполнением условия в numerical_conditions[1]
+			value 		= 1, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions[1]
 		},
 	},
 }
@@ -4325,7 +4325,7 @@ Achievements[ ai.AchievementId.RAID_1_IMMORTAL ] =
 	numerical_conditions = 
 	{
 		{
-			-- сколько раз можно умереть в бою с боссом
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			comparison	= ai.Comparison.LESSER_OR_EQUAL,
 			value 		= 0,
 		},
@@ -4335,7 +4335,7 @@ Achievements[ ai.AchievementId.RAID_1_IMMORTAL ] =
 	{
 		{
 			points		= 50,
-			value 		= 1, -- сколько боев нужно провести с выполнением условия в numerical_conditions[1]
+			value 		= 1, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions[1]
 			reward_title = PlayerTitleId.IMMORTAL,
 		},
 	},
@@ -4373,7 +4373,7 @@ Achievements[ ai.AchievementId.EFF_RATING ] =
 	},
 }
 
--- За контроль минимум одного сектора в старой БЗС #47016
+-- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ #47016
 Achievements[ ai.AchievementId.CONQUEROR_S2 ] = 
 {
 	--disabled			= true,
@@ -4392,7 +4392,7 @@ Achievements[ ai.AchievementId.CONQUEROR_S2 ] =
 }
 
 
--- За контроль максимального кол-ва секторов в БЗС, топ-3 корпораций. #47016
+-- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ, пїЅпїЅпїЅ-3 пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. #47016
 Achievements[ ai.AchievementId.CONQUEROR_S2_TOP ] = 
 {
 	--disabled			= true,
@@ -4411,7 +4411,7 @@ Achievements[ ai.AchievementId.CONQUEROR_S2_TOP ] =
 }
 
 
--- Всем игрокам в корпорациях, которые набрали больше 1000 очков влияния #47016
+-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ 1000 пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ #47016
 Achievements[ ai.AchievementId.INFLUENCE_S2 ] = 
 {
 	--disabled			= true,
@@ -4428,7 +4428,7 @@ Achievements[ ai.AchievementId.INFLUENCE_S2 ] =
 	},
 }
 
--- Всем игрокам в корпорациях, попавших в топ-10 лидерборда, по количеству очков влияния #47016
+-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ-10 пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ #47016
 Achievements[ ai.AchievementId.INFLUENCE_S2_TOP ] = 
 {
 	--disabled			= true,
@@ -4446,7 +4446,7 @@ Achievements[ ai.AchievementId.INFLUENCE_S2_TOP ] =
 	},
 }
 
--- достижение за доигранные в БзС бои. #47016
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ. #47016
 Achievements[ ai.AchievementId.CHALLENGER_S2 ] = 
 {
 	disabled			= true,
@@ -4464,7 +4464,7 @@ Achievements[ ai.AchievementId.CHALLENGER_S2 ] =
 	},
 }
 
--- достижение для дня валентина. #49272
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. #49272
 Achievements[ ai.AchievementId.CRUSHING ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -4473,7 +4473,7 @@ Achievements[ ai.AchievementId.CRUSHING ] =
 	numerical_conditions = 
 	{
 		{
-			-- за сколько секунд до смерти засчитывается (при ассисте)
+			-- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 			comparison	= ai.Comparison.LESSER_OR_EQUAL,
 			value 		= 3.0,
 		},
@@ -4505,7 +4505,7 @@ Achievements[ ai.AchievementId.CS_BUILDER ] =
 	},
 }
 
--- Достижение на выполнение ПвП-квестов "охота на мисс Саммер", в рамках летнего эвента. #53067
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ", пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ. #53067
 Achievements[ ai.AchievementId.SUMMER_PVP ] =
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -4536,7 +4536,7 @@ Achievements[ ai.AchievementId.SUMMER_PVP ] =
 	},
 }
 
--- Достижение на выполнение ПвЕ-квестов "охота на мисс Саммер", в рамках летнего эвента. #53067
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ", пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ. #53067
 Achievements[ ai.AchievementId.SUMMER_PVE ] =
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -4567,7 +4567,7 @@ Achievements[ ai.AchievementId.SUMMER_PVE ] =
 	},
 }
 
--- Достижение на выполнение ОВ-квестов "охота на мисс Саммер", в рамках летнего эвента. #53067
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ", пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ. #53067
 Achievements[ ai.AchievementId.SUMMER_OW ] =
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -4598,7 +4598,7 @@ Achievements[ ai.AchievementId.SUMMER_OW ] =
 	},
 }
 
--- Мета достижение за выполнение всех ПвП, ПвЕ и ОВ квестов "охота на мисс Саммер", в рамках летнего эвента. #53067
+-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ", пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ. #53067
 Achievements[ ai.AchievementId.SUMMER_META ] =
 {
 	value_type			= ai.AchievementValueType.LIST,
@@ -4623,7 +4623,7 @@ Achievements[ ai.AchievementId.SUMMER_META ] =
 	},
 }
 
--- достижение за прохождение ПвЕ-миссии на карте планет_вар. во время хеллоуинского эвента
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ_пїЅпїЅпїЅ. пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.PVE_PLANETWAR_WIN  ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -4644,7 +4644,7 @@ Achievements[ ai.AchievementId.LEAGUE_WIN_1  ] =
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
 	category			= "GREAT",
-	disabled			= true, --отключил в связи с окончанием тестового сезона лиг
+	disabled			= true, --пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 	invisible_by_default = true,
 
 	ranks = 
@@ -4660,7 +4660,7 @@ Achievements[ ai.AchievementId.LEAGUE_WIN_2  ] =
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
 	category			= "GREAT",
-	disabled			= true, --отключил в связи с окончанием тестового сезона лиг
+	disabled			= true, --пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 	invisible_by_default = true,
 
 	ranks = 
@@ -4672,7 +4672,7 @@ Achievements[ ai.AchievementId.LEAGUE_WIN_2  ] =
 	},
 }
 
--- достижение НГ эвента, за 7 квестов на килл агентов в ПвЕ-миссии
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ 7 пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.NY_QUEST_1 ] = 
 {
 	value_type			= ai.AchievementValueType.LIST,
@@ -4700,7 +4700,7 @@ Achievements[ ai.AchievementId.NY_QUEST_1 ] =
 	},
 }
 
--- достижение НГ эвента, за 4 квеста на карте с упавшим дредноутом.
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ 4 пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 Achievements[ ai.AchievementId.NY_QUEST_2 ] = 
 {
 	value_type			= ai.AchievementValueType.LIST,
@@ -4725,7 +4725,7 @@ Achievements[ ai.AchievementId.NY_QUEST_2 ] =
 	},
 }
 
--- достижение НГ эвента, за 2 квеста на пролет по точкам в открытом мире
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ 2 пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.NY_QUEST_3 ] = 
 {
 	value_type			= ai.AchievementValueType.LIST,
@@ -4748,7 +4748,7 @@ Achievements[ ai.AchievementId.NY_QUEST_3 ] =
 	},
 }
 
--- достижение НГ эвента, за 1 победу на карте da_deathstar
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ 1 пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ da_deathstar
 Achievements[ ai.AchievementId.NY_QUEST_4 ] = 
 {
 	value_type			= ai.AchievementValueType.LIST,
@@ -4773,7 +4773,7 @@ Achievements[ ai.AchievementId.NY_QUEST_4 ] =
 	},
 }
 
--- достижение НГ эвента, за выполнение поручения в фриспейсе
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.NY_QUEST_5 ] = 
 {
 	value_type			= ai.AchievementValueType.LIST,
@@ -4799,7 +4799,7 @@ Achievements[ ai.AchievementId.NY_QUEST_5 ] =
 	},
 }
 
--- достижение НГ эвента, за убийство агентов мисс саммер
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.NY_QUEST_6 ] = 
 {
 	value_type			= ai.AchievementValueType.LIST,
@@ -4827,7 +4827,7 @@ Achievements[ ai.AchievementId.NY_QUEST_6 ] =
 	},
 }
 
--- мета достижение за выполнение всех достижений нового года.
+-- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ.
 Achievements[ ai.AchievementId.NY_META ] = 
 {
 	value_type			= ai.AchievementValueType.LIST,
@@ -4837,7 +4837,7 @@ Achievements[ ai.AchievementId.NY_META ] =
 	parts = 
 	{
 		ai.AchievementId.NY_QUEST_1,
-		--ai.AchievementId.NY_QUEST_2, выключил достижение из мета ачивки, т.к. тяжело получить казуалам.
+		--ai.AchievementId.NY_QUEST_2, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅ.пїЅ. пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 		ai.AchievementId.NY_QUEST_3,
 		ai.AchievementId.NY_QUEST_4,
 		ai.AchievementId.NY_QUEST_5,
@@ -4856,7 +4856,7 @@ Achievements[ ai.AchievementId.NY_META ] =
 }
 
 
--- достижение на выживание эсминца в победном бою.
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ.
 Achievements[ ai.AchievementId.DESTROYER_ALIVE ] =
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -4874,7 +4874,7 @@ Achievements[ ai.AchievementId.DESTROYER_ALIVE ] =
 	},
 }
 
--- достижение на убийство кораблей на эсминце
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.DESTROYER_KILLS ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -4916,7 +4916,7 @@ Achievements[ ai.AchievementId.DESTROYER_KILLS ] =
 	},
 }
 
--- одержите победы на эсминце
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.DESTROYER_WINS ] = 
 {
 	category			= "SHIPS",
@@ -4949,7 +4949,7 @@ Achievements[ ai.AchievementId.DESTROYER_WINS ] =
 	},
 }
 
--- убейте вражеские эсминцы, пилотируя свой
+-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.DESTROYER_KILL_DESTROYER ] = 
 {
 	category			= "SHIPS",
@@ -4980,7 +4980,7 @@ Achievements[ ai.AchievementId.DESTROYER_KILL_DESTROYER ] =
 	},
 }
 
--- получите эсминец
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.SHIPS_HUGE ] = 
 {
 	category			= "SHIPS",
@@ -5006,7 +5006,7 @@ Achievements[ ai.AchievementId.SHIPS_HUGE ] =
 	},
 }
 
--- нанесите Х урона пилотируя эсминец
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.DESTROYER_DAMAGE ] = 
 {
 	category			= "SHIPS",
@@ -5037,7 +5037,7 @@ Achievements[ ai.AchievementId.DESTROYER_DAMAGE ] =
 	},
 }
 
--- пройдите спецоперацию на эсминце. 
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ. 
 Achievements[ ai.AchievementId.DESTROYER_RAID ] = 
 {
 	category			= "SHIPS",
@@ -5053,7 +5053,7 @@ Achievements[ ai.AchievementId.DESTROYER_RAID ] =
 	},
 }
 
--- прокачайте синергию у эсминцев.
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 Achievements[ ai.AchievementId.DESTROYER_SYNERGETIC ] = 
 {
 	category			= "SHIPS",
@@ -5079,7 +5079,7 @@ Achievements[ ai.AchievementId.DESTROYER_SYNERGETIC ] =
 	},
 }
 
--- уничтожьте Х кораблей чужих в опенспейсе летая на эсминце решили отключить данный тип ачивок.
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ.
 Achievements[ ai.AchievementId.DESTROYER_ALIEN_KILLER ] = 
 {
 	disabled			= true,
@@ -5117,7 +5117,7 @@ Achievements[ ai.AchievementId.DESTROYER_ALIEN_KILLER ] =
 	},
 }
 
--- Ачивка за первое место в сезоне Лиг
+-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 Achievements[ ai.AchievementId.LEAGUE_1PLACE ]= 
 {
 
@@ -5134,7 +5134,7 @@ Achievements[ ai.AchievementId.LEAGUE_1PLACE ]=
 	},
 }
 
--- Ачивка за второе место в сезоне Лиг
+-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 Achievements[ ai.AchievementId.LEAGUE_2PLACE ]= 
 {
 
@@ -5151,7 +5151,7 @@ Achievements[ ai.AchievementId.LEAGUE_2PLACE ]=
 	},
 }
 
--- Ачивка за третье место в сезоне Лиг
+-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 Achievements[ ai.AchievementId.LEAGUE_3PLACE ]= 
 {
 
@@ -5169,7 +5169,7 @@ Achievements[ ai.AchievementId.LEAGUE_3PLACE ]=
 	},
 }
 
--- Ачивка за выход в плейофф Лиг
+-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 Achievements[ ai.AchievementId.LEAGUE_TOPN ]= 
 {
 
@@ -5180,7 +5180,7 @@ Achievements[ ai.AchievementId.LEAGUE_TOPN ]=
 		numerical_conditions = 
 	{
 		{
-			-- с первого по какое место в лидерборде выдается ачивка
+			-- пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			comparison	= ai.Comparison.LESSER_OR_EQUAL,
 			value 		= 8,
 		},
@@ -5197,7 +5197,7 @@ Achievements[ ai.AchievementId.LEAGUE_TOPN ]=
 	},
 }
 
--- Великое достижение за участие в тестовом сезоне Лиг
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 Achievements[ ai.AchievementId.LEAGUE_PLAYED ]= 
 {
 
@@ -5215,7 +5215,7 @@ Achievements[ ai.AchievementId.LEAGUE_PLAYED ]=
 	},
 }
 
---Достижения за год регистрации на юбилей ск 5 лет
+--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 5 пїЅпїЅпїЅ
 
 Achievements[ ai.AchievementId.OLDFAG_2012 ]= 
 {
@@ -5325,7 +5325,7 @@ Achievements[ ai.AchievementId.OLDFAG_2017 ]=
 	},
 }
 
---Достижения за год регистрации на юбилей ск 10 лет
+--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 10 пїЅпїЅпїЅ
 
 Achievements[ ai.AchievementId.ANNIVERSARY_10Y_2012 ]= 
 {
@@ -5417,7 +5417,7 @@ Achievements[ ai.AchievementId.ANNIVERSARY_10Y_2022 ]=
 	},
 }
 
--- достижение для дня валентина для корабля Thar'ga #0072619
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ Thar'ga #0072619
 Achievements[ ai.AchievementId.CRUSHING_SHIP ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -5427,7 +5427,7 @@ Achievements[ ai.AchievementId.CRUSHING_SHIP ] =
 	numerical_conditions = 
 	{
 		{
-			-- за сколько секунд до смерти засчитывается (при ассисте)
+			-- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
 			comparison			= ai.Comparison.LESSER_OR_EQUAL,
 			value 				= 3.0,
 		},
@@ -5442,7 +5442,7 @@ Achievements[ ai.AchievementId.CRUSHING_SHIP ] =
 	},
 }
 
--- #0088986: Добавить вознаграждение за получение высоких рангов аккаунта
+-- #0088986: пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.ACCOUNT_RANK ] =
 {
 	value_type			= ai.AchievementValueType.HIGHEST,
@@ -5470,7 +5470,7 @@ Achievements[ ai.AchievementId.ACCOUNT_RANK ] =
 	},
 }
 
--- #0095978: Футбол 2: сделать ачивмент за победы в футболе
+-- #0095978: пїЅпїЅпїЅпїЅпїЅпїЅ 2: пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.FOOTBALL_CHAMPION ] =
 {
     value_type = ai.AchievementValueType.CUMULATIVE,
@@ -5487,7 +5487,7 @@ Achievements[ ai.AchievementId.FOOTBALL_CHAMPION ] =
 }
 
 
--- сколько миссий в бесконечной пве поднято до 2-го уровня
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 2-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.UNLIM_PVE_MISSION_LEVEL_1 ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -5497,7 +5497,7 @@ Achievements[ ai.AchievementId.UNLIM_PVE_MISSION_LEVEL_1 ] =
 	numerical_conditions = 
 	{
 		{
-			-- до этого значения нужно поднять уровень миссии
+			-- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
 			value 		= 2,
 		},
@@ -5506,7 +5506,7 @@ Achievements[ ai.AchievementId.UNLIM_PVE_MISSION_LEVEL_1 ] =
 	ranks = 
 	{
 		{
-			value 		= 1,	-- сколько миссий нужно поднять до уровня из условия в numerical_conditions
+			value 		= 1,	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions
 			points		= 5,
 		},
 		
@@ -5528,7 +5528,7 @@ Achievements[ ai.AchievementId.UNLIM_PVE_MISSION_LEVEL_1 ] =
 }
 
 
--- сколько миссий в бесконечной пве поднято до 10-го уровня
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 10-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.UNLIM_PVE_MISSION_LEVEL_2 ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -5539,14 +5539,14 @@ Achievements[ ai.AchievementId.UNLIM_PVE_MISSION_LEVEL_2 ] =
 	{
 		{
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
-			value 		= 10,	-- до этого значения нужно поднять уровень миссии
+			value 		= 10,	-- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		},
 	},
 	
 	ranks = 
 	{
 		{
-			value 		= 1,	-- сколько миссий нужно поднять до уровня из условия в numerical_conditions
+			value 		= 1,	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions
 			points		= 5,
 		},
 		
@@ -5567,7 +5567,7 @@ Achievements[ ai.AchievementId.UNLIM_PVE_MISSION_LEVEL_2 ] =
 	},
 }
 
--- сколько миссий в бесконечной пве поднято до 20-го уровня
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 20-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.UNLIM_PVE_MISSION_LEVEL_3 ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -5578,14 +5578,14 @@ Achievements[ ai.AchievementId.UNLIM_PVE_MISSION_LEVEL_3 ] =
 	{
 		{
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
-			value 		= 20,	-- до этого значения нужно поднять уровень миссии
+			value 		= 20,	-- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		},
 	},
 	
 	ranks = 
 	{
 		{
-			value 		= 1,	-- сколько миссий нужно поднять до уровня из условия в numerical_conditions
+			value 		= 1,	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions
 			points		= 5,
 		},
 		
@@ -5606,7 +5606,7 @@ Achievements[ ai.AchievementId.UNLIM_PVE_MISSION_LEVEL_3 ] =
 	},
 }
 
--- сколько миссий в бесконечной пве поднято до 30-го уровня
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 30-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.UNLIM_PVE_MISSION_LEVEL_4 ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -5617,14 +5617,14 @@ Achievements[ ai.AchievementId.UNLIM_PVE_MISSION_LEVEL_4 ] =
 	{
 		{
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
-			value 		= 30,	-- до этого значения нужно поднять уровень миссии
+			value 		= 30,	-- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		},
 	},
 	
 	ranks = 
 	{
 		{
-			value 		= 1,	-- сколько миссий нужно поднять до уровня из условия в numerical_conditions
+			value 		= 1,	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions
 			points		= 5,
 		},
 		
@@ -5645,7 +5645,7 @@ Achievements[ ai.AchievementId.UNLIM_PVE_MISSION_LEVEL_4 ] =
 	},
 }
 
--- сколько миссий в бесконечной пве поднято до 40-го уровня
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 40-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.UNLIM_PVE_MISSION_LEVEL_5 ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -5656,14 +5656,14 @@ Achievements[ ai.AchievementId.UNLIM_PVE_MISSION_LEVEL_5 ] =
 	{
 		{
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
-			value 		= 40,	-- до этого значения нужно поднять уровень миссии
+			value 		= 40,	-- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		},
 	},
 	
 	ranks = 
 	{
 		{
-			value 		= 1,	-- сколько миссий нужно поднять до уровня из условия в numerical_conditions
+			value 		= 1,	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions
 			points		= 5,
 		},
 		
@@ -5684,7 +5684,7 @@ Achievements[ ai.AchievementId.UNLIM_PVE_MISSION_LEVEL_5 ] =
 	},
 }
 
--- сколько миссий в бесконечной пве поднято до 50-го уровня
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 50-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.UNLIM_PVE_MISSION_LEVEL_6 ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -5695,14 +5695,14 @@ Achievements[ ai.AchievementId.UNLIM_PVE_MISSION_LEVEL_6 ] =
 	{
 		{
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
-			value 		= 50,	-- до этого значения нужно поднять уровень миссии
+			value 		= 50,	-- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		},
 	},
 	
 	ranks = 
 	{
 		{
-			value 		= 1,	-- сколько миссий нужно поднять до уровня из условия в numerical_conditions
+			value 		= 1,	-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions
 			points		= 5,
 		},
 		
@@ -5723,7 +5723,7 @@ Achievements[ ai.AchievementId.UNLIM_PVE_MISSION_LEVEL_6 ] =
 	},
 }
 
--- до какого уровня прокачан бафф 1 игрока в бесконечной пве
+-- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ 1 пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 Achievements[ ai.AchievementId.UNLIM_PVE_PLAYER_LEVEL_1 ] = 
 {
 	value_type			= ai.AchievementValueType.HIGHEST,
@@ -5733,7 +5733,7 @@ Achievements[ ai.AchievementId.UNLIM_PVE_PLAYER_LEVEL_1 ] =
 	ranks = 
 	{
 		{
-			value 		= 5,	-- до какого уровня надо прокачать бафф
+			value 		= 5,	-- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 			points		= 5,
 		},
 		
@@ -5769,7 +5769,7 @@ Achievements[ ai.AchievementId.UNLIM_PVE_PLAYER_LEVEL_1 ] =
 	},
 }
 
--- до какого уровня прокачан бафф 2 игрока в бесконечной пве
+-- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ 2 пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 Achievements[ ai.AchievementId.UNLIM_PVE_PLAYER_LEVEL_2 ] = 
 {
 	value_type			= ai.AchievementValueType.HIGHEST,
@@ -5779,7 +5779,7 @@ Achievements[ ai.AchievementId.UNLIM_PVE_PLAYER_LEVEL_2 ] =
 	ranks = 
 	{
 		{
-			value 		= 5,	-- до какого уровня надо прокачать бафф
+			value 		= 5,	-- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 			points		= 5,
 		},
 		
@@ -5824,7 +5824,7 @@ Achievements[ ai.AchievementId.OAA_KILL_TARGET ] =
 	ranks = 
 	{
 		{
-			value 		= 5,	-- до какого уровня надо прокачать бафф
+			value 		= 5,	-- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 			points		= 5,
 		},
 		
@@ -5854,7 +5854,7 @@ Achievements[ ai.AchievementId.OAA_KILL_HUNTERS ] =
 	ranks = 
 	{
 		{
-			value 		= 5,	-- до какого уровня надо прокачать бафф
+			value 		= 5,	-- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 			points		= 5,
 		},
 		
@@ -5884,7 +5884,7 @@ Achievements[ ai.AchievementId.OAA_KILL_BOSS ] =
 	ranks = 
 	{
 		{
-			value 		= 5,	-- до какого уровня надо прокачать бафф
+			value 		= 5,	-- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 			points		= 5,
 		},
 		
@@ -5914,7 +5914,7 @@ Achievements[ ai.AchievementId.OAA_PROTECT_TARGET ] =
 	ranks = 
 	{
 		{
-			value 		= 5,	-- до какого уровня надо прокачать бафф
+			value 		= 5,	-- пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 			points		= 5,
 		},
 		
@@ -5935,7 +5935,7 @@ Achievements[ ai.AchievementId.OAA_PROTECT_TARGET ] =
 	},
 }
 
--- #0110211: Сделать ачивку на голодные игры.
+-- #0110211: пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ.
 Achievements[ ai.AchievementId.HUNGER_GAMES_CHAMPION ] =
 {
     value_type = ai.AchievementValueType.CUMULATIVE,
@@ -5951,7 +5951,7 @@ Achievements[ ai.AchievementId.HUNGER_GAMES_CHAMPION ] =
     },
 }
 
--- Достигнут максимальный уровень на этапе 1 в событии BattlePass
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ 1 пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ BattlePass
 Achievements[ ai.AchievementId.BATTLE_PASS_STAGE_1 ] =
 {
     value_type = ai.AchievementValueType.HIGHEST,
@@ -5966,7 +5966,7 @@ Achievements[ ai.AchievementId.BATTLE_PASS_STAGE_1 ] =
     },
 }
 
--- Достигнут максимальный уровень на этапе 2 в событии BattlePass
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ 2 пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ BattlePass
 Achievements[ ai.AchievementId.BATTLE_PASS_STAGE_2 ] =
 {
     value_type = ai.AchievementValueType.HIGHEST,
@@ -5981,7 +5981,7 @@ Achievements[ ai.AchievementId.BATTLE_PASS_STAGE_2 ] =
     },
 }
 
--- Достигнут максимальный уровень на этапе 3 в событии BattlePass
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ 3 пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ BattlePass
 Achievements[ ai.AchievementId.BATTLE_PASS_STAGE_3 ] =
 {
     value_type = ai.AchievementValueType.HIGHEST,
@@ -5997,7 +5997,7 @@ Achievements[ ai.AchievementId.BATTLE_PASS_STAGE_3 ] =
 }
 
 
--- максимальная пройденная волна в волновой пве
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 Achievements[ ai.AchievementId.WAVE_PVE_MAX_WAVE_1 ] =
 {
 	value_type = ai.AchievementValueType.HIGHEST,
@@ -6007,13 +6007,13 @@ Achievements[ ai.AchievementId.WAVE_PVE_MAX_WAVE_1 ] =
 	ranks =
 	{
 		{
-			value = 10,	-- цель - пройти эту волну
+			value = 10,	-- пїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			points = 5,
 		},
 	},
 }
 
--- максимальная пройденная волна в волновой пве
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 Achievements[ ai.AchievementId.WAVE_PVE_MAX_WAVE_2 ] =
 {
 	value_type = ai.AchievementValueType.HIGHEST,
@@ -6023,13 +6023,13 @@ Achievements[ ai.AchievementId.WAVE_PVE_MAX_WAVE_2 ] =
 	ranks =
 	{
 		{
-			value = 20, -- цель - пройти эту волну
+			value = 20, -- пїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			points = 5,
 		},
 	},
 }
 
--- максимальная пройденная волна в волновой пве
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 Achievements[ ai.AchievementId.WAVE_PVE_MAX_WAVE_3 ] =
 {
 	value_type = ai.AchievementValueType.HIGHEST,
@@ -6039,13 +6039,13 @@ Achievements[ ai.AchievementId.WAVE_PVE_MAX_WAVE_3 ] =
 	ranks =
 	{
 		{
-			value = 30, -- цель - пройти эту волну
+			value = 30, -- пїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			points = 5,
 		},
 	},
 }
 
--- максимальная пройденная волна в волновой пве
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 Achievements[ ai.AchievementId.WAVE_PVE_MAX_WAVE_4 ] =
 {
 	value_type = ai.AchievementValueType.HIGHEST,
@@ -6055,13 +6055,13 @@ Achievements[ ai.AchievementId.WAVE_PVE_MAX_WAVE_4 ] =
 	ranks =
 	{
 		{
-			value = 40, -- цель - пройти эту волну
+			value = 40, -- пїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			points = 5,
 		},
 	},
 }
 
--- максимальная пройденная волна в волновой пве
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 Achievements[ ai.AchievementId.WAVE_PVE_MAX_WAVE_5 ] =
 {
 	value_type = ai.AchievementValueType.HIGHEST,
@@ -6071,13 +6071,13 @@ Achievements[ ai.AchievementId.WAVE_PVE_MAX_WAVE_5 ] =
 	ranks =
 	{
 		{
-			value = 50, -- цель - пройти эту волну
+			value = 50, -- пїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 			points = 10,
 		},
 	},
 }
 
--- достижение за апрельскую потасовку
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Achievements[ ai.AchievementId.ATDM_KILLS ] = 
 {
 	value_type			= ai.AchievementValueType.CUMULATIVE,
@@ -6112,13 +6112,13 @@ Achievements[ ai.AchievementId.APRIL_CTRL_CAPTURE_VP ] =
 	numerical_conditions = 
 	{
 		{
-			-- сколько процентов маяка должен игрок "снять", чтобы захват засчитался
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅ", пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
 			value 		= 0.3,
 		},
 		
 		{
-			-- сколько маяков нужно захватить описанным в numerical_conditions[1] способом
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions[1] пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			comparison	= ai.Comparison.GREATER_OR_EQUAL,
 			value 		= 1,
 		},
@@ -6128,15 +6128,15 @@ Achievements[ ai.AchievementId.APRIL_CTRL_CAPTURE_VP ] =
 	{
 		{
 			points		= 10,
-			value 		= 10, -- сколько раз нужно выполнить условие в numerical_conditions[2]
+			value 		= 10, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions[2]
 		},
 		{
 			points		= 20,
-			value 		= 30, -- сколько раз нужно выполнить условие в numerical_conditions[2]
+			value 		= 30, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions[2]
 		},
 		{
 			points		= 30,
-			value 		= 100, -- сколько раз нужно выполнить условие в numerical_conditions[2]
+			value 		= 100, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ numerical_conditions[2]
 		},
 	},
 }
@@ -6282,17 +6282,17 @@ Achievements[ ai.AchievementId.CLOSE_DISTANCE_WIN ] =
 	},
 }
 
--- дредноуты SC-111587
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ SC-111587
 local BFS = {
-	BFS_WIN				= {2,10,50,250,1000,5000}, -- победа в завоевании, прогресс на 1
-	BFS_DIVERSANT		= {2,10,50,250,1000,5000}, -- захват охладителя/командной рубки/эмиттера щита, прогресс на 1;
-	BFS_BOMBER			= {2,10,50,250,1000,5000}, -- заложить бомбу на вражеском дредноуте, прогресс на 1;
-	BFS_ANTI_TORPEDO	= {10,100,1000,10000}, -- сбить торпеду, прогресс на 1;
-	BFS_EARN_PRESSURE	= {1000,10000,100000,1000000,10000000}, -- получение индивидуальных очков влияния, прогресс на количество очков;
-	BFS_KILL_STUFF		= {10,100,1000,10000}, -- уничтожение всякого убиваемого на дредноуте, за что дают очки захвата (кроме туррелей), прогресс на 1;
-	BFS_KILL_TURRET		= {10,100,1000,10000}, -- уничтожение туррели, прогресс на 1;
-	BFS_KILL_PLAYER		= {2,10,100,1000,10000}, -- убийство игрока, прогресс на 1;
-	BFS_KILL_DRONE		= {10,100,1000,10000}, -- убийство дрона, прогресс на 1;
+	BFS_WIN				= {2,10,50,250,1000,5000}, -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 1
+	BFS_DIVERSANT		= {2,10,50,250,1000,5000}, -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 1;
+	BFS_BOMBER			= {2,10,50,250,1000,5000}, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 1;
+	BFS_ANTI_TORPEDO	= {10,100,1000,10000}, -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 1;
+	BFS_EARN_PRESSURE	= {1000,10000,100000,1000000,10000000}, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ;
+	BFS_KILL_STUFF		= {10,100,1000,10000}, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ), пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 1;
+	BFS_KILL_TURRET		= {10,100,1000,10000}, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 1;
+	BFS_KILL_PLAYER		= {2,10,100,1000,10000}, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 1;
+	BFS_KILL_DRONE		= {10,100,1000,10000}, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 1;
 }
 
 for aname, a in pairs(BFS) do
@@ -6314,13 +6314,13 @@ for aname, a in pairs(BFS) do
 	end
 end
 
--- Порталы SC-111587
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ SC-111587
 local ARENA = {
-	ARENA_WIN			= {2,10,50,250,1000,5000}, -- победа в порталах, прогресс на 1
-	ARENA_EARN_PRESSURE = {1000,10000,100000,1000000,10000000}, -- получение индивидуальных очков влияния, прогресс на количество очков;
-	ARENA_CAPTURE_VP	= {2,10,50,250,1000,5000}, -- захват маяки, прогресс на 1;
-	ARENA_KILL_PLAYER	= {2,10,100,1000,10000}, -- убийство игрока, прогресс на 1;
-	ARENA_KILL_DRONE	= {10,100,1000,10000}, -- уничтожение охранного дрона, прогресс на 1;
+	ARENA_WIN			= {2,10,50,250,1000,5000}, -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 1
+	ARENA_EARN_PRESSURE = {1000,10000,100000,1000000,10000000}, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ;
+	ARENA_CAPTURE_VP	= {2,10,50,250,1000,5000}, -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 1;
+	ARENA_KILL_PLAYER	= {2,10,100,1000,10000}, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 1;
+	ARENA_KILL_DRONE	= {10,100,1000,10000}, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 1;
 }
 
 for aname, a in pairs(ARENA) do

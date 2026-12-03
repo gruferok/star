@@ -1,6 +1,6 @@
-Def.Ship1_GTDMBrawl = -- ударка
+Def.Ship1_GTDMBrawl = -- пїЅпїЅпїЅпїЅпїЅпїЅ
 {
-	inherit = "Ship_Race1_M_T5_Premium", -- Штурмовик ударный Империи Spark, R15, "золотой" 
+	inherit = "Ship_Race1_M_T5_Premium", -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ Spark, R15, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ" 
 	storeItemId = 0,
 	energy_max_mul		= 0.25,
 	energy_regen_mul	= 0.25,
@@ -73,7 +73,7 @@ Def.Ship1_GTDMBrawl = -- ударка
     },
 
     default_rocket_munition = "SpaceMissile_Kinetic_T5_Mk3",
-	munition = { --?? работает ли?
+	munition = { --?? пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ?
 		[ ai.MunitionBayType.MBT_PRIMARY ] = "WeaponMod_LaserUp1_Basic_T5_Mk3",
 		[ ai.MunitionBayType.MBT_SECONDARY ] = "SpaceMissile_Kinetic_T5_Mk3",
 	},
@@ -85,9 +85,9 @@ Def.Ship1_GTDMBrawl = -- ударка
 --    ship_name = "Ship_Football",
 }
 
-Def.Ship2_GTDMBrawl = -- дальнобой
+Def.Ship2_GTDMBrawl = -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 {
-    inherit = "Ship_Race1_L_T5_Premium", -- Фрегат дальнобойный Империи Black Dragon, R15, "золотой"
+    inherit = "Ship_Race1_L_T5_Premium", -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ Black Dragon, R15, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
 	storeItemId = 0,
 	energy_max_mul		= 0.25,
 	energy_regen_mul	= 0.25,
@@ -126,15 +126,15 @@ Def.Ship2_GTDMBrawl = -- дальнобой
     },
 
     default_rocket_munition = "SpaceMissile_MineField_T5_Mk3",
-	munition = { --?? работает ли?
+	munition = { --?? пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ?
 		[ ai.MunitionBayType.MBT_PRIMARY ] = "WeaponMod_LaserFocus_Basic_T5_Mk3",
 		[ ai.MunitionBayType.MBT_SECONDARY ] = "SpaceMissile_MineField_T5_Epic",
 	},
 }
 
-Def.Ship3_GTDMBrawl = -- дивер
+Def.Ship3_GTDMBrawl = -- пїЅпїЅпїЅпїЅпїЅ
 {
-    inherit = "Ship_Race3_S_T5_Premium", -- Перехватчик диверсии Федерации Golden Eagle, R15, "золотой"
+    inherit = "Ship_Race3_S_T5_Premium", -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ Golden Eagle, R15, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
     storeItemId = 0,
 	energy_max_mul		= 0.25,
 	energy_regen_mul	= 0.25,
@@ -176,15 +176,15 @@ Def.Ship3_GTDMBrawl = -- дивер
     },
 
     default_rocket_munition = "SpaceMissile_AAMKin_T5_Mk3",
-	munition = { --?? работает ли?
+	munition = { --?? пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ?
 		[ ai.MunitionBayType.MBT_PRIMARY ] = "WeaponMod_PlasmaSupernova_Basic_T5_Mk3",
 		[ ai.MunitionBayType.MBT_SECONDARY ] = "SpaceMissile_AAMKin_T3_Mk3",
 	},
 }
 
-Def.Ship4_GTDMBrawl = -- прикрыван
+Def.Ship4_GTDMBrawl = -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 {
-    inherit = "Ship_Race2_L_T5_Premium", -- Фрегат прикрытия Иерихона Patriarch, R15, "золотой"
+    inherit = "Ship_Race2_L_T5_Premium", -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ Patriarch, R15, "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ"
     storeItemId = 0,
 	energy_max_mul		= 0.25,
 	energy_regen_mul	= 0.25,
@@ -224,27 +224,27 @@ Def.Ship4_GTDMBrawl = -- прикрыван
     },
 
     default_rocket_munition = "SpaceMissile_Torpedo_T5_Mk3",
-	munition = { --?? работает ли?
+	munition = { --?? пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ?
 		[ ai.MunitionBayType.MBT_PRIMARY ] = "WeaponMod_PlasmaFast_Basic_T5_Mk3",
 		[ ai.MunitionBayType.MBT_SECONDARY ] = "SpaceMissile_Torpedo_T5_Mk3",
 	},
 }
 
--- Корабли для обновлённой потасовки "ПРОМО-ВЫЖИВАНИЕ" (с осени 2024: BP17 - AUT24)
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ" (пїЅ пїЅпїЅпїЅпїЅпїЅ 2024: BP17 - AUT24)
 
-Def.ShipS_GTDMBrawl = -- Перехватчик
+Def.ShipS_GTDMBrawl = -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 {
-	inherit = "Ship_UFOBall_Brawl", -- КРАСНЫЙ ШАР Apeiron. 
+	inherit = "Ship_UFOBall_Brawl", -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ Apeiron. 
 	engine_grades=designers.engine_m_ufoballR,
     storeItemId = 0,
 	ship_name = "ShipS_GTDMBrawl",
------- Настраиваемыче параметры корабля (НАЧАЛО БЛОКА)	
+------ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ)	
 
 	--hull_health         = 20000,
     --shield_max          = 500,
     --energy_max          = 200,
 	
-	vision_radius_mul	= 0.5, -- увеличена дальность радаров +50%
+	vision_radius_mul	= 0.5, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ +50%
     --max_speed           = 10,
     --deceleration        = 0.5,
     --decel_afterburning  = 8,
@@ -275,7 +275,7 @@ Def.ShipS_GTDMBrawl = -- Перехватчик
     --hull_regen          = 1000,
     --shield_regen        = 50,	
 
------- Настраиваемыче параметры корабля (КОНЕЦ БЛОКА)		
+------ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ)		
 
     default_modules =
     {
@@ -297,7 +297,7 @@ Def.ShipS_GTDMBrawl = -- Перехватчик
 		--[ ai.SpaceShipModuleSlot.SHIELD_MOD_02 ]	= "ModulePassive_ResistShldThermal_T5_Rel",
 		--[ ai.SpaceShipModuleSlot.SHIELD_MOD_03 ]	= "Module_JerichoShld_T5_Rel",
 
-		--[ ai.SpaceShipModuleSlot.CAPACITOR ]	= "Module_TestDestructible", -- этот модуль не включается, тестовый
+		--[ ai.SpaceShipModuleSlot.CAPACITOR ]	= "Module_TestDestructible", -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		--[ ai.SpaceShipModuleSlot.CAPACITOR_MOD_01 ]	= "ModulePassive_EmergencyBarrier_T5_Rel",
 		--[ ai.SpaceShipModuleSlot.CAPACITOR_MOD_02 ]	= "ModulePassive_WeaponCoolant_T5_Rel",
 		--[ ai.SpaceShipModuleSlot.CAPACITOR_MOD_03 ]	= "Module_CmplxBatt_T5_Epic",
@@ -312,44 +312,44 @@ Def.ShipS_GTDMBrawl = -- Перехватчик
     },
 
     default_rocket_munition = "SpaceMissile_GravyBlock_BRAWL",
-	munition = { --?? работает ли?
+	munition = { --?? пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ?
 		[ ai.MunitionBayType.MBT_PRIMARY ] = "WeaponMod_LaserUp1_Basic_T5_Mk3",
 		[ ai.MunitionBayType.MBT_SECONDARY ] = "SpaceMissile_GravyBlock_BRAWL",
 	},
 
------- Персонализация корабля, если нужна (НАЧАЛО БЛОКА)
+------ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ)
 
 --    use_team_skin = true,
 --    mark_effect =  { s1 = "particles/gadget/football/football_mark_blue", s2 = "particles/gadget/football/football_mark_red", },--Effects_Mark,--"particles/gadget/football/football_mark_blue",
 --    mark_effect_offset = 5,
 	
-	default_custom_elements = -- краски корабля
+	default_custom_elements = -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	{		
 	 [ ai.VesselCustomSlot.MATERIAL_0 	] 	= "Default_Craft_r1_3",
 	 [ ai.VesselCustomSlot.MATERIAL_1 	] 	= "Matt_Red01",
 	 [ ai.VesselCustomSlot.MATERIAL_2 	] 	= "Default_specialships_shipball_b1",
 	}, 	
     ship_name = "Ship_UFOBall_RED",
-	hangarIco="Ship_UFOBall_RED", -- Иконка в ангаре и окне выбора кораблей, 125х73
-	hangarIcoSmall="Ship_UFOBall_RED_small" -- Mалая иконка в списке кораблей в боях, 33х26	
+	hangarIco="Ship_UFOBall_RED", -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, 125пїЅ73
+	hangarIcoSmall="Ship_UFOBall_RED_small" -- MпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ, 33пїЅ26	
 
------- Персонализация корабля, если нужна (КОНЕЦ БЛОКА)	
+------ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ)	
 
 }
 
-Def.ShipM_GTDMBrawl = -- Штурмовик 
+Def.ShipM_GTDMBrawl = -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 
 {
-	inherit = "Ship_UFOBall_Brawl", -- СИНИЙ ШАР Apeiron  
+	inherit = "Ship_UFOBall_Brawl", -- пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ Apeiron  
 	storeItemId = 0,
 	engine_grades=designers.engine_m_ufoballB,
 	ship_name = "ShipM_GTDMBrawl",
------- Настраиваемыче параметры корабля (НАЧАЛО БЛОКА)	
+------ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ)	
 
 	--hull_health         = 20000,
     --shield_max          = 500,
     --energy_max          = 200,
 	
-	vision_radius_mul	= 0.5, -- увеличена дальность радаров +50%
+	vision_radius_mul	= 0.5, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ +50%
     --max_speed           = 10,
     --deceleration        = 0.5,
     --decel_afterburning  = 8,
@@ -380,7 +380,7 @@ Def.ShipM_GTDMBrawl = -- Штурмовик
     --hull_regen          = 1000,
     --shield_regen        = 50,	
 
------- Настраиваемыче параметры корабля (КОНЕЦ БЛОКА)		
+------ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ)		
 
     default_modules =
     {
@@ -402,7 +402,7 @@ Def.ShipM_GTDMBrawl = -- Штурмовик
 		--[ ai.SpaceShipModuleSlot.SHIELD_MOD_02 ]	= "Module_UballShield_T5_Epic",
 		--[ ai.SpaceShipModuleSlot.SHIELD_MOD_03 ]	= "Module_AdaptiveForceField_T3_Mk3",
 
-		--[ ai.SpaceShipModuleSlot.CAPACITOR ]	= "Module_TestDestructible", -- этот модуль не включается, тестовый
+		--[ ai.SpaceShipModuleSlot.CAPACITOR ]	= "Module_TestDestructible", -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		--[ ai.SpaceShipModuleSlot.CAPACITOR_MOD_01 ]	= "Module_AtlantaCapWeap_T5_Epic",
 		--[ ai.SpaceShipModuleSlot.CAPACITOR_MOD_02 ]	= "Module_CmplxBatt_T5_Rel",
 		--[ ai.SpaceShipModuleSlot.CAPACITOR_MOD_03 ]	= "Module_CmplxBatt_T5_Epic",
@@ -417,38 +417,38 @@ Def.ShipM_GTDMBrawl = -- Штурмовик
     },
 
     default_rocket_munition = "SpaceMissile_GravyBlock_BRAWL",
-	munition = { --?? работает ли?
+	munition = { --?? пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ?
 		[ ai.MunitionBayType.MBT_PRIMARY ] = "WeaponMod_LaserUp1_Basic_T5_Mk3",
 		[ ai.MunitionBayType.MBT_SECONDARY ] = "SpaceMissile_GravyBlock_BRAWL",
 	},
 
------- Персонализация корабля, если нужна (НАЧАЛО БЛОКА)
+------ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ)
 
 --    use_team_skin = true,
 --    mark_effect =  { s1 = "particles/gadget/football/football_mark_blue", s2 = "particles/gadget/football/football_mark_red", },--Effects_Mark,--"particles/gadget/football/football_mark_blue",
 --    mark_effect_offset = 5,
 	
-	default_custom_elements = -- краски корабля
+	default_custom_elements = -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	{		
 	 [ ai.VesselCustomSlot.MATERIAL_0 	] 	= "Matt_Blue03",
 	 [ ai.VesselCustomSlot.MATERIAL_1 	] 	= "Matt_Blue01",
 	 [ ai.VesselCustomSlot.MATERIAL_2 	] 	= "Default_specialships_shipball_b1",
 	}, 	
     ship_name = "Ship_UFOBall_BLUE",
-	hangarIco="Ship_UFOBall_BLUE", -- Иконка в ангаре и окне выбора кораблей, 125х73
-	hangarIcoSmall="Ship_UFOBall_BLUE_small" -- Mалая иконка в списке кораблей в боях, 33х26	
+	hangarIco="Ship_UFOBall_BLUE", -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, 125пїЅ73
+	hangarIcoSmall="Ship_UFOBall_BLUE_small" -- MпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ, 33пїЅ26	
 
------- Персонализация корабля, если нужна (КОНЕЦ БЛОКА)	
+------ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ)	
 	
 }
 
-Def.ShipL_GTDMBrawl = -- Эсминец (или фрегат)
+Def.ShipL_GTDMBrawl = -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ)
 {
-	inherit = "Ship_UFOBall_Brawl", -- ЗЕЛЁНЫЙ ШАР Apeiron 
+	inherit = "Ship_UFOBall_Brawl", -- пїЅпїЅЛЁпїЅпїЅпїЅ пїЅпїЅпїЅ Apeiron 
 	engine_grades=designers.engine_m_ufoballG,	
 	storeItemId = 0,
 	ship_name = "ShipL_GTDMBrawl",
------- Настраиваемыче параметры корабля (НАЧАЛО БЛОКА)	
+------ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ)	
 
 	--hull_health         = 110000,
     --shield_max          = 40000,
@@ -485,9 +485,9 @@ Def.ShipL_GTDMBrawl = -- Эсминец (или фрегат)
     --hull_regen          = 1000,
     --shield_regen        = 50,	
 
------- Настраиваемыче параметры корабля (КОНЕЦ БЛОКА)		
+------ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ)		
 
--- для НОДАвого (напр. "Зелёного") корабля прописываются кости (для остальных блок "slot_bones" комментируем). Прописывается вместе с "default_slot_mask" (см ниже)
+-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅ. "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ") пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ "slot_bones" пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ). пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ "default_slot_mask" (пїЅпїЅ пїЅпїЅпїЅпїЅ)
 --[[
 	slot_bones = 
 	{
@@ -532,7 +532,7 @@ Def.ShipL_GTDMBrawl = -- Эсминец (или фрегат)
 		--[ ai.SpaceShipModuleSlot.SHIELD_MOD_02 ]	= "Module_ExtremeShieldCharge_T5_Epic",
 		--[ ai.SpaceShipModuleSlot.SHIELD_MOD_03 ]	= "Module_FocusShieldCharge_T5_Epic",
 
-		--[ ai.SpaceShipModuleSlot.CAPACITOR ]	= "Module_TestDestructible", -- этот модуль не включается, тестовый
+		--[ ai.SpaceShipModuleSlot.CAPACITOR ]	= "Module_TestDestructible", -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		--[ ai.SpaceShipModuleSlot.CAPACITOR_MOD_01 ]	= "ModulePassive_WeaponCoolant_T5_Rel",
 		--[ ai.SpaceShipModuleSlot.CAPACITOR_MOD_02 ]	= "ModulePassive_WeaponCoolant_T5_Rel",
 		--[ ai.SpaceShipModuleSlot.CAPACITOR_MOD_03 ]	= "Module_CmplxBatt_T5_Epic",
@@ -547,30 +547,30 @@ Def.ShipL_GTDMBrawl = -- Эсминец (или фрегат)
     },
 
     default_rocket_munition = "SpaceMissile_GravyBlock_BRAWL",
-	munition = { --?? работает ли?
+	munition = { --?? пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ?
 		[ ai.MunitionBayType.MBT_PRIMARY ] = "WeaponMod_LaserUp1_Basic_T5_Mk3",
 		[ ai.MunitionBayType.MBT_SECONDARY ] = "SpaceMissile_GravyBlock_BRAWL",
 	},
 
------- Персонализация корабля, если нужна (НАЧАЛО БЛОКА)
+------ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ)
 
 --    use_team_skin = true,
 --    mark_effect =  { s1 = "particles/gadget/football/football_mark_blue", s2 = "particles/gadget/football/football_mark_red", },--Effects_Mark,--"particles/gadget/football/football_mark_blue",
 --    mark_effect_offset = 5,
 	
-	default_custom_elements = -- краски корабля
+	default_custom_elements = -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	{		
 	 [ ai.VesselCustomSlot.MATERIAL_0 	] 	= "Default_Prec2",
 	 [ ai.VesselCustomSlot.MATERIAL_1 	] 	= "Matt_Green02",
 	 [ ai.VesselCustomSlot.MATERIAL_2 	] 	= "Default_specialships_shipball_b1",
 	}, 	
     ship_name = "Ship_UFOBall_GREEN",
-	hangarIco="Ship_UFOBall_GREEN", -- Иконка в ангаре и окне выбора кораблей, 125х73
-	hangarIcoSmall="Ship_UFOBall_GREEN_small" -- Mалая иконка в списке кораблей в боях, 33х26	
+	hangarIco="Ship_UFOBall_GREEN", -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, 125пїЅ73
+	hangarIcoSmall="Ship_UFOBall_GREEN_small" -- MпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ, 33пїЅ26	
 
------- Персонализация корабля, если нужна (КОНЕЦ БЛОКА)	
+------ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ)	
 
--- для НОДАвого (напр. "Зелёного") корабля прописывается маска слота (для остальных блок "default_slot_mask" комментируем). Прописывается вместе со "slot_bones" (см выше)
+-- пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅ. "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ") пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ "default_slot_mask" пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ). пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ "slot_bones" (пїЅпїЅ пїЅпїЅпїЅпїЅ)
 --[[
     default_slot_mask = ai.SpaceShipModuleSlotMask.ACTIVE_01 + ai.SpaceShipModuleSlotMask.ACTIVE_02 + ai.SpaceShipModuleSlotMask.ACTIVE_03 + ai.SpaceShipModuleSlotMask.ACTIVE_04 + 
 						ai.SpaceShipModuleSlotMask.ENGINE_MOD_01 + ai.SpaceShipModuleSlotMask.ENGINE_MOD_02 + ai.SpaceShipModuleSlotMask.ENGINE_MOD_03 + 
@@ -583,19 +583,19 @@ Def.ShipL_GTDMBrawl = -- Эсминец (или фрегат)
 ]]
 }
 
-Def.ShipH_GTDMBrawl = -- Эсминец (или фрегат) 
+Def.ShipH_GTDMBrawl = -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ) 
 {
-	inherit = "Ship_UFOBall_Brawl", -- ЖЁЛТЫЙ ШАР Apeiron 
+	inherit = "Ship_UFOBall_Brawl", -- ЖЁпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ Apeiron 
     storeItemId = 0,
 	engine_grades=designers.engine_m_ufoballY,	
 	ship_name = "ShipH_GTDMBrawl",
------- Настраиваемыче параметры корабля (НАЧАЛО БЛОКА)	
+------ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ)	
 
 	--hull_health         = 90000,
     --shield_max          = 900,
     --energy_max          = 200,
 	
-	vision_radius_mul	= 0.5, -- увеличена дальность радаров +50%
+	vision_radius_mul	= 0.5, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ +50%
     --max_speed           = 10,
     --deceleration        = 0.5,
     --decel_afterburning  = 8,
@@ -626,7 +626,7 @@ Def.ShipH_GTDMBrawl = -- Эсминец (или фрегат)
     --hull_regen          = 1000,
     --shield_regen        = 50,	
 
------- Настраиваемыче параметры корабля (КОНЕЦ БЛОКА)	
+------ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ)	
 
     default_modules =
     {
@@ -662,26 +662,26 @@ Def.ShipH_GTDMBrawl = -- Эсминец (или фрегат)
     },
 
     default_rocket_munition = "SpaceMissile_GravyBlock_BRAWL",
-	munition = { --?? работает ли?
+	munition = { --?? пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ?
 		[ ai.MunitionBayType.MBT_PRIMARY ] = "WeaponMod_RailUp1_Basic_T5_Mk3",
 		[ ai.MunitionBayType.MBT_SECONDARY ] = "SpaceMissile_GravyBlock_BRAWL",
 	},
 
------- Персонализация корабля, если нужна (НАЧАЛО БЛОКА)
+------ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ)
 
 --    use_team_skin = true,
 --    mark_effect =  { s1 = "particles/gadget/football/football_mark_blue", s2 = "particles/gadget/football/football_mark_red", },--Effects_Mark,--"particles/gadget/football/football_mark_blue",
 --    mark_effect_offset = 5,
 	
-	default_custom_elements = -- краски корабля
+	default_custom_elements = -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	{		
 	 [ ai.VesselCustomSlot.MATERIAL_0 	] 	= "Matt_Yellow02",
 	 [ ai.VesselCustomSlot.MATERIAL_1 	] 	= "Matt_Pastel_Yellow",
 	 [ ai.VesselCustomSlot.MATERIAL_2 	] 	= "Default_specialships_shipball_b1",
 	}, 	
     ship_name = "Ship_UFOBall_YELLOW",
-	hangarIco="Ship_UFOBall_YELLOW", -- Иконка в ангаре и окне выбора кораблей, 125х73
-	hangarIcoSmall="Ship_UFOBall_YELLOW_small" -- Mалая иконка в списке кораблей в боях, 33х26	
+	hangarIco="Ship_UFOBall_YELLOW", -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, 125пїЅ73
+	hangarIcoSmall="Ship_UFOBall_YELLOW_small" -- MпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ, 33пїЅ26	
 
------- Персонализация корабля, если нужна (КОНЕЦ БЛОКА)	
+------ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ)	
 }

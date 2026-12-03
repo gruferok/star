@@ -1,12 +1,12 @@
 -- ------------------------------------------------------------------------
--- описание всех материалов в игре. подробнее см. mat_default.lua
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ. mat_default.lua
 -- ------------------------------------------------------------------------
 
--- Бетон. Concrete. Возможно, понадобится для всяких заброшенных конструкций.
+-- пїЅпїЅпїЅпїЅпїЅ. Concrete. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 Materials.Concrete = sys.new( Materials.Default )
 --Materials.Concrete.vehicle_collision_sound = "ground_collision"
 
--- Рой. Swarm. 
+-- пїЅпїЅпїЅ. Swarm. 
 Materials.Swarm = sys.new( Materials.Default )
 Materials.Swarm.phys = phys_mats.swarm
 Materials.Swarm.scratch_effect = "particles/materials/rock_scratch"
@@ -26,7 +26,7 @@ Materials.Swarm.CrystallSparks = { sound = "sound/hit/plasma-ShipMetalMk1", }
 Materials.Swarm.flygun = { sound = "sound/hit/plasma-ShipMetalMk1", particle_effect = "particles/materials/ship_hull_hit",}
 Materials.Swarm.Ice_hit = { sound = "sound/hit/railgun-ShipMetalMk1", }
 
--- Скальная порода. Rock. Тип астероида.
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ. Rock. пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 Materials.Rock = sys.new( Materials.Default )
 Materials.Rock.scratch_effect = "particles/materials/rock_scratch"
 Materials.Rock.railgun = { sound = "sound/hit/railgun-Rock", particle_effect = "particles/materials/rock_hit",}
@@ -46,7 +46,7 @@ Materials.Rock.flygun = { sound = "sound/hit/plasma-ShipMetalMk1", particle_effe
 Materials.Rock.empfire = { particle_effect = "particles/gadget/damage_emp_fire", sound = "sound/hit/flame_common",}
 Materials.Rock.Ice_hit = { sound = "sound/hit/railgun-Rock", }
 
--- Лёд твердый трескающийся. Ice. Возможно, потребуется для каких-то астероидов или замороженных объектов.
+-- ЛёпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. Ice. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 Materials.Ice = sys.new( Materials.Default )
 Materials.Ice.scratch_effect = "particles/materials/ice_scratch"
 Materials.Ice.vehicle_collision_sound = "sound/collision/ShipMetalMk1_rock"
@@ -69,12 +69,12 @@ Materials.Ice.Ice_hit = { sound = "sound/hit/railgun-ice", }
 --Materials.Ice.vehicle_collision_sound = "ground_collision"
 
 
--- Техническое покрытие. TechnoPlex. Очень плотный резинопластик. Часть покрытия каких-то взлетных полос или еще чего-то.
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. TechnoPlex. пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ-пїЅпїЅ.
 Materials.TechnoPlex = sys.new( Materials.Default )
 --Materials.TechnoPlex.vehicle_collision_sound = "ground_collision"
 
 
--- Железо, чугун. Iron. Плотное некачественное железо для каких-то заброшенных больших конструкций и тому подобного.
+-- пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ. Iron. пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 Materials.Iron = sys.new( Materials.Default )
 Materials.Iron.plasma  = { sound = "sound/hit/plasma-ShipMetalMk1", }
 Materials.Iron.lasersniper  = { sound = "sound/hit/plasma-ShipMetalMk1", }
@@ -91,13 +91,13 @@ Materials.Iron.empfire = { particle_effect = "particles/gadget/damage_emp_fire",
 Materials.Iron.Ice_hit = { sound = "sound/hit/railgun-ShipMetalMk1", }
 
 
--- Тонкий металл. ThinMetal. Пустые концструкции из тонкого металла, рвущиеся и звенящие при попадании.
+-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ. ThinMetal. пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 Materials.ThinMetal = sys.new( Materials.Default )
 --Materials.ThinMetal.collision_sound = "barrel_collision"
 --Materials.ThinMetal.vehicle_collision_sound = "barrel_collision"
 
 
--- Корабельный металл типа 1. ShipMetalMk1. Металл, из которого изготавливаются корпуса кораблей. Для легких кораблей. Слегка звенящий.
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ 1. ShipMetalMk1. пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 Materials.ShipMetalMk1 = sys.new( Materials.Default )
 Materials.ShipMetalMk1.phys = phys_mats.space_ship
 Materials.ShipMetalMk1.collision_sound = "sound/collision/ShipMetalMk1"
@@ -115,7 +115,7 @@ Materials.ShipMetalMk1.empfire = { particle_effect = "particles/materials/ship_h
 Materials.ShipMetalMk1.Ice_hit = { sound = "sound/hit/railgun-ShipMetalMk1", }
 
 
--- Корабельный металл типа 2. ShipMetalMk2. Металл, из которого изготавливаются корпуса кораблей. Для средних кораблей кораблей. Плотный, скрежущий звук попаданий и на разрыв.
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ 2. ShipMetalMk2. пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ.
 Materials.ShipMetalMk2 = sys.new( Materials.Default )
 Materials.ShipMetalMk2.phys = phys_mats.space_ship
 Materials.ShipMetalMk2.collision_sound = "sound/collision/ShipMetalMk1"
@@ -135,7 +135,7 @@ Materials.ShipMetalMk2.flygun  = { sound = "sound/hit/plasma-ShipMetalMk1",}
 Materials.ShipMetalMk2.empfire = { particle_effect = "particles/materials/ship_hull_hit", sound = "sound/hit/flame_common",}
 
 
--- Корабельный металл типа 3. ShipMetalMk3. Металл, из которого изготавливаются корпуса кораблей. Для тяжелых кораблей. Очень плотный.
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ 3. ShipMetalMk3. пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 Materials.ShipMetalMk3 = sys.new( Materials.Default )
 Materials.ShipMetalMk3.phys = phys_mats.space_ship
 Materials.ShipMetalMk3.collision_sound = "sound/collision/ShipMetalMk1"
@@ -154,7 +154,7 @@ Materials.ShipMetalMk3.empfire = { particle_effect = "particles/materials/ship_h
 Materials.ShipMetalMk3.Ice_hit = { sound = "sound/hit/railgun-ShipMetalMk1", }
 
 
--- Титан. Titanium. Эквивалент какого-то суперметалла. Например, для космических станций. Очень прочен. Не звенит, т.к. как ОЧЕНЬ толстые слои.
+-- пїЅпїЅпїЅпїЅпїЅ. Titanium. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅ.пїЅ. пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ.
 Materials.Titanium = sys.new( Materials.Default )
 Materials.Titanium.collision_sound = "sound/collision/ShipMetalMk1"
 Materials.Titanium.vehicle_collision_sound = "sound/collision/ShipMetalMk1"
@@ -173,7 +173,7 @@ Materials.Titanium.Ice_hit = { sound = "sound/hit/railgun-ShipMetalMk1", }
 
 
 
--- Энергетический щит. EnergyShield. Тонкие энергощиты кораблей.
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ. EnergyShield. пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 Materials.EnergyShield = sys.new( Materials.Default )
 Materials.EnergyShield.scratch_effect = "particles/materials/energy_scratch"
 Materials.EnergyShield.plasma = { sound = "sound/hit/plasma-EnergyShield", }
@@ -191,7 +191,7 @@ Materials.EnergyShield.empfire = { particle_effect = "particles/empty", sound = 
 Materials.EnergyShield.Ice_hit = { sound = "sound/hit/railgun-ShipMetalMk1", }
 
 
--- Энергетическое поле, купол. ForceField. Мощное поле, которым прикрываются Станции, поглощает любой урон.
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ. ForceField. пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ.
 Materials.ForceField = sys.new( Materials.Default )
 Materials.ForceField.hit_effect = "particles/materials/energy_hit"
 Materials.ForceField.scratch_effect = "particles/materials/energy_scratch"
@@ -201,7 +201,7 @@ Materials.ForceField.CrystallSparks = { sound = "sound/hit/plasma-EnergyShield",
 --Materials.ForceField.collision_sound =  ""
 --Materials.ForceField.vehicle_collision_sound = ""
 
- --Стационарный синий энергетический щит на кораблях - через него летаешь но пули колизятся.
+ --пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 Materials.AlienShield = sys.new( Materials.Default )
 Materials.AlienShield.hit_effect = "particles/materials/alienshield_hit"
 Materials.AlienShield.scratch_effect = "particles/materials/alienshield_scratch"
@@ -218,7 +218,7 @@ Materials.AlienShield.empfire = { particle_effect = "particles/empty", sound = "
 Materials.AlienShield.CrystallSparks = { sound = "sound/hit/plasma-EnergyShield", }
 Materials.AlienShield.Ice_hit = { sound = "sound/hit/railgun-ShipMetalMk1", }
 
---Щит абилки Module_GigantShield - через него летаешь но пули колизятся.
+--пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ Module_GigantShield - пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 Materials.GiantShield = sys.new( Materials.Default )
 Materials.GiantShield.hit_effect = "particles/materials/giantshield_hit"
 Materials.GiantShield.scratch_effect = "particles/empty"
@@ -236,7 +236,7 @@ Materials.GiantShield.CrystallSparks = { sound = "sound/hit/plasma-EnergyShield"
 Materials.GiantShield.Ice_hit = { sound = "sound/hit/railgun-ShipMetalMk1", }
 
 
--- Заснеженые скалы.
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ.
 Materials.Snowrocks = sys.new( Materials.Default )
 Materials.Snowrocks.scratch_effect = "particles/materials/snowrocks_scratch"
 Materials.Snowrocks.vehicle_collision_sound = "sound/collision/ShipMetalMk1_rock"
@@ -255,7 +255,7 @@ Materials.Snowrocks.empfire = { particle_effect = "particles/gadget/damage_emp_f
 Materials.Snowrocks.CrystallSparks = { sound = "sound/hit/plasma-ShipMetalMk1", }
 Materials.Snowrocks.Ice_hit = { sound = "sound/hit/railgun-Rock", }
 
---Лава
+--пїЅпїЅпїЅпїЅ
 Materials.Lava = sys.new( Materials.Default )
 Materials.Lava.scratch_effect = "particles/materials/lava_hit_rocket"
 Materials.Lava.vehicle_collision_sound = "sound/collision/ShipMetalMk1_rock"
@@ -274,7 +274,7 @@ Materials.Lava.empfire = { particle_effect = "particles/empty",}
 Materials.Lava.CrystallSparks = { sound = "sound/hit/plasma-ShipMetalMk1", }
 Materials.Lava.Ice_hit = { sound = "sound/hit/railgun-Rock", }
 
---Вода
+--пїЅпїЅпїЅпїЅ
 Materials.Water = sys.new( Materials.Default )
 Materials.Water.scratch_effect = "particles/materials/water_rocket_hit"
 Materials.Water.vehicle_collision_sound = "sound/collision/ShipMetalMk1_rock"
@@ -293,11 +293,11 @@ Materials.Water.empfire = { particle_effect = "particles/empty",}
 Materials.Water.CrystallSparks = { sound = "sound/hit/plasma-ShipMetalMk1", }
 Materials.Water.Ice_hit = { sound = "sound/hit/railgun-Rock", }
 
--- флеш-затычка. Flesh.
+-- пїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅпїЅпїЅпїЅ. Flesh.
 Materials.Flesh = sys.new( Materials.Default )
 
 
--- металлическая затычка, чтобы не ругалось. Metal. 
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. Metal. 
 Materials.Metal = sys.new( Materials.Default )
 Materials.Metal.railgun = { sound = "sound/hit/railgun-ShipMetalMk1", }
 Materials.Metal.plasma = { sound = "sound/hit/plasma-ShipMetalMk1", }
@@ -316,7 +316,7 @@ Materials.Metal.rocket = { sound = "", particle_effect = "particles/materials/sh
 Materials.Metal.empfire = { particle_effect = "particles/gadget/damage_emp_fire", sound = "sound/hit/flame_common",}
 Materials.Metal.Ice_hit = { sound = "sound/hit/railgun-ShipMetalMk1", }
 
--- бумага, для первоапрельской потасовки на бумажных кораблях
+-- пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 Materials.Paper = sys.new( Materials.Default )
 Materials.Paper.railgun = { sound = "sound/hit/Papergun_PaperShip", }
 Materials.Paper.scratch_sound = "ssound/collision/ShipPaper_slide_common"

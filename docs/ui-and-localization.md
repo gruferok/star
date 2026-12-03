@@ -1,80 +1,56 @@
 # UI и локализация (Star Conflict)
 
-## Мод-меню GODMODE MOD PANEL v6.0 (data/ui/scripts/windows/modpanelwnd.lua)
+## Мод-меню GODMODE MOD PANEL v7.0–v7.2 (`data/ui/scripts/windows/modpanelwnd.lua`)
 
-В репозитории найдена кастомная система игрового меню — мод **«GODMODE MOD PANEL v6.0»**, подключаемая через `data/ui/uiresources.txt` как ресурс `SCRIPT` с группой загрузки `APP_START`.
+В репозитории реализована система игрового меню **GODMODE MOD PANEL v7.0–v7.2** (актуальное окно `860×674`, позиция `82, 47`, `72` кнопки и `9` заголовков без пересечений), подключаемая через `data/ui/uiresources.txt` как ресурс `SCRIPT` с группой загрузки `APP_START`.
 
 ### Головное окно меню — `UI.ModPanelWnd`
 
-Окно (800×600, позиция 112,74) переключается клавишей **[F9]** и содержит секции:
+Окно переключается клавишей **[F9]** (как в ангаре, так и в бою/открытом космосе) и содержит 6 секций + футер:
 
 | Секция | Содержание |
 |--------|------------|
-| **INSTANT BATTLE** | Мгновенный бой: метод запуска (MM_QUEUE / CUSTOM_LOBBY / PRACTICE), карта, режим, кнопка `INSTANT START!` |
-| **PER-TEAM BOTS & AI PRESETS** | Раздельное число ботов (союзники/враги/команда) и AI-пресеты по группам (pvp/coop/practice/brawl/pve/boss) |
-| **BOSS BATTLES (24/7 UNLOCKED) & ANY PvE MAP** | Любой босс/миссия PvE из полного каталога (`AvailableLobbySettings`), 8 боссов в списке |
-| **LIVE BATTLE SETTINGS** | Применение настроек во время боя: `ReloadModLiveConfig`, `sv_botsInTeam1/2`, `bot_preset_name` |
-| **GOD MODE & SHIP STATS** | Бессмертие (`SetUndamageable`, `sv_selfDamageCoef=0`), множители hull/shield/dmg/speed/energy |
-| **PvE MISSIONS & UNLIMITED BUFFS** | PvE-миссии, баффы атаки/защиты (+1 PvE Attack/Defense Buff), Open Space |
+| **1. MODE GROUP & LAUNCH METHOD** | Выбор активной группы (`PvP`, `Coop`, `Practice`, `Brawl`, `PvE`, `Boss`), метод (`MM_QUEUE` / `CUSTOM_LOBBY` / `PRACTICE`), кнопка `START GROUP` |
+| **2. PER-GROUP BOTS & AI PRESETS** | Раздельное число ботов (`Allies 0..15`, `Enemies 0..16`, `Team 0..11`), перебор пресетов ИИ (`Ally`/`Enemy`/`Team AI`), `APPLY LIVE NOW`, `Auto Live`, быстрые старты, бездрейфовый `Wave Scale`, `Random Boss` |
+| **3. BRAWLS & CUSTOM / INSTANT MAPS** | `12` режимов потасовок + выбор карты (`Quick 10` / `All`) и режима боя (`Start Map`) |
+| **4. BOSS BATTLES (24/7 UNLOCKED) & ARENA** | `10` валидных боссов и волновых рейдов (`pve_raid`, `pve_planetoidraid`, `Ice Belt T3..T5`, `Lumen`, `Planet War`, `Temple of Last Hope`), `Dreadnoughts (BZS)` (`UT_BFS`), `League` (`UT_ARENA`) |
+| **5. ANY PvE MISSION & UNLIMITED BUFFS** | Полный каталог PvE (`GetPveMissions()`), бесконечные баффы атаки/защиты (+1 PvE Attack/Defense Buff) |
+| **6. GOD MODE & SHIP CHARACTERISTICS** | Бессмертие только для кораблей игрока (`IsBotShipDef` фильтрует ботов/боссов; `undying`, `damageable=false`, `SetUndamageable`, временный `hull_regen=100000`, `sv_selfDamageCoef=0`) и множители (`hull_health`, `shield_max`, `energy_max`, `max_speed`, `damage_mul`, `OVERDRIVE x5`, `SHIP RESET`) |
+| **FOOTER** | Живая сводка серверных дефолтов и группы, статус, `OPEN SPACE`, `Refresh Server Info`, `EXIT BATTLE -> Hangar` |
 
-### Кнопки меню (`UI.ModBtn_*`)
+### Интеграция с существующим UI, работа в бою и поведение v7.2
 
-| Кнопка | Назначение |
-|--------|------------|
-| `StartPvP` / `StartCoop` / `StartPractice` | Запуск PvP / Coop vs AI / Practice через матчмейкер |
-| `StartInstant` | Мгновенный старт боя с выбранными параметрами |
-| `StartMethod` | Переключение метода запуска (MM/CUSTOM/PRACTICE) |
-| `StartBoss` | Запуск выбранного босса (PvE миссия) |
-| `StartPvE` | Запуск выбранной PvE-миссии |
-| `ApplyLive` | Применить live-настройки боя (сохранить mod_live_bots.lua) |
-| `AllyBotsDec` / `AllyBotsVal` / `AllyBotsInc` | Число ботов союзников 0..15 (PvP) |
-| `EnemyBotsDec` / `EnemyBotsVal` / `EnemyBotsInc` | Число ботов врагов 0..16 (PvP) |
-| `TeamBotsDec` / `TeamBotsVal` / `TeamBotsInc` | Число ботов команды 0..11 (PvE/Boss) |
-| `AllyAiVal` / `EnemyAiVal` / `TeamAiVal` | AI-пресет союзников / врагов / команды |
-| `BrawlPrev` / `BrawlVal` / `BrawlNext` / `StartBrawl` | Выбор и запуск режима потасовки |
-| `InstMapPrev` / `InstMapVal` / `InstModeVal` / `InstModeNext` | Выбор карты и режима для мгновенного боя |
-| `BossDefiler` / `BossPlanetoid` / `BossIce` / `BossIceTier` / `BossPrev` / `BossVal` / `BossNext` | Выбор и запуск босса |
-| `PvePrev` / `PveVal` / `PveNext` | Выбор PvE-миссии из каталога |
-| `GodMode` | God Mode вкл/выкл |
-| `ShipHullVal` / `ShipShieldVal` / `ShipDmgVal` / `ShipSpeedVal` / `ShipEnergyVal` / `ShipReset` | Множители характеристик корабля и сброс |
-| `BuffAtk` / `BuffDef` | +1 бафф атаки / защиты PvE через `MasterServer_UnlimPveUpgradePlayerLevel` |
-| `StartOW` | Открытый космос (`PrepareAndStartFreeSpace`) |
-| `ShowSrvInfo` | Обновление серверной инфо (параметры MM) |
-| `ExitBattle` | Выход из боя в ангару (`DoExitFight`) |
-| `Close` | Закрыть панель |
-
-### Списки данных меню
-
-| Список | Содержание |
-|--------|------------|
-| `instMaps` | 10 карт мгновенного боя |
-| `bossList` | 8 боссов: Defiler (pve_raid), Leviathan (pve_planetoidraid), Ice T3/T4/T5, Lumen, Planet War, Unlimited и др. |
-| `iceTiers` | 3 уровня: Ice Belt Tier T3 (Rank 7-9), T4 (Rank 10-12), T5 (Rank 13-17) |
-| `GetPveMissions()` | Полный каталог PvE (`PvE_Missions` + `AvailableLobbySettings`) |
-| `GetAllMaps()` | Все доступные карты |
-| `GetInstModes()` | Режимы боя: Practice (Skirmish), Team Deathmatch, Domination (Control), Capture the Base, Beacons (Space Battle), King of the Hill, Detonation (Bomb) |
-
-### Интеграция с существующим UI
-
-- **`hangarwnd.lua`**: кнопка `UI.ModHangarOpenBtn` (`[F9] GODMODE MOD`, позиция 429,156) добавляется в ангаре при показе превью корабля
-- **`UI.MenuWnd` (пауза)**: `InstallHooks()` добавляет `UI.ModBattlePauseBtn` в пауз-меню, синхронизирует открытие/закрытие панели
-- **`UI.HudWnd`**: хук на `F_OnNewFrame` отслеживает клавишу **F9** в бою (overlay панели поверх боя)
-- **`SaveLiveConfig()` / `SaveLiveBots()`**: сохраняет live-конфиг в `data/gamedata/mod_live_bots.lua` (и `%LOCALAPPDATA%\\Targem\\StarConflict\\mod_live_bots.lua`)
-- **`cloud/data/default_platform_config.lua`**: `ReloadModLiveConfig()` перечитывает `mod_live_bots.lua` во время боя; cvars `sv_botsInTeam1/2`, `bot_preset_name`
+- **Независимость от ангара (`UI.Root` + `UI.overlayWnds`)**: `UI.ModPanelWnd` не привязана к `HangarWnd.def.children`, зарегистрирована в `UI.overlayWnds` (`data/ui/scripts/work/uigamefuncs.lua`) и удерживается в Z-order выше `HudWnd`, `HangarWnd`, `DebriefingWnd` и `MenuWnd` (ниже `MsgBoxWnd`). При открытии чат прекращает захват ввода (`UI.Chat:StopInput()`). При входе и выходе с уровня (`F_OnEventStartLevel` / `F_OnEventEndLevel`) панель аккуратно отвязывается и сбрасывает авто-паузу.
+- **Глобальная клавиша `[F9]`**: привязана в `data/gamedata/user_bindings.lua` (`modTogglePanel`, `controlMode = CONTROL_MODE_ALL` → `UI:OnModPanelToggleBind()` в `data/ui/scripts/public/uipublic.lua`), а также подстрахована в `UI:Update()` (`uigamefuncs.lua` → `UI.ModPanelWnd:OnGlobalFrame()`) с защитой от двойного срабатывания `_handledByBindThisFrame`. На `LoginWnd` и экранах загрузки открытие блокируется.
+- **Пауза и фокус в бою**:
+  - `UI.MenuWnd` (`data/ui/scripts/windows/menuwnd.lua`) содержит нативный пункт `"ModPanel"` (`GODMODE MOD PANEL [F9]`) в списках `main` и `Pause`, а также верхнюю кнопку `UI.ModBattlePauseBtn` в пауз-меню.
+  - При вызове `F9` в полёте (`UI.HudWnd:IsOnScreen()`) автоматически открывается пауз-бэкдроп `Pause` для разблокировки курсора и ввода, а поверх него выводится `UI.ModPanelWnd`.
+  - При закрытии (`CLOSE [ESC]`, `ESC`, `F9` или `UI:OnEscapeMenuBind()` / `UI.HudWnd:OnEscape()`) закрывается как сама панель (включая проброс `F_OnKeyboardKeyDown` от дочерних `Btn`), так и автоматически открытая пауза, после чего вызываются `UI.HudWnd:UpdateKeyboardFocus()` и `UI:ValidateKeyboardFocus()`. Пока панель открыта, `HudWnd:UpdateKeyboardFocus()` не перехватывает фокус.
+- **`hangarwnd.lua`**: кнопка `UI.ModHangarOpenBtn` (`[F9] GODMODE MOD`, позиция `429,156`) показывается на рабочих вкладках ангара и корректно скрывается через `UnlinkFromParent()` на экранах предпросмотра.
+- **Гарды запуска, персистентность и маршрутизация Арены/БЗС (v7.2)**:
+  - `CheckCanStartQueue()` проверяет, что игрок не состоит в чужом отряде не-лидером (`Squad_IsInSquad()` / `Squad_IsLeader()`) и не находится в активной очереди ММ (`Queue_IsInQueue()`), защищая запуски и из панели, и из `chat.lua`.
+  - `ModBtn_StartDread` и `ModBtn_StartLeague` передают `universe = true`, `universeType = UT_BFS / UT_ARENA`, `universe_bfs = 1 / universe_arena = 1`.
+  - `LoadLiveConfig()` / `LoadLiveConfigFromString()` восстанавливает настройки `mod_live_bots.lua` при запуске клиента; `OnGlobalFrame()` автоматически применяет как `godMode`, так и неединичные множители характеристик корабля при старте боя.
+  - `SaveLiveConfig()` записывает `data/gamedata/mod_live_bots.lua` (и `%LOCALAPPDATA%\Targem\StarConflict\mod_live_bots.lua`), а `cloud/data/default_platform_config.lua` (`ReloadModLiveConfig` / `ConfigureDediServerFlags`) применяет `sv_botsInTeam1/2`, `sv_botPresetAlly/Enemy/Team`, бездрейфовый `waveScale` и `randomBoss`.
 
 ### Связанные мод-разделы UI
 
-| Файл | Маркер | Описание |
-|--------|--------|----------|
-| `data/ui/scripts/windows/gameplaycustomwnd.lua` | `GODMODE_MOD_LOBBY_V2` | Убран запрет на отключённые PvE-миссии, расширен комбобокс ботов (0..31), `GetCurrentSettings` применяет `_G.ModCfg` (dmg, resp, noresp) |
-| `data/ui/scripts/work/gameobjects/chat.lua` | `GODMODE_MOD_CHAT_V2` | Чат-команды: `/ui`/`/panel` (открыть меню), `/god`, `/ship`, `/allybots`, `/enemybots`, `/teambots`, `/allyai`, `/enemyai`, `/teamai`, `/boss`, `/startboss`, `/pvp`, `/coop`, `/pve`, `/custom`, `/bots`, `/ai`, `/dmg`, `/resp`, `/ff`, `/bal`, `/noresp`, `/buff`, `/maps`, `/status` |
-| `data/ui/scripts/work/uigamefuncs.lua` | `GODMODE_MOD_NAMES_V1` | `_modAiNames` — дружественные имена ИИ-пресетов для UI, переопределена `UI:AiPreset2Str` |
+| Файл | Маркер / Роль | Описание |
+|------|---------------|----------|
+| `data/ui/scripts/windows/gameplaycustomwnd.lua` | `GODMODE_MOD_LOBBY_V2` | Убран запрет на отключённые PvE-миссии, расширен комбобокс ботов (`0..31`), `GetCurrentSettings` применяет `_G.ModCfg` |
+| `data/ui/scripts/work/gameobjects/chat.lua` | `GODMODE_MOD_CHAT_V3` | Чат-команды `/ui`, `/panel`, `/group`, `/live`, `/god`, `/ship`, `/allybots`, `/enemybots`, `/teambots`, `/allyai`, `/enemyai`, `/teamai`, `/boss`, `/startboss`, `/brawl`, `/pvp`, `/coop`, `/pve`, `/ow`, `/custom` (с `SaveLiveConfig()`), `/buff`, `/maps`, `/status`; гарды отряда/очереди |
+| `data/ui/scripts/work/uigamefuncs.lua` | `GODMODE_MOD_NAMES_V1` | Дружественные имена ИИ-пресетов (`UI:AiPreset2Str`), `UI.overlayWnds`, Z-order, `UI:Update -> OnGlobalFrame()` и очистка на `StartLevel`/`EndLevel` |
+| `data/ui/scripts/windows/menuwnd.lua` | — | Пункт `ModPanel` в `main`/`Pause`, `OnModPanel`, `F_OnAfterShowOnScreen` / `F_OnAfterHideFromScreen` |
+| `data/ui/scripts/windows/hudwnd.lua` | — | Блокировка захвата фокуса HUD при открытой `ModPanelWnd`, обработка `ESC` |
+| `data/gamedata/user_bindings.lua` | — | Глобальный бинд `modTogglePanel` на `f9` (`CONTROL_MODE_ALL`) |
 | `data/ui/uiresources.txt` | — | Ресурс `modpanelwnd.lua`, `resourceType "SCRIPT"`, `loadingGroups "APP_START"` |
-| `data/gamedata/def/designersdefs.lua` | — | Строка 546: `sys.execscript('scripts/dummymenuadv.lua')` — ссылка на виртуальный скрипт меню |
-| `cloud/data/default_platform_config.lua` | — | `ReloadModLiveConfig()`, cvars `sv_botsInTeam1/2`, `bot_preset_name` |
-| `data/gamedata/mod_server_cfg.lua` | — | `PvE_Missions` (`disabled=false`, `min_players=1`, `allowed_ranks={1,17}`), `bossUnlock247`, оверрайды GameplayDef |
-| `data/gamedata/shared/lobby_settings.lua` | — | `AvailableLobbySettings`: сняты блокировки `forbiddenOnLive` для PvE-рейдов |
+| `data/gamedata/mod_server_cfg.lua` | — | `PvE_Missions` (`disabled=false`, `min_players=1`, `allowed_ranks={1,17}`), `bossUnlock247`, оверрайды `GameplayDef` |
+| `data/gamedata/shared/lobby_settings.lua` | — | `AvailableLobbySettings`: сняты блокировки `forbiddenOnLive = false` для PvE-рейдов (`pve_raid*`, `pve_planetoidraid`, `pve_temple_of_last_hope`) |
 
 ## Локализация
 
-Все строки интерфейса мода используют функцию `localize()` для поддержки múltiples языков. Тексты кнопок и меток хранятся в коде на английском с возможностью переопределения через локализационные файлы.
+- **Ресурсы локалей (`data/ui/locale/`)**: каталог содержит `12` языковых директорий (`chinese`, `czech`, `english`, `french`, `german`, `hungarian`, `polish`, `portuguese`, `russian`, `spanish`, `turkish`, `ukrainian`); в каждой находятся `uiresources.txt` и `textures/textures.txt` с соответствующей группой загрузки (например, `"RUSSIAN"`, `"ENGLISH"`).
+- **Системная локализация по умолчанию**: `sys_data/gamedata/locale_default.lua`.
+- **Строки мода**: основные элементы `ModPanelWnd` имеют читаемый англоязычный/технический интерфейс в скрипте, а пункт главного/паузного меню использует `ItemName2Localized("ModPanel")` с фолбэком `"GODMODE MOD PANEL [F9]"` при отсутствии ключа `menu_ModPanel`; системные строки UI загружаются через `localize()` / `UI:GetStringForPlatform()`.
+
+

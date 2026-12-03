@@ -163,14 +163,23 @@ local function Btn(name, x, y, w, h, bg, hov, txt, tx, ty)
     }}
     function t:F_PostLoad()
         if UI.Wnd and UI.Wnd.F_PostLoad then UI.Wnd.F_PostLoad(self) end
-        self:SetPos(self._x,self._y); self:SetWidth(self._w); self:SetHeight(self._h)
-        self:SetColor(self._bg,0); self:SetColor(self._fg,1); self:SetText(tostring(self._txt),1)
+        if self.SetPos then self:SetPos(self._x,self._y) end
+        if self.SetWidth then self:SetWidth(self._w) end
+        if self.SetHeight then self:SetHeight(self._h) end
+        if self.SetColor then self:SetColor(self._bg,0); self:SetColor(self._fg,1) end
+        if self.SetText then self:SetText(tostring(self._txt),1) end
     end
-    function t:SetLabel(s) self._txt=tostring(s); self:SetText(self._txt,1) end
-    function t:SetBgColor(col) self._bg = col; self:SetColor(col, 0) end
-    function t:F_OnMouseIn() self:SetColor(self._hov,0); return true end
-    function t:F_OnMouseOut() self:SetColor(self._bg,0); return true end
+    function t:SetLabel(s) self._txt=tostring(s); if self.SetText then self:SetText(self._txt,1) end end
+    function t:SetBgColor(col) self._bg = col; if self.SetColor then self:SetColor(col, 0) end end
+    function t:F_OnMouseIn() if self.SetColor then self:SetColor(self._hov,0) end; return true end
+    function t:F_OnMouseOut() if self.SetColor then self:SetColor(self._bg,0) end; return true end
     function t:F_OnMouseLButtonDown() if UI.ModPanelWnd and UI.ModPanelWnd.OnBtnClick then return UI.ModPanelWnd:OnBtnClick(self) end; return true end
+    function t:F_OnKeyboardKeyDown(key)
+        if UI.ModPanelWnd and UI.ModPanelWnd.F_OnKeyboardKeyDown then
+            return UI.ModPanelWnd:F_OnKeyboardKeyDown(key)
+        end
+        return false
+    end
     return t
 end
 
@@ -184,9 +193,16 @@ local function Lbl(name, x, y, w, h, col, txt, bg)
     local t = { _x=x,_y=y,_w=w,_h=h,_col=col,_bg=bg,_txt=txt, def={ className="Wnd", props={name=name, style=UI.WS_UPDATE_IF_VISIBLE+UI.WS_NOT_MOUSE_REACT+UI.WS_NOT_KB_REACT, rectAbs=Quat(x,y,w,h)}, layers=lys } }
     function t:F_PostLoad()
         if UI.Wnd and UI.Wnd.F_PostLoad then UI.Wnd.F_PostLoad(self) end
-        self:SetPos(self._x,self._y); self:SetWidth(self._w); self:SetHeight(self._h)
-        if self._bg then self:SetColor(self._bg,0); self:SetColor(self._col,1); self:SetText(self._txt,1)
-        else self:SetColor(self._col,0); self:SetText(self._txt,0) end
+        if self.SetPos then self:SetPos(self._x,self._y) end
+        if self.SetWidth then self:SetWidth(self._w) end
+        if self.SetHeight then self:SetHeight(self._h) end
+        if self._bg then
+            if self.SetColor then self:SetColor(self._bg,0); self:SetColor(self._col,1) end
+            if self.SetText then self:SetText(self._txt,1) end
+        else
+            if self.SetColor then self:SetColor(self._col,0) end
+            if self.SetText then self:SetText(self._txt,0) end
+        end
     end
     return t
 end
@@ -208,7 +224,13 @@ local cCy  = UI:ARGB(0xff,0x12,0x52,0x63); local cCyH = UI:ARGB(0xff,0x1b,0x77,0
 
 -- Header (y=0..42) ---------------------------------------------------------
 UI.ModHeaderBg   = { def={ className="Wnd", props={name="ModHeaderBg", style=UI.WS_UPDATE_IF_VISIBLE+UI.WS_NOT_MOUSE_REACT+UI.WS_NOT_KB_REACT, rectAbs=Quat(0,0,860,42)}, layers={numLayers=1,{layerType=UI.LAYER_TEXTURE, layerStyle=UI.WLS_RESIZABLE, texture="white", color=UI:ARGB(0xff,0x11,0x22,0x36)}} } }
-function UI.ModHeaderBg:F_PostLoad() if UI.Wnd and UI.Wnd.F_PostLoad then UI.Wnd.F_PostLoad(self) end; self:SetPos(0,0); self:SetWidth(860); self:SetHeight(42); self:SetColor(UI:ARGB(0xff,0x11,0x22,0x36),0) end
+function UI.ModHeaderBg:F_PostLoad()
+    if UI.Wnd and UI.Wnd.F_PostLoad then UI.Wnd.F_PostLoad(self) end
+    if self.SetPos then self:SetPos(0,0) end
+    if self.SetWidth then self:SetWidth(860) end
+    if self.SetHeight then self:SetHeight(42) end
+    if self.SetColor then self:SetColor(UI:ARGB(0xff,0x11,0x22,0x36),0) end
+end
 
 UI.ModLbl_Title  = Lbl("ModLbl_Title",  20,  9, 710, 24, cG, "GODMODE MOD PANEL v7.0  |  [F9] Toggle  |  Live Bots & AI, Any PvE/Boss, God Mode & Ship")
 UI.ModBtn_Close  = Btn("ModBtn_Close", 740,  7, 100, 28, cR, cRH, "CLOSE [ESC]", 12, 5)
@@ -317,9 +339,15 @@ UI.ModBtn_ShowSrvInfo  = Btn("ModBtn_ShowSrvInfo",290, 634, 260, 28, cMd, cMdH, 
 UI.ModBtn_ExitBattle   = Btn("ModBtn_ExitBattle", 560, 634, 280, 28, cR,  cRH,  "EXIT BATTLE -> Hangar")
 
 -- Main Window Definition (860x674) -----------------------------------------
-UI.ModPanelWnd = { _allowShow = false }
+UI.ModPanelWnd = {
+    _allowShow = false,
+    _openedPauseForMod = false,
+    _handledByBindThisFrame = false,
+    _undyingConCmdActive = false,
+    _wasInBattle = false,
+}
 UI.ModPanelWnd.def = {
-    className="Wnd", props={name="ModPanelWnd", style=UI.WS_UPDATE_IF_VISIBLE+UI.WS_REDIRECT_ACTIVATION_TO_CHILDREN, rectAbs=Quat(82,47,860,674), activationOrder=100},
+    className="Wnd", props={name="ModPanelWnd", style=UI.WS_UPDATE_IF_VISIBLE, rectAbs=Quat(82,47,860,674), activationOrder=0},
     layers={numLayers=1,{layerType=UI.LAYER_TEXTURE, layerStyle=UI.WLS_RESIZABLE, texture="white", color=UI:ARGB(0xeb,0x0b,0x14,0x20)}},
     children={
         "UI.ModHeaderBg","UI.ModLbl_Title","UI.ModBtn_Close",
@@ -656,6 +684,142 @@ function UI.ModPanelWnd:SerializeLiveConfig(extra)
     return table.concat(lines, "\n")
 end
 
+function UI.ModPanelWnd:ApplyLiveCfgToPveMissions(cfg)
+    if type(_G.PvE_Missions) ~= "table" or type(cfg) ~= "table" then return end
+    local wScale = tonumber(cfg.waveScale) or 1.0
+    if wScale <= 0 then wScale = 1.0 end
+    for mName, m in pairs(_G.PvE_Missions) do
+        if type(m) == "table" and type(m.rounds) == "table" then
+            local isBoss = (m.is_boss == true) or (m.is_raid == true) or (type(mName) == "string" and string.find(mName, "raid", 1, true) ~= nil)
+            for _, r in pairs(m.rounds) do
+                if type(r) == "table" then
+                    if not isBoss and type(r.waves) == "table" then
+                        for _, wv in pairs(r.waves) do
+                            if type(wv) == "table" then
+                                if wv._orig_max_agents_at_same_time == nil and type(wv.max_agents_at_same_time) == "number" then
+                                    wv._orig_max_agents_at_same_time = wv.max_agents_at_same_time
+                                end
+                                if type(wv._orig_max_agents_at_same_time) == "number" then
+                                    wv.max_agents_at_same_time = math.max(1, math.floor(wv._orig_max_agents_at_same_time * wScale + 0.5))
+                                end
+                                for _, sp in ipairs(wv) do
+                                    if type(sp) == "table" then
+                                        if sp._orig_count == nil and type(sp.count) == "number" then
+                                            sp._orig_count = sp.count
+                                        end
+                                        if type(sp._orig_count) == "number" then
+                                            sp.count = math.max(1, math.floor(sp._orig_count * wScale + 0.5))
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                    if not isBoss and type(r.phases) == "table" and cfg.randomBoss ~= nil then
+                        for _, ph in pairs(r.phases) do
+                            if type(ph) == "table" then
+                                ph.bRandomBoss = (cfg.randomBoss == true)
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
+function UI.ModPanelWnd:LoadLiveConfigFromString(code)
+    if type(code) ~= "string" or code == "" then return false end
+    local fn = loadstring(code)
+    if type(fn) ~= "function" then return false end
+    local sandbox = { _G = {} }
+    sandbox._G = sandbox
+    if setfenv then pcall(setfenv, fn, sandbox) end
+    local ok, res = pcall(fn)
+    if not ok then return false end
+    local cfg = (type(res) == "table" and type(res.MOD_LIVE_CFG) == "table" and res.MOD_LIVE_CFG)
+             or (type(sandbox.MOD_LIVE_CFG) == "table" and sandbox.MOD_LIVE_CFG)
+             or nil
+    if type(cfg) ~= "table" then return false end
+
+    if type(cfg.group) == "string" and VALID_GROUPS[cfg.group] then
+        _G.ModCfg.currentGroup = cfg.group
+    end
+    if cfg.startMethod == "MM_QUEUE" or cfg.startMethod == "CUSTOM_LOBBY" or cfg.startMethod == "PRACTICE" then
+        _G.ModCfg.startMethod = cfg.startMethod
+    end
+    if type(cfg.waveScale) == "number" and cfg.waveScale > 0 and cfg.waveScale <= 10 then
+        _G.ModCfg.waveScale = cfg.waveScale
+    end
+    if type(cfg.randomBoss) == "boolean" then
+        _G.ModCfg.randomBoss = cfg.randomBoss
+    end
+    if type(cfg.dmg) == "number" and cfg.dmg > 0 and cfg.dmg <= 100 then
+        _G.ModCfg.dmg = cfg.dmg
+    end
+    if type(cfg.resp) == "number" and cfg.resp >= 0 and cfg.resp <= 10 then
+        _G.ModCfg.resp = cfg.resp
+    end
+    if type(cfg.groups) == "table" and type(_G.ModCfg.groups) == "table" then
+        for gk, gsrc in pairs(cfg.groups) do
+            if VALID_GROUPS[gk] and type(gsrc) == "table" and type(_G.ModCfg.groups[gk]) == "table" then
+                local gdst = _G.ModCfg.groups[gk]
+                if gk == "pve" or gk == "boss" then
+                    if type(gsrc.teamBots) == "number" then
+                        gdst.teamBots = math.max(0, math.min(11, math.floor(gsrc.teamBots)))
+                    end
+                    if AiPresetValid(gsrc.teamAi) then gdst.teamAi = gsrc.teamAi end
+                    if AiPresetValid(gsrc.enemyAi) then gdst.enemyAi = gsrc.enemyAi end
+                else
+                    if type(gsrc.allyBots) == "number" then
+                        gdst.allyBots = math.max(0, math.min(15, math.floor(gsrc.allyBots)))
+                    end
+                    if type(gsrc.enemyBots) == "number" then
+                        gdst.enemyBots = math.max(0, math.min(16, math.floor(gsrc.enemyBots)))
+                    end
+                    if AiPresetValid(gsrc.allyAi) then gdst.allyAi = gsrc.allyAi end
+                    if AiPresetValid(gsrc.enemyAi) then gdst.enemyAi = gsrc.enemyAi end
+                end
+            end
+        end
+    end
+    if type(cfg.ship) == "table" and type(_G.ModCfg.ship) == "table" then
+        local sd = _G.ModCfg.ship
+        local function clampMult(v)
+            if type(v) == "number" and v > 0 and v <= 100 then return v end
+            return nil
+        end
+        sd.godMode    = (cfg.ship.godMode == true)
+        sd.hullMult   = clampMult(cfg.ship.hullMult)   or sd.hullMult
+        sd.shieldMult = clampMult(cfg.ship.shieldMult) or sd.shieldMult
+        sd.dmgMult    = clampMult(cfg.ship.dmgMult)    or sd.dmgMult
+        sd.speedMult  = clampMult(cfg.ship.speedMult)  or sd.speedMult
+        sd.energyMult = clampMult(cfg.ship.energyMult) or sd.energyMult
+        _G.ModCfg.dmg = sd.dmgMult
+    end
+    _G.ModCfg.bots = self:GetCurrentTotalBots()
+    _G.ModCfg.ai   = self:GetCurrentActiveAi()
+    return true
+end
+
+function UI.ModPanelWnd:LoadLiveConfig()
+    local app = (os and os.getenv and os.getenv("LOCALAPPDATA")) or ""
+    local paths = {}
+    if app ~= "" then table.insert(paths, app .. "\\Targem\\StarConflict\\mod_live_bots.lua") end
+    table.insert(paths, "data/gamedata/mod_live_bots.lua")
+    for _, p in ipairs(paths) do
+        local f = safe_io_open(p, "r")
+        if f then
+            local content = f:read("*a")
+            f:close()
+            if self:LoadLiveConfigFromString(content) then
+                return true
+            end
+        end
+    end
+    return false
+end
+
 function UI.ModPanelWnd:SaveLiveConfig(extra)
     local content = self:SerializeLiveConfig(extra)
     local f = safe_io_open("data/gamedata/mod_live_bots.lua", "w")
@@ -701,22 +865,12 @@ function UI.ModPanelWnd:ApplyLiveBattleSettings()
         if type(_G.ReloadModLiveConfig) == "function" then
             _G.ReloadModLiveConfig()
         end
-        -- Apply live PvE wave scale / random boss flags in-memory
-        if type(_G.PvE_Missions) == "table" then
-            for _, m in pairs(_G.PvE_Missions) do
-                if type(m) == "table" and type(m.rounds) == "table" then
-                    for _, r in pairs(m.rounds) do
-                        if type(r) == "table" and type(r.phases) == "table" and not m.is_boss and not m.is_raid then
-                            for _, ph in pairs(r.phases) do
-                                if type(ph) == "table" and cfg.randomBoss ~= nil then
-                                    ph.bRandomBoss = cfg.randomBoss
-                                end
-                            end
-                        end
-                    end
-                end
-            end
+        if type(_G.MOD_CFG) == "table" then
+            _G.MOD_CFG.pveWaveScale = cfg.waveScale
+            _G.MOD_CFG.bossWaveScale = cfg.waveScale
+            _G.MOD_CFG.pveRandomBoss = cfg.randomBoss
         end
+        self:ApplyLiveCfgToPveMissions(cfg)
     end)
 
     self:SetStatus(string.format("LIVE APPLIED [%s]: T1=%d (%s) T2=%d (%s)",
@@ -726,9 +880,16 @@ end
 
 function UI.ModPanelWnd:ApplyGodMode(enabled, skipShipApply)
     _G.ModCfg.ship.godMode = (enabled == true)
+    local inBattle = self:IsInBattle()
     pcall(function()
         if _G.ModCfg.ship.godMode then
-            if sys and sys.concmd then sys.concmd("net_allowCheats 1") end
+            if sys and sys.concmd then
+                sys.concmd("net_allowCheats 1")
+                if inBattle and not self._undyingConCmdActive then
+                    sys.concmd("undying")
+                    self._undyingConCmdActive = true
+                end
+            end
             if SetCvarValue then
                 SetCvarValue("sv_selfDamageCoef", "0")
                 SetCvarValue("sv_teammateDamageCoef", "0")
@@ -736,6 +897,12 @@ function UI.ModPanelWnd:ApplyGodMode(enabled, skipShipApply)
             if SetUndamageable then SetUndamageable(true) end
             if ActionSetUndamageable then ActionSetUndamageable(true) end
         else
+            if sys and sys.concmd and inBattle and self._undyingConCmdActive then
+                sys.concmd("undying")
+                self._undyingConCmdActive = false
+            elseif not inBattle then
+                self._undyingConCmdActive = false
+            end
             if SetCvarValue then
                 SetCvarValue("sv_selfDamageCoef", "1")
                 SetCvarValue("sv_teammateDamageCoef", "1")
@@ -756,11 +923,28 @@ function UI.ModPanelWnd:ApplyGodMode(enabled, skipShipApply)
     return true
 end
 
+function UI.ModPanelWnd:IsBotShipDef(name, def)
+    if type(def) ~= "table" then return true end
+    if def.ship4bot == true or def.for_bot == true or def.pve_ship_level ~= nil then
+        return true
+    end
+    if type(name) == "string" then
+        if string.sub(name, 1, 8) == "Ship_Bot"
+        or string.sub(name, 1, 4) == "Bot_"
+        or string.sub(name, 1, 11) == "Ship_Preset"
+        or string.sub(name, 1, 8) == "Monster_" then
+            return true
+        end
+    end
+    return false
+end
+
 function UI.ModPanelWnd:GetSpaceShipList()
     local list = {}
     if type(_G.Def) == "table" then
         for name, def in pairs(_G.Def) do
-            if type(def) == "table" and (def.class == "SpaceShip" or def.className == "SpaceShip") then
+            if type(def) == "table" and (def.class == "SpaceShip" or def.className == "SpaceShip")
+               and not self:IsBotShipDef(name, def) then
                 table.insert(list, name)
             end
         end
@@ -786,43 +970,67 @@ function UI.ModPanelWnd:ApplyShipStats(shipDefName)
     else
         if type(Def) == "table" then
             for name, def in pairs(Def) do
-                if type(def) == "table" and (def.class == "SpaceShip" or def.className == "SpaceShip") then
+                if type(def) == "table" and (def.class == "SpaceShip" or def.className == "SpaceShip")
+                   and not self:IsBotShipDef(name, def) then
                     targets[name] = def
                 end
             end
             if type(Def.Ship_Base) == "table" then targets["Ship_Base"] = Def.Ship_Base end
         end
         if next(targets) == nil then
-            targets["Ship_Base"] = { health=1000, hull=1000, max_health=1000, hull_regen=10, shield=500, max_shield=500, shield_regen=5, max_speed=200, speed=200, energy=300, max_energy=300, energy_regen=15 }
+            targets["Ship_Base"] = {
+                hull_health=3480, shield_max=2110, energy_max=250,
+                health=1000, hull=1000, max_health=1000, hull_regen=10,
+                shield=500, max_shield=500, shield_regen=5,
+                max_speed=200, speed=200, energy=300, max_energy=300, energy_regen=15
+            }
         end
     end
     local gM = s.godMode and 1e7 or 1
+    local function scaleField(def, k, mult)
+        if def["_orig_" .. k] == nil and type(def[k]) == "number" then
+            def["_orig_" .. k] = def[k]
+        end
+        if type(def["_orig_" .. k]) == "number" then
+            def[k] = def["_orig_" .. k] * mult
+        end
+    end
     for _, def in pairs(targets) do
-        if def._orig_health == nil then def._orig_health = def.health end
-        if def._orig_hull == nil then def._orig_hull = def.hull end
-        if def._orig_max_health == nil then def._orig_max_health = def.max_health end
-        if def._orig_hull_regen == nil then def._orig_hull_regen = def.hull_regen end
-        if def._orig_shield == nil then def._orig_shield = def.shield end
-        if def._orig_max_shield == nil then def._orig_max_shield = def.max_shield end
-        if def._orig_shield_regen == nil then def._orig_shield_regen = def.shield_regen end
-        if def._orig_max_speed == nil then def._orig_max_speed = def.max_speed end
-        if def._orig_speed == nil then def._orig_speed = def.speed end
-        if def._orig_energy == nil then def._orig_energy = def.energy end
-        if def._orig_max_energy == nil then def._orig_max_energy = def.max_energy end
-        if def._orig_energy_regen == nil then def._orig_energy_regen = def.energy_regen end
-        local base = function(k) return (def["_orig_" .. k] or def[k] or 1) end
-        def.health       = base("health") * s.hullMult * gM
-        def.hull         = base("hull") * s.hullMult * gM
-        def.max_health   = base("max_health") * s.hullMult * gM
-        def.hull_regen   = base("hull_regen") * s.hullMult * gM
-        def.shield       = base("shield") * s.shieldMult * gM
-        def.max_shield   = base("max_shield") * s.shieldMult * gM
-        def.shield_regen = base("shield_regen") * s.shieldMult * gM
-        def.max_speed    = base("max_speed") * s.speedMult
-        def.speed        = base("speed") * s.speedMult
-        def.energy       = base("energy") * s.energyMult
-        def.max_energy   = base("max_energy") * s.energyMult
-        def.energy_regen = base("energy_regen") * s.energyMult
+        if def._orig_damageable == nil and type(def.damageable) == "boolean" then
+            def._orig_damageable = def.damageable
+        end
+        if type(def._orig_damageable) == "boolean" then
+            if s.godMode then
+                def.damageable = false
+            else
+                def.damageable = def._orig_damageable
+            end
+        end
+        -- Real Star Conflict ship def fields + mock/compatibility fields
+        scaleField(def, "hull_health",  s.hullMult * gM)
+        scaleField(def, "hull_regen",   s.hullMult * gM)
+        -- Real Ship_Base defaults hull_regen to 0; grant strong regen in God Mode and restore 0 on Reset/OFF
+        if s.godMode and def._orig_hull_regen == 0 then
+            def.hull_regen = 100000
+        end
+        scaleField(def, "health",       s.hullMult * gM)
+        scaleField(def, "hull",         s.hullMult * gM)
+        scaleField(def, "max_health",   s.hullMult * gM)
+        scaleField(def, "shield_max",   s.shieldMult * gM)
+        scaleField(def, "shield_regen", s.shieldMult * gM)
+        scaleField(def, "shield",       s.shieldMult * gM)
+        scaleField(def, "max_shield",   s.shieldMult * gM)
+        scaleField(def, "max_speed",    s.speedMult)
+        scaleField(def, "speed",        s.speedMult)
+        scaleField(def, "acceleration", s.speedMult)
+        scaleField(def, "max_rearspeed",s.speedMult)
+        scaleField(def, "max_xspeed",   s.speedMult)
+        scaleField(def, "max_yspeed",   s.speedMult)
+        scaleField(def, "energy_max",   s.energyMult)
+        scaleField(def, "energy_regen", s.energyMult)
+        scaleField(def, "energy",       s.energyMult)
+        scaleField(def, "max_energy",   s.energyMult)
+        scaleField(def, "damage_mul",   s.dmgMult)
     end
     _G.ModCfg.dmg = s.dmgMult
     pcall(function()
@@ -839,7 +1047,7 @@ function UI.ModPanelWnd:ApplyShipStats(shipDefName)
     self:SaveLiveConfig()
     self:Refresh()
     self:SetStatus(string.format("Ship stats applied (%s): Hull x%.1f Shield x%.1f Dmg x%.1f Spd x%.1f En x%.1f",
-        shipDefName or "all ships", s.hullMult, s.shieldMult, s.dmgMult, s.speedMult, s.energyMult))
+        shipDefName or "player ships", s.hullMult, s.shieldMult, s.dmgMult, s.speedMult, s.energyMult))
     return true
 end
 
@@ -857,12 +1065,53 @@ end
 -- Mode & Mission Launchers
 -- ---------------------------------------------------------------------
 function UI.ModPanelWnd:IsInBattle()
-    if _G.GetCurrentGameMode and ai and ai.Gameplay and ai.Gameplay.NONE then return _G.GetCurrentGameMode() ~= ai.Gameplay.NONE end
-    return UI.HudWnd and UI.HudWnd:IsOnScreen() or false
+    if UI.HudWnd and UI.HudWnd.IsOnScreen and UI.HudWnd:IsOnScreen() then
+        return true
+    end
+    if _G.GetCurrentGameMode and ai and ai.Gameplay and ai.Gameplay.NONE then
+        local gm = _G.GetCurrentGameMode()
+        if gm ~= nil and gm ~= 0 and gm ~= ai.Gameplay.NONE then
+            return true
+        end
+    end
+    if UI.IsInBattle then
+        local ok, res = pcall(function() return UI:IsInBattle() end)
+        if ok and res == true then return true end
+    end
+    return false
+end
+
+function UI.ModPanelWnd:CheckCanStartQueue()
+    if self:IsInBattle() then
+        self:SetStatus("Exit battle first!")
+        return false, "in_battle"
+    end
+    if type(UI.Squad) == "table" and type(UI.Squad.IsInSquad) == "function" and UI.Squad:IsInSquad() == true then
+        local isLeader = true
+        if type(UI.Squad.IsLeader) == "function" then
+            isLeader = (UI.Squad:IsLeader() == true)
+        elseif type(UI.Squad.GetLeaderUid) == "function" and type(_G.MasterServer_GetLocalUserId) == "function" then
+            isLeader = (UI.Squad:GetLeaderUid() == _G.MasterServer_GetLocalUserId())
+        end
+        if not isLeader then
+            self:SetStatus("Only squad leader can start matchmaking!")
+            return false, "not_squad_leader"
+        end
+    end
+    if type(UI.HangarWnd) == "table" and type(UI.HangarWnd.GetPrepareState) == "function"
+       and type(UI.HangarWnd.prepareStates) == "table" and type(UI.HangarWnd.prepareStates.NONE) == "number" then
+        local curState = UI.HangarWnd:GetPrepareState()
+        if curState ~= nil and curState ~= UI.HangarWnd.prepareStates.NONE then
+            self:SetStatus("Already in matchmaking queue / preparing!")
+            return false, "already_in_queue"
+        end
+    end
+    return true, nil
 end
 
 function UI.ModPanelWnd:StartQueue(mm)
-    if self:IsInBattle() then self:SetStatus("Exit battle first!"); return false end
+    local canStart = self:CheckCanStartQueue()
+    if not canStart then return false end
     self:SaveLiveConfig()
     self:ClosePanel()
     UI.GameplayWnd:SetGameplay({mmParams=mm})
@@ -889,7 +1138,8 @@ function UI.ModPanelWnd:LaunchPveMission(missionName)
 end
 
 function UI.ModPanelWnd:LaunchCustomMap(mapName, modeId)
-    if self:IsInBattle() then self:SetStatus("Exit battle first!"); return false end
+    local canStart = self:CheckCanStartQueue()
+    if not canStart then return false end
     self:SaveLiveConfig()
     local totalBots = self:GetCurrentTotalBots()
     local activeAi  = self:GetCurrentActiveAi()
@@ -922,7 +1172,7 @@ function UI.ModPanelWnd:LaunchCurrentGroup()
     local g = self:GetGroup()
     if g == "pvp" then
         if _G.ModCfg.startMethod == "MM_QUEUE" then
-            if self:IsInBattle() then self:SetStatus("Exit battle first!"); return false end
+            if not self:CheckCanStartQueue() then return false end
             self:SaveLiveConfig(); self:ClosePanel(); UI.GameplayWnd:PrepareAndStartArcade(); return true
         else
             local pool = self:GetActiveMapPool()
@@ -942,7 +1192,7 @@ function UI.ModPanelWnd:LaunchCurrentGroup()
         return self:StartQueue({ practice = 1, region = UI:GetGameRegion() })
     elseif g == "brawl" then
         local br = self.brawls[_G.ModCfg.brawlIdx] or self.brawls[1]
-        local p = { region = UI:GetGameRegion() }; p[br.key] = 1
+        local p = { brawl = 1, region = UI:GetGameRegion() }; p[br.key] = 1
         return self:StartQueue(p)
     elseif g == "pve" then
         local pves = self:GetPveMissions()
@@ -956,7 +1206,7 @@ function UI.ModPanelWnd:LaunchCurrentGroup()
 end
 
 function UI.ModPanelWnd:SetStatus(msg)
-    if UI.ModLbl_Status then UI.ModLbl_Status:SetText(tostring(msg), 1) end
+    if UI.ModLbl_Status and UI.ModLbl_Status.SetText then UI.ModLbl_Status:SetText(tostring(msg), 1) end
 end
 
 function UI.ModPanelWnd:Refresh()
@@ -1039,102 +1289,183 @@ function UI.ModPanelWnd:Refresh()
     UI.ModBtn_ShipEnergyVal:SetLabel(string.format("Energy: %.1fx", s.energyMult or 1))
 
     local sc = _G.MOD_CFG
-    if type(sc) == "table" and UI.ModLbl_SrvInfo then
-        UI.ModLbl_SrvInfo:SetText(Cut(string.format(
-            "Group[%s] Bots=%d (A:%d/E:%d/T:%d) | MM Defaults -> PvP:%d (%s) | Coop:%d | PvE:%d (x%.1f) | Boss HPx%.1f",
-            g, self:GetCurrentTotalBots(), ab, eb, tb,
-            sc.pvpBots or 11, tostring(sc.pvpModePreset or "ALL"), sc.coopBots or 7, sc.pveBots or 3, sc.pveWaveScale or 1, sc.bossHpCoef or 1), 98), 1)
+    if UI.ModLbl_SrvInfo and UI.ModLbl_SrvInfo.SetText then
+        if type(sc) == "table" then
+            UI.ModLbl_SrvInfo:SetText(Cut(string.format(
+                "Group[%s] Bots=%d (A:%d/E:%d/T:%d) | MM Defaults -> PvP:%d (%s) | Coop:%d | PvE:%d (x%.1f) | Boss HPx%.1f",
+                g, self:GetCurrentTotalBots(), ab, eb, tb,
+                sc.pvpBots or 11, tostring(sc.pvpModePreset or "ALL"), sc.coopBots or 7, sc.pveBots or 3, sc.pveWaveScale or 1, sc.bossHpCoef or 1), 98), 1)
+        else
+            UI.ModLbl_SrvInfo:SetText(Cut(string.format(
+                "Group[%s] Bots=%d (A:%d/E:%d/T:%d) | Method:%s | God:%s | Wave x%.1f",
+                g, self:GetCurrentTotalBots(), ab, eb, tb,
+                tostring(_G.ModCfg.startMethod or "MM_QUEUE"), s.godMode and "ON" or "OFF", _G.ModCfg.waveScale or 1.0), 98), 1)
+        end
     end
 end
 
 -- ---------------------------------------------------------------------
--- Window Lifecycle / Hooks
+-- Window Lifecycle / Hooks / Battle & Hangar Integration
 -- ---------------------------------------------------------------------
+function UI.ModPanelWnd:EnsureOverlayRegistered()
+    if type(UI.overlayWnds) == "table" then
+        for _, name in pairs(UI.overlayWnds) do
+            if name == "UI.ModPanelWnd" then return true end
+        end
+        if UI.AddOverlayWnd then
+            UI:AddOverlayWnd("UI.ModPanelWnd")
+        else
+            table.insert(UI.overlayWnds, "UI.ModPanelWnd")
+        end
+        return true
+    end
+    return false
+end
+
+function UI.ModPanelWnd:CanOpenPanel()
+    local blocked = { "LoginWnd", "LoadingScreen_game", "LoadingScreen_sys", "LoadingScreen_hangar", "EffectTreePreviewWnd" }
+    for _, wname in ipairs(blocked) do
+        local w = UI[wname]
+        if w and w.IsOnScreen and w:IsOnScreen() then
+            return false
+        end
+    end
+    return true
+end
+
+function UI.ModPanelWnd:RaiseAboveWindows()
+    if not UI.Root then return end
+    local firstMsgBox = UI.GetFirstMsgBox and UI:GetFirstMsgBox() or nil
+    if firstMsgBox and UI.Root.MoveChildBefore then
+        UI.Root:MoveChildBefore(self, firstMsgBox)
+    elseif UI.Root.MoveChildToLastPosition then
+        UI.Root:MoveChildToLastPosition(self)
+    end
+end
+
 function UI.ModPanelWnd:OpenPanel()
+    if not self:CanOpenPanel() then return false end
+    self:EnsureOverlayRegistered()
     self._allowShow = true
-    if self:IsOnScreen() then self:UnlinkFromParent() end
-    if UI.Root then UI.Root:AddChild(self) elseif UI.HangarWnd then UI.HangarWnd:AddChild(self) end
-    self:SetPos(82, 47); self:SetWidth(860); self:SetHeight(674)
-    self:SetColor(UI:ARGB(0xeb,0x0b,0x14,0x20), 0)
+    if UI.Root and UI.Root.AddChild then
+        if not (self.IsChildOf and self:IsChildOf(UI.Root)) then
+            UI.Root:AddChild(self)
+        end
+        self:RaiseAboveWindows()
+    elseif UI.HangarWnd and UI.HangarWnd.AddChild then
+        if not (self.IsOnScreen and self:IsOnScreen()) then
+            UI.HangarWnd:AddChild(self)
+        end
+    end
+    if self.SetPos then self:SetPos(82, 47) end
+    if self.SetWidth then self:SetWidth(860) end
+    if self.SetHeight then self:SetHeight(674) end
+    if self.SetColor then self:SetColor(UI:ARGB(0xeb,0x0b,0x14,0x20), 0) end
     self:Refresh()
+    if UI.Chat and UI.Chat.StopInput then pcall(function() UI.Chat:StopInput() end) end
+    if UI.ValidateKeyboardFocus then UI:ValidateKeyboardFocus() end
+    return true
 end
-function UI.ModPanelWnd:ClosePanel()
+
+function UI.ModPanelWnd:ClosePanel(bKeepPauseMenu)
     self._allowShow = false
-    if self:IsOnScreen() then self:UnlinkFromParent() end
-end
-function UI.ModPanelWnd:Toggle(k)
-    if self:IsOnScreen() then
-        self:ClosePanel()
-        if k and self:IsInBattle() and UI.MenuWnd and UI.MenuWnd:IsOnScreen() and UI.MenuWnd.level == "Pause" then
+    if self.IsOnScreen and self:IsOnScreen() and self.UnlinkFromParent then self:UnlinkFromParent() end
+    if self._openedPauseForMod and not bKeepPauseMenu then
+        self._openedPauseForMod = false
+        if UI.MenuWnd and UI.MenuWnd.IsOnScreen and UI.MenuWnd:IsOnScreen() and UI.MenuWnd.level == "Pause" then
             UI.MenuWnd:HandleCommand("Continue")
         end
     else
-        if self:IsInBattle() and UI.MenuWnd and not UI.MenuWnd:IsOnScreen() and UI.ShowMenuInternal then
-            UI:ShowMenuInternal("Pause", {}, nil, true)
-        end
-        self:OpenPanel()
+        self._openedPauseForMod = false
     end
+    if UI.HudWnd and UI.HudWnd.IsOnScreen and UI.HudWnd:IsOnScreen() and UI.HudWnd.UpdateKeyboardFocus then
+        UI.HudWnd:UpdateKeyboardFocus()
+    end
+    if UI.ValidateKeyboardFocus then UI:ValidateKeyboardFocus() end
+    return true
+end
+
+function UI.ModPanelWnd:Toggle(fromKey)
+    if self.IsOnScreen and self:IsOnScreen() then
+        return self:ClosePanel(false)
+    end
+    if not self:CanOpenPanel() then return false end
+    local inBattle = self:IsInBattle()
+    self._openedPauseForMod = false
+    if inBattle and UI.MenuWnd and (not UI.MenuWnd.IsOnScreen or not UI.MenuWnd:IsOnScreen()) then
+        local debriefOn = UI.DebriefingWnd and UI.DebriefingWnd.IsOnScreen and UI.DebriefingWnd:IsOnScreen()
+        local debriefOwOn = UI.DebriefingOWWnd and UI.DebriefingOWWnd.IsOnScreen and UI.DebriefingOWWnd:IsOnScreen()
+        if not debriefOn and not debriefOwOn and UI.ShowMenuInternal then
+            self._openedPauseForMod = true
+            UI:ShowMenuInternal("Pause", {}, nil, false)
+        end
+    end
+    return self:OpenPanel()
 end
 
 local _bF9 = false
 function UI.ModPanelWnd:CheckBattleHotkeys()
     if UI.Keys and UI.Keys.KEY_F9 and _G.Input_IsKeyPressed then
-        local d = _G.Input_IsKeyPressed(UI.Keys.KEY_F9)
-        if d and not _bF9 then self:Toggle(true) end
+        local d = (_G.Input_IsKeyPressed(UI.Keys.KEY_F9) == true)
+        if self._handledByBindThisFrame then
+            _bF9 = d
+            self._handledByBindThisFrame = false
+            return
+        end
+        local editActive = UI.IsEditWndActive and UI:IsEditWndActive()
+        if d and not _bF9 and not editActive and self:CanOpenPanel() then
+            self:Toggle(true)
+        end
         _bF9 = d
+    else
+        self._handledByBindThisFrame = false
     end
 end
 
+function UI.ModPanelWnd:OnGlobalFrame()
+    local inBattle = self:IsInBattle()
+    if inBattle and not self._wasInBattle then
+        self._undyingConCmdActive = false
+        if _G.ModCfg and _G.ModCfg.liveAuto then
+            self:ApplyLiveBattleSettings()
+        end
+        local s = _G.ModCfg and _G.ModCfg.ship
+        if s and s.godMode then
+            self:ApplyGodMode(true, false)
+        elseif s and ((s.hullMult or 1) ~= 1 or (s.shieldMult or 1) ~= 1 or (s.dmgMult or 1) ~= 1 or (s.speedMult or 1) ~= 1 or (s.energyMult or 1) ~= 1) then
+            self:ApplyShipStats()
+        end
+    elseif not inBattle and self._wasInBattle then
+        self._undyingConCmdActive = false
+    end
+    self._wasInBattle = inBattle
+    self:CheckBattleHotkeys()
+end
+
 function UI.ModPanelWnd:InstallHooks()
-    if UI._modHooksV70 then return end
-    UI._modHooksV70 = true
-    if UI.MenuWnd then
-        local oS, oH, oE, oF = UI.MenuWnd.F_OnAfterShowOnScreen, UI.MenuWnd.F_OnBeforeHideFromScreen, UI.MenuWnd.OnEscape, UI.MenuWnd.F_OnNewFrame
-        UI.MenuWnd.F_OnAfterShowOnScreen = function(m)
-            if oS then oS(m) end
-            if m.level == "Pause" and UI.ModBattlePauseBtn then m:AddChild(UI.ModBattlePauseBtn); UI.ModBattlePauseBtn:SetPos(412,18); UI.ModBattlePauseBtn:SetWidth(200); UI.ModBattlePauseBtn:SetHeight(30) end
-            if UI.ModPanelWnd and UI.ModPanelWnd:IsOnScreen() then UI.ModPanelWnd:OpenPanel() end
-        end
-        UI.MenuWnd.F_OnBeforeHideFromScreen = function(m)
-            if UI.ModBattlePauseBtn then UI.ModBattlePauseBtn:UnlinkFromParent() end
-            if UI.ModPanelWnd and UI.ModPanelWnd:IsOnScreen() then UI.ModPanelWnd:ClosePanel() end
-            if oH then oH(m) end
-        end
-        UI.MenuWnd.OnEscape = function(m,k,c1,c2)
-            if UI.ModPanelWnd and UI.ModPanelWnd:IsOnScreen() then UI.ModPanelWnd:ClosePanel(); return true end
-            if oE then return oE(m,k,c1,c2) end; return true
-        end
-        UI.MenuWnd.F_OnNewFrame = function(m,s,ds,dg)
-            if oF then oF(m,s,ds,dg) end
-            if m.level == "Pause" and UI.ModPanelWnd then UI.ModPanelWnd:CheckBattleHotkeys() end
-        end
-    end
-    if UI.ShowGameHud then
-        local oSH = UI.ShowGameHud
-        UI.ShowGameHud = function(u)
-            oSH(u)
-            if UI.HudWnd and not UI._modHudHooked then
-                UI._modHudHooked = true
-                local oHF = UI.HudWnd.F_OnNewFrame
-                UI.HudWnd.F_OnNewFrame = function(h,s,ds,dg)
-                    if oHF then oHF(h,s,ds,dg) end
-                    if UI.ModPanelWnd then UI.ModPanelWnd:CheckBattleHotkeys() end
-                end
-            end
-        end
-    end
+    if rawget(self, "_hooksInstalled") == true then return end
+    self._hooksInstalled = true
+    self:EnsureOverlayRegistered()
 end
 
 function UI.ModPanelWnd:F_PostLoad()
     if UI.Wnd and UI.Wnd.F_PostLoad then UI.Wnd.F_PostLoad(self) end
-    self:SetPos(82,47); self:SetWidth(860); self:SetHeight(674); self:SetColor(UI:ARGB(0xeb,0x0b,0x14,0x20),0)
-    self:InstallHooks(); self:Refresh(); self._allowShow=false; self:UnlinkFromParent()
+    if self.SetPos then self:SetPos(82,47) end
+    if self.SetWidth then self:SetWidth(860) end
+    if self.SetHeight then self:SetHeight(674) end
+    if self.SetColor then self:SetColor(UI:ARGB(0xeb,0x0b,0x14,0x20),0) end
+    self:LoadLiveConfig()
+    self:InstallHooks(); self:Refresh(); self._allowShow=false
+    if self.UnlinkFromParent then self:UnlinkFromParent() end
 end
 function UI.ModPanelWnd:F_OnAfterAddToParent()
     if not self._allowShow then self:UnlinkFromParent() end
 end
 function UI.ModPanelWnd:F_OnKeyboardKeyDown(k)
-    if k == UI.Keys.KEY_ESCAPE then self:ClosePanel(); return true end
+    if k == UI.Keys.KEY_ESCAPE or k == UI.Keys.KEY_F9 then
+        self:ClosePanel(false)
+        return true
+    end
     return false
 end
 
@@ -1153,13 +1484,14 @@ function UI.ModPanelWnd:OnBtnClick(wnd)
     if wnd == UI.ModBtn_GroupPve      then self:SetGroup("pve"); return true end
     if wnd == UI.ModBtn_GroupBoss     then self:SetGroup("boss"); return true end
 
-    if wnd == UI.ModBtn_Close then self:ClosePanel(); return true
+    if wnd == UI.ModBtn_Close then self:ClosePanel(false); return true
     elseif wnd == UI.ModBtn_ExitBattle then
-        if self:IsInBattle() and UI.MenuWnd and UI.MenuWnd.DoExitFight then self:ClosePanel(); UI.MenuWnd:DoExitFight() else self:SetStatus("Not in battle.") end; return true
+        if self:IsInBattle() and UI.MenuWnd and UI.MenuWnd.DoExitFight then self._openedPauseForMod = false; self:ClosePanel(true); UI.MenuWnd:DoExitFight() else self:SetStatus("Not in battle.") end; return true
     elseif wnd == UI.ModBtn_StartMethod then
         local m = _G.ModCfg.startMethod
         if m == "MM_QUEUE" then m = "CUSTOM_LOBBY" elseif m == "CUSTOM_LOBBY" then m = "PRACTICE" else m = "MM_QUEUE" end
         _G.ModCfg.startMethod = m
+        if _G.ModCfg.liveAuto then self:SaveLiveConfig() end
         self:SetStatus("Start method: " .. m)
     elseif wnd == UI.ModBtn_StartGroup then
         return self:LaunchCurrentGroup()
@@ -1167,6 +1499,7 @@ function UI.ModPanelWnd:OnBtnClick(wnd)
         self:ApplyLiveBattleSettings(); self:Refresh(); return true
     elseif wnd == UI.ModBtn_LiveAuto then
         _G.ModCfg.liveAuto = not _G.ModCfg.liveAuto
+        self:SaveLiveConfig()
         self:SetStatus("Auto-apply live: " .. (_G.ModCfg.liveAuto and "ON" or "OFF"))
 
     -- Ally bots & AI
@@ -1196,12 +1529,12 @@ function UI.ModPanelWnd:OnBtnClick(wnd)
         if w < 1.4 then w = 1.5 elseif w < 1.9 then w = 2.0 elseif w < 2.9 then w = 3.0 else w = 1.0 end
         _G.ModCfg.waveScale = w
         if type(_G.MOD_CFG) == "table" then _G.MOD_CFG.pveWaveScale = w; _G.MOD_CFG.bossWaveScale = w end
-        self:SaveLiveConfig()
+        if self:IsInBattle() or _G.ModCfg.liveAuto then self:ApplyLiveBattleSettings() else self:SaveLiveConfig() end
         self:SetStatus("Wave Scale set to x" .. string.format("%.1f", w))
     elseif wnd == UI.ModBtn_RandomBoss then
         _G.ModCfg.randomBoss = not _G.ModCfg.randomBoss
         if type(_G.MOD_CFG) == "table" then _G.MOD_CFG.pveRandomBoss = _G.ModCfg.randomBoss end
-        if self:IsInBattle() then self:ApplyLiveBattleSettings() else self:SaveLiveConfig() end
+        if self:IsInBattle() or _G.ModCfg.liveAuto then self:ApplyLiveBattleSettings() else self:SaveLiveConfig() end
         self:SetStatus("Random Boss in PvE: " .. (_G.ModCfg.randomBoss and "ON" or "OFF"))
 
     -- Brawls
@@ -1210,7 +1543,7 @@ function UI.ModPanelWnd:OnBtnClick(wnd)
     elseif wnd == UI.ModBtn_StartBrawl then
         self:SetGroup("brawl")
         local br = self.brawls[_G.ModCfg.brawlIdx] or self.brawls[1]
-        local p = { region = UI:GetGameRegion() }
+        local p = { brawl = 1, region = UI:GetGameRegion() }
         p[br.key] = 1
         return self:StartQueue(p)
 
@@ -1226,8 +1559,12 @@ function UI.ModPanelWnd:OnBtnClick(wnd)
     elseif wnd == UI.ModBtn_BossIce       then
         local ice = self.iceTiers[_G.ModCfg.iceTierIdx] or self.iceTiers[3]
         return self:LaunchBossMission({ key=ice.mission, label=ice.label, mission=ice.mission, isRaid=true })
-    elseif wnd == UI.ModBtn_StartDread  then return self:StartQueue({universe=1, universe_bfs=1, region=UI:GetGameRegion()})
-    elseif wnd == UI.ModBtn_StartLeague then return self:StartQueue({universe=1, universe_arena=1, region=UI:GetGameRegion()})
+    elseif wnd == UI.ModBtn_StartDread  then
+        local ut = _G.MasterServer and _G.MasterServer.UniverseType and _G.MasterServer.UniverseType.UT_BFS
+        return self:StartQueue({universe=true, universeType=ut, universe_bfs=1, region=UI:GetGameRegion()})
+    elseif wnd == UI.ModBtn_StartLeague then
+        local ut = _G.MasterServer and _G.MasterServer.UniverseType and _G.MasterServer.UniverseType.UT_ARENA
+        return self:StartQueue({universe=true, universeType=ut, universe_arena=1, region=UI:GetGameRegion()})
 
     -- PvE
     elseif wnd == UI.ModBtn_PvePrev then _G.ModCfg.pveMission = CycleList(self:GetPveMissions(), _G.ModCfg.pveMission, -1)
@@ -1260,7 +1597,6 @@ function UI.ModPanelWnd:OnBtnClick(wnd)
     elseif wnd == UI.ModBtn_GodMode then
         local en = not (_G.ModCfg.ship and _G.ModCfg.ship.godMode)
         self:ApplyGodMode(en)
-        self:ApplyShipStats()
         return true
     elseif wnd == UI.ModBtn_ShipHullVal then
         _G.ModCfg.ship.hullMult = NextStatMult(_G.ModCfg.ship.hullMult); self:ApplyShipStats(); return true
@@ -1276,7 +1612,6 @@ function UI.ModPanelWnd:OnBtnClick(wnd)
         local s = _G.ModCfg.ship
         s.hullMult = 5.0; s.shieldMult = 5.0; s.dmgMult = 5.0; s.speedMult = 2.0; s.energyMult = 5.0
         self:ApplyGodMode(true)
-        self:ApplyShipStats()
         return true
     elseif wnd == UI.ModBtn_ShipReset then
         self:ResetShipStats(); return true
@@ -1284,10 +1619,10 @@ function UI.ModPanelWnd:OnBtnClick(wnd)
     -- Server / OW / Quick Mode Launches
     elseif wnd == UI.ModBtn_ShowSrvInfo then self:Refresh(); self:SetStatus("Refreshed server & mod config"); return true
     elseif wnd == UI.ModBtn_StartOW then
-        if self:IsInBattle() then self:SetStatus("Exit battle first!"); return true end
+        if not self:CheckCanStartQueue() then return true end
         self:SaveLiveConfig(); self:ClosePanel(); UI.GameplayWnd:PrepareAndStartFreeSpace(1, -1); return true
     elseif wnd == UI.ModBtn_StartPvP then
-        if self:IsInBattle() then self:SetStatus("Exit battle first!"); return true end
+        if not self:CheckCanStartQueue() then return true end
         self:SetGroup("pvp"); self:SaveLiveConfig(); self:ClosePanel(); UI.GameplayWnd:PrepareAndStartArcade(); return true
     elseif wnd == UI.ModBtn_StartCoop then
         self:SetGroup("coop"); return self:StartQueue({coop_vs_ai=1, region=UI:GetGameRegion()})
@@ -1302,17 +1637,9 @@ function UI.ModPanelWnd:F_OnMouseLButtonDown() return true end
 -- Hangar / Pause buttons ----------------------------------------------
 UI.ModHangarOpenBtn = Btn("ModHangarOpenBtn", 429, 156, 166, 26, UI:ARGB(0xff,0x14,0x30,0x4d), UI:ARGB(0xff,0x22,0x52,0x85), "[F9] GODMODE MOD", 10, 4)
 UI.ModHangarOpenBtn._fg = UI:ARGB(0xff,0xff,0xd2,0x4d)
-local _mF9 = false
 function UI.ModHangarOpenBtn:F_OnMouseLButtonDown()
     if UI.sounds and UI.sounds.btnClick then UI:PlayGlobalSound(UI.sounds.btnClick) end
     if UI.ModPanelWnd then UI.ModPanelWnd:Toggle(false) end; return true
-end
-function UI.ModHangarOpenBtn:F_OnNewFrame()
-    if UI.Keys and UI.Keys.KEY_F9 and _G.Input_IsKeyPressed then
-        local d = _G.Input_IsKeyPressed(UI.Keys.KEY_F9)
-        if d and not _mF9 and UI.ModPanelWnd then UI.ModPanelWnd:Toggle(false) end
-        _mF9 = d
-    end
 end
 
 UI.ModBattlePauseBtn = Btn("ModBattlePauseBtn", 412, 18, 200, 30, UI:ARGB(0xff,0x14,0x30,0x4d), UI:ARGB(0xff,0x22,0x52,0x85), "[F9] GODMODE MOD", 18, 6)

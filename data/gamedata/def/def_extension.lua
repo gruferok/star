@@ -1,9 +1,9 @@
 --[[
 	EntityDefs Extension
-	расширение прототипов энтити (переопределение некоторых полей)
-	применяется после загрузки прототипов и применения их наследований (def inherit)
-	работает по следующему принципу
-	- например у нас есть прототипы
+	пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ)
+	пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (def inherit)
+	пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+	- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		Def.BlastWave_AAMu_Learn_Mk1 =
 		{
 			class = "BlastWave",
@@ -24,7 +24,7 @@
 		{
 			class = "BlastWave",
 		}
-	- и есть следующее описание расширений
+	- пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		DefExtension =
 		{
 			BlastWave =
@@ -46,7 +46,7 @@
 				},
 			},
 		}
-	- то в итоге получатся следующие прототипы
+	- пїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		Def.BlastWave_AAMu_Learn_Mk1 =
 		{
 			class = "BlastWave",
@@ -72,9 +72,9 @@
 			class = "BlastWave",
 			sound = "sound/weapons/torpedo_explosion",
 		}
-	т.е. для каждого прототипа строится иерархия вложенных таблиц на основе его имени.
-	в качестве разделителя в иерархии всегда используется "_"
-	а затем пробегается по ерархии DefExtension и копируются все поля.
+	пїЅ.пїЅ. пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ.
+	пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ "_"
+	пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ DefExtension пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ.
 ]]
 DefExtension =
 {
@@ -113,7 +113,7 @@ DefExtension =
 				light_radius = 20,
 				light_time = 0.8,
 				sound = "sound/explosion/small_rocket_expl",
-				Premium =  -- праздничная ракета на день космонавтики
+				Premium =  -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				{
 					funny =
 					{
@@ -121,7 +121,7 @@ DefExtension =
 						sound = "sound/weapons/ny/ny_rocket_explosion",
 					},
 				},
-				Christmas = -- рождественские ракеты
+				Christmas = -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 					{
 						light_color = "255 100 0 200",
 						light_radius = 40,
@@ -269,7 +269,7 @@ DefExtension =
 				light_time = 2.0,
 				sound = "sound/explosion/NukeBomb_expl",
 			},
-			-- Торпеда в битве дредноутов
+			-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			TorpedoLauncher =
 			{
 				effect = "particles/weapons/nuke/explosion",
@@ -738,7 +738,7 @@ DefExtension =
 			activate_sound = "sound/gadgets/flares",
 			Learning =
 			{
-				funny = -- праздничная ракета на день космонавтики
+				funny = -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				{
 					--activate_effect = "particles/gadget/confetti",
 					activate_sound = "sound/weapons/ny/ny_rocket_launch",
@@ -964,7 +964,7 @@ DefExtension =
 					engine_light_offset = -1.0,
 					engine_factor = 0.55,
 				},
-				--Race1_L_T4_CraftUniq_small Мелкая спираль
+				--Race1_L_T4_CraftUniq_small пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				craftUniq =
 				{
 					engine_flare_size = 0.0,
@@ -1319,13 +1319,13 @@ DefExtension =
 					engine_flare_size = 0.08,
 					engine_flare_offset = -0.05,
 				    boost_flare_size = 0.01,
-					engine_length = 0.4, -- передний правый
+					engine_length = 0.4, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 					engine_width = 0.6,
-					engine1_length = 0.4, -- передний левый
+					engine1_length = 0.4, -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 					engine1_width = 0.6, 
-					engine2_length = 0.4, -- задний левый
+					engine2_length = 0.4, -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
 					engine2_width = 0.65,
-					engine3_length = 0.4, -- задний правый
+					engine3_length = 0.4, -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 					engine3_width = 0.65,
 					boost_length = 0.875,
 					boost_width = 0.16,
@@ -1458,21 +1458,21 @@ DefExtension =
 				--Race1 L T1
 				t1m2 =
 				{
-					engine_length = 0.20, -- в центре
+					engine_length = 0.20, -- пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 					engine_width = 0.22,
 					engine1_length = 0.16,
 					engine1_width = 0.16,
 					engine2_length = 0.16,
 					engine2_width = 0.16,
-					engine3_length = 0.16, --верхний
+					engine3_length = 0.16, --пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 					engine3_width = 0.16,
-					engine4_length = 0.16, --верхний
+					engine4_length = 0.16, --пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 					engine4_width = 0.16,
-					engine5_length = 0.16, --верхний бок
+					engine5_length = 0.16, --пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 					engine5_width = 0.16,
-					engine6_length = 0.16, --верхний
+					engine6_length = 0.16, --пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 					engine6_width = 0.16,
-					engine7_length = 0.16, --верхний бок
+					engine7_length = 0.16, --пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
 					engine7_width = 0.16,
 					boost_length = 0.16,
 					boost_width = 0.16,
@@ -1584,7 +1584,7 @@ DefExtension =
 					},
 					
 				},
-				-- Race1 L T4 CraftUniq Большая спираль
+				-- Race1 L T4 CraftUniq пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				craftUniq =
 				{
 					engine_flare_size = 0.0,
@@ -1634,7 +1634,7 @@ DefExtension =
 					engine_sound = "sound/craft/large_engine",
 					boost_effect = "particles/ships/ship_engine_y1",
 					engine_effect = "particles/ships/ship_engine_y1",
-					--большие
+					--пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 					engine_length = 0.16,
 					engine_width = 0.08,
 					engine1_length = 0.16,
@@ -1643,7 +1643,7 @@ DefExtension =
 					engine2_width = 0.08,
 					engine3_length = 0.16,
 					engine3_width = 0.08,
-					--средние
+					--пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 					boost_length = 0.11,
 					boost_width = 0.055,
 					boost1_length = 0.11,
@@ -1652,7 +1652,7 @@ DefExtension =
 					boost7_width = 0.055,
 					boost2_length = 0.11,
 					boost2_width = 0.055,
-					--мелкие
+					--пїЅпїЅпїЅпїЅпїЅпїЅ
 					boost3_length = 0.06,
 					boost3_width = 0.03,
 					boost4_length = 0.06,
@@ -2138,7 +2138,7 @@ DefExtension =
 					engine_flare_size = 0.1,
 					boost_flare_size = 0.1,
 				},
-				--Race2 M T4 PremUniq Замороженный
+				--Race2 M T4 PremUniq пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 				PremUniq =
 				{
 					boost_effect = "particles/ships/engine_m_t4_pu_boost_ny",
@@ -2171,12 +2171,12 @@ DefExtension =
 					boost_effect = "particles/ships/ship_engine_singularity_boost",
 					engine_length = 0.18,
 					engine1_length = 0.18,
-					--угловые
+					--пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 					boost1_length = 0.1,
 					boost1_width = 0.05,
 					boost5_length = 0.1,
 					boost5_width = 0.05,
-					--остальные
+					--пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 					boost_length = 0.12,
 					boost_width = 0.05,
 					boost2_length = 0.12,
@@ -2392,7 +2392,7 @@ DefExtension =
 					engine_glow_intensity_min = 0.0001;
 					boost_effect = "particles/ships/ship_engine_r4",
 					engine_effect = "particles/ships/ship_engine_r4",
-					-- с верху вниз
+					-- пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 					engine4_length = 0.26,
 					engine4_width = 0.195,
 					engine_length = 0.36,
@@ -4776,8 +4776,8 @@ DefExtension =
 		engine_light_radius = 4,
 		trail_effect = "particles/ships/ship_trail",
 		trail_effect_bone = "exhaust",
-		-- engine_sound_left = "sound/engine/left_engine", --убрал внутрь вложенных массивов #85471
-		-- engine_sound_right = "sound/engine/right_engine", --убрал внутрь вложенных массивов #85471
+		-- engine_sound_left = "sound/engine/left_engine", --пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ #85471
+		-- engine_sound_right = "sound/engine/right_engine", --пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ #85471
 		crit_boost_flare_color = "243 103 87 15", --247 111 99
 		crit_engine_flare_color = "247 103 87 15",
 		-- engine_length * engine_factor, engine_factor min = 0 max = 1
@@ -4858,7 +4858,7 @@ DefExtension =
 						
 						-- S ship
 						-- Race1_L_T4_CraftUniq_small
-						-- Мелкая спираль
+						-- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 						small =
 						{
 							rcs_size = 0.02,
@@ -5556,7 +5556,7 @@ DefExtension =
 			{
 				launch_sound = "sound/weapons/rockets/rocket_aamu_t5_launch",
 			},
-			Premium =  -- праздничная ракета на день космонавтики
+			Premium =  -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 			{
 				funny =
 				{
@@ -5564,7 +5564,7 @@ DefExtension =
 					launch_sound = "sound/weapons/ny/ny_rocket_launch",
 				}
 			},
-			Christmas = -- рождественские ракеты
+			Christmas = -- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 			{
 				effect = "particles/weapons/firework_trail",
 				launch_sound = "sound/weapons/ny/ny_rocket_launch",

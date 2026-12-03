@@ -2,34 +2,35 @@
 
 ## Иерархия базовых классов
 
-Базовые определения находятся в `sys_data/gamedata/def/base_defs.lua` (загружается
-из `main.lua` после `designersdefs.lua`). Ключевые базы:
+Движковые базовые сущности находятся в `sys_data/gamedata/def/base_defs.lua`
+(загружается из `main.lua` после `designersdefs.lua`), а базовый прототип
+кораблей `Def.Ship_Base` — в `data/gamedata/def/objects/ships.lua`. Ключевые базы:
 
-| Базовый класс | Описание |
-|---------------|----------|
-| `Def.BaseEntity` | Базовая сущность (`class = "BaseEntity"`) |
-| `Def.ModelEntity` | Сущность с моделью (`class = "BaseEntity"`) |
-| `Def.ScenePhysicsEntity` | Физическая сущность сцены |
-| `Def.Ship_Base` | Базовый прототип корабля (`class = "SpaceShip"`) |
-| `Def.EffectEntity` | Эффект (`class = "EffectEntity"`) |
+| Базовый класс | Файл | Описание |
+|---------------|------|----------|
+| `Def.BaseEntity` | `sys_data/gamedata/def/base_defs.lua` | Базовая сущность (`class = "BaseEntity"`) |
+| `Def.ModelEntity` | `sys_data/gamedata/def/base_defs.lua` | Сущность с моделью (`class = "BaseEntity"`) |
+| `Def.ScenePhysicsEntity` | `sys_data/gamedata/def/base_defs.lua` | Физическая сущность сцены |
+| `Def.EffectEntity` | `sys_data/gamedata/def/base_defs.lua` | Эффект (`class = "EffectEntity"`) |
+| `Def.Ship_Base` | `data/gamedata/def/objects/ships.lua` | Базовый прототип корабля (`class = "SpaceShip"`) |
 
-Пример из `base_defs.lua`:
+Примеры из `sys_data/gamedata/def/base_defs.lua:26` и `data/gamedata/def/objects/ships.lua:2`:
 
 ```lua
----------- Base ----------
+---------- Base (sys_data/gamedata/def/base_defs.lua) ----------
 Def.BaseEntity = {
-    class        = "BaseEntity",
-    in_editor    = false,
+    class     = "BaseEntity",
+    in_editor = false,
 }
 
----------- Базовый прототип для всех кораблей ----------
+---------- Базовый прототип для всех кораблей (data/gamedata/def/objects/ships.lua) ----------
 Def.Ship_Base = {
-    class            = "SpaceShip",
-    damageable       = true,
-    ship_tier        = 1,
-    health           = 1.0,
-    weapon_slots     = 2,
-    spawn_timeout    = 15,
+    class         = "SpaceShip",
+    in_editor     = false,
+    damageable    = true,
+    ship_tier     = 1,
+    health        = 1.0, -- здоровье задается через модуль ARMOR
+    spawn_timeout = 15,
     ...
 }
 ```
@@ -38,41 +39,51 @@ Def.Ship_Base = {
 
 ### `inherit`
 
-Корпоративные определения могут наследовать поля от базового класса через поле
+Определения сущностей могут наследовать поля от базового класса через поле
 `inherit`. Разрешение наследования выполняется `ai.FixupEntityDefs("Def",
 "DefExtension")` в конце `main.lua`. Для корабля (`class == "SpaceShip"`)
 поля (например, `health`, `spawn_timeout`, `damageable`) наследуются от
 `Ship_Base` / промежуточных баз, если не переопределены в самом корабле.
 
-Пример (`data/gamedata/def/objects/ships.lua:207`):
+Пример (`data/gamedata/def/objects/ships.lua:205`):
 
 ```lua
-Def.Ship_Interceptor_T1 = {
-    inherit = "Ship_Base",
-    ... -- поля, специфичные для перехватчика T1
+Def.Ship_Small = {
+    inherit    = "Ship_Base",
+    model      = "models/ships/race_1/s/race1_s_t1",
+    physics    = { solid_type = solid.model, mass = 500, material = "ShipMetalMk1", },
+    ship_class = ai.ShipClass.SMALL,
+    signature  = ai.Signature.SMALL,
+    ...
 }
 ```
 
 ### `DefExtension` / `SpellExtension`
 
-Оверрайды по иерархии имён (разделитель `_`). Struktura:
+Оверрайды по иерархии имён (разделитель `_`). Структура (`data/gamedata/def/def_extension.lua:79`):
 
 ```lua
 DefExtension = {
     BlastWave = {
-        Cruise = { sound = "sound/weapons/torpedo_explosion" },
+        SM = {
+            Helloween = {
+                effect = "particles/explosions/big_fire_2",
+                sound  = "sound/explosion/rocket_expl",
+                ...
+            },
+        },
         ...
     },
-    Module = { ... },
+    Plasmagun = { ... },
     Projectile = { ... },
 }
 ```
 
-`ai.FixupEntityDefs` разбивает имя дефа на сегменты по `_` и дерево `DefExtension`,
+`ai.FixupEntityDefs` разбивает имя дефа на сегменты по `_` и обходит дерево `DefExtension`,
 после чего применяет найденные поля (если они ещё не заданы в дефе).
 
-Пример: `Def.BlastWave_Cruise_Learn_Mk1` получает
-`DefExtension.BlastWave.Cruise.sound = "sound/weapons/torpedo_explosion"`.
+Пример: `Def.BlastWave_SM_Helloween_Mk1` наследует поля из
+`DefExtension.BlastWave.SM.Helloween` (`sound = "sound/explosion/rocket_expl"`).
 
 ## Анатомия корабля
 
@@ -82,13 +93,13 @@ DefExtension = {
 | Поле | Описание |
 |------|----------|
 | `class` | `"SpaceShip"` |
-| `ship_tier` | Тир корабля (1-5) |
-| `health` | Здоровье (задается через модуль ARMOR) |
+| `ship_tier` | Тир корабля (`1..5`) |
+| `health` / `hull_health` | Здоровье и базовый корпус (итоговые статы модифицируются модулем ARMOR) |
 | `weapon_slots` | Количество weapon-слотов |
 | `slot_bones` | Привязка слотов к костям модели (`ai.SpaceShipModuleSlot.*`) |
 | `default_modules` | Модули по умолчанию (ссылки на определения в `Def`) |
 | `default_icon` | Иконка в магазине |
-| `faction` | Фракция: `fed` / `imp` / `jer` / `prec` |
+| `ship4bot` / `pve_ship_level` | Признаки кораблей ИИ/ботов и PvE-юнитов/боссов |
 
 Слоты модулей используют энумы `ai.SpaceShipModuleSlot`:
 `PRIMARY_WEAPON_01`, `SECONDARY_WEAPON`, `CAPACITOR`, `SHIELD`, `ARMOR`, `CPU`,
@@ -103,26 +114,21 @@ DefExtension = {
 Процедурная генерация:
 - дизайнерские функции `designers.*_grades` и `sys.new` создают варианты модулей
   по тирам;
-- табличные экспорты `def/ex/*.lua` задают характеристики снарядов,
-  взрывов, снаряжения;
-- `data/gamedata/spell/spell.lua` и `def/ex/*_spell.lua` — заклинания.
+- табличные экспорты `def/ex/*.lua` задают характеристики орудий, модулей, снарядов,
+  взрывов и снаряжения;
+- `data/gamedata/spell/spell.lua` и `def/ex/*_spell*.lua` — заклинания.
 
-Пример модуля (`data/gamedata/def/ex/plasma.lua`):
+Пример экспорта оружия (`data/gamedata/def/ex/plasma.lua:6`):
 
 ```lua
-Plasmagun = {
-    _muzzleflash_color = { kinetic = "57 118 255 128", ... },
-    shot_effect = "particles/weapons/plasma/muzzle",
-    Autofire = {
-        projectile = "Projectile_AutoPlasma",
-        ...
-    },
-    Basic = {
-        projectile = "Projectile_BasicPlasma",
-        ...
-    },
-    ...
-}
+Def.Weapon_Plasmagun_Basic_T1_Mk1 = {}
+Def.Weapon_Plasmagun_Basic_T1_Mk1.ods_export = true
+Def.Weapon_Plasmagun_Basic_T1_Mk1.tier = 1
+Def.Weapon_Plasmagun_Basic_T1_Mk1.fire_rate = 242
+Def.Weapon_Plasmagun_Basic_T1_Mk1.projectile_speed = 584.25
+Def.Weapon_Plasmagun_Basic_T1_Mk1.optimal_range = 195
+Def.Weapon_Plasmagun_Basic_T1_Mk1.damage_emp = 125.1
+Def.Weapon_Plasmagun_Basic_T1_Mk1.DPS = 504.57
 ```
 
 ## Система идентификаторов и тегов
@@ -130,7 +136,7 @@ Plasmagun = {
 | Файл | Назначение |
 |------|------------|
 | `data/gamedata/shared/def_ids.lua` | `DefId` — числовые идентификаторы определений |
-| `data/gamedata/shared/entity_tags.lua` | Теги сущностей для catégorизации |
+| `data/gamedata/shared/entity_tags.lua` | Теги сущностей для категоризации |
 
 `DefId` заполняется валидными числовыми ID (проверяется в L2-тесте).
 

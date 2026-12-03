@@ -2704,7 +2704,6 @@ function UI.Mod:HandleCommand( chatObj, text )
         if UI.ModPanelWnd then
             local ok = pcall(function()
                 UI.ModPanelWnd:ApplyGodMode(en)
-                UI.ModPanelWnd:ApplyShipStats()
             end)
             self:Msg(chatObj, "God Mode = " .. tostring(en) .. (ok and "" or " (ERR)"))
         else
@@ -2731,7 +2730,6 @@ function UI.Mod:HandleCommand( chatObj, text )
             if UI.ModPanelWnd then
                 pcall(function()
                     UI.ModPanelWnd:ApplyGodMode(true)
-                    UI.ModPanelWnd:ApplyShipStats()
                 end)
             end
             self:Msg(chatObj, "Ship OVERDRIVE applied (God Mode ON, x5 stats, x2 speed)")
@@ -2908,12 +2906,29 @@ function UI.Mod:HandleCommand( chatObj, text )
         return true
     end
 
-    if UI.IsInBattle and UI:IsInBattle() then
-        self:Msg(chatObj, "Leave battle first to launch modes.")
+    local function canLaunchFromChat()
+        if UI.IsInBattle and UI:IsInBattle() then
+            self:Msg(chatObj, "Leave battle first to launch modes.")
+            return false
+        end
+        if UI.ModPanelWnd and type(UI.ModPanelWnd.CheckCanStartQueue) == "function" then
+            local okQ, reason = UI.ModPanelWnd:CheckCanStartQueue()
+            if not okQ then
+                if reason == "not_squad_leader" then
+                    self:Msg(chatObj, "Only squad leader can start matchmaking.")
+                elseif reason == "already_in_queue" then
+                    self:Msg(chatObj, "Already in matchmaking queue.")
+                else
+                    self:Msg(chatObj, "Leave battle first to launch modes.")
+                end
+                return false
+            end
+        end
         return true
     end
 
     if cmd == "/pvp" then
+        if not canLaunchFromChat() then return true end
         if UI.ModPanelWnd then UI.ModPanelWnd:SetGroup("pvp"); UI.ModPanelWnd:SaveLiveConfig() end
         UI.GameplayWnd:PrepareAndStartArcade()
         self:Msg(chatObj, "Starting PvP Arcade...")
@@ -2921,6 +2936,7 @@ function UI.Mod:HandleCommand( chatObj, text )
     end
 
     if cmd == "/coop" or cmd == "/train" then
+        if not canLaunchFromChat() then return true end
         if UI.ModPanelWnd then
             UI.ModPanelWnd:SetGroup(cmd == "/coop" and "coop" or "practice")
             UI.ModPanelWnd:SaveLiveConfig()
@@ -2933,14 +2949,35 @@ function UI.Mod:HandleCommand( chatObj, text )
     end
 
     if cmd == "/brawl" then
+        if not canLaunchFromChat() then return true end
         if UI.ModPanelWnd then UI.ModPanelWnd:SetGroup("brawl"); UI.ModPanelWnd:SaveLiveConfig() end
-        UI.GameplayWnd:SetGameplay({ mmParams = { brawl = true, region = UI:GetGameRegion() } })
+        local brList = UI.ModPanelWnd and UI.ModPanelWnd.brawls or { { key = "gtdm", label = "GTDM (x3 Damage)" } }
+        if args[2] then
+            local idxNum = tonumber(args[2])
+            if idxNum and brList[idxNum] then
+                _G.ModCfg.brawlIdx = idxNum
+            else
+                local low = string.lower(args[2])
+                for idx, b in ipairs(brList) do
+                    if string.find(string.lower(tostring(b.key)), low, 1, true)
+                    or string.find(string.lower(tostring(b.label)), low, 1, true) then
+                        _G.ModCfg.brawlIdx = idx
+                        break
+                    end
+                end
+            end
+        end
+        local br = brList[_G.ModCfg.brawlIdx or 1] or brList[1]
+        local mm = { brawl = 1, region = UI:GetGameRegion() }
+        mm[br.key] = 1
+        UI.GameplayWnd:SetGameplay({ mmParams = mm })
         UI.GameplayWnd:StartMatchMaking()
-        self:Msg(chatObj, "Starting Brawl...")
+        self:Msg(chatObj, "Starting Brawl (" .. tostring(br.key) .. ")...")
         return true
     end
 
     if cmd == "/ow" then
+        if not canLaunchFromChat() then return true end
         if UI.ModPanelWnd then UI.ModPanelWnd:SaveLiveConfig() end
         UI.GameplayWnd:PrepareAndStartFreeSpace(1, -1)
         self:Msg(chatObj, "Undocking to Open Space...")
@@ -2948,6 +2985,7 @@ function UI.Mod:HandleCommand( chatObj, text )
     end
 
     if cmd == "/pve" then
+        if not canLaunchFromChat() then return true end
         local pveList = self:GetPveList()
         if args[2] == "list" then
             for idx, m in ipairs(pveList) do self:Msg(chatObj, string.format("%d) %s", idx, m)) end
@@ -2977,6 +3015,7 @@ function UI.Mod:HandleCommand( chatObj, text )
     end
 
     if cmd == "/custom" then
+        if not canLaunchFromChat() then return true end
         if args[2] and tonumber(args[2]) then _G.ModCfg.bots = math.max(0, math.min(31, math.floor(tonumber(args[2])))) end
         if args[3] then
             local r = self:ResolveAi(args[3])
@@ -2986,6 +3025,9 @@ function UI.Mod:HandleCommand( chatObj, text )
             local maps = self:GetPvpMaps()
             local idx = tonumber(args[4])
             if idx and maps[idx] then _G.ModCfg.map = maps[idx] else _G.ModCfg.map = args[4] end
+        end
+        if UI.ModPanelWnd and type(UI.ModPanelWnd.SaveLiveConfig) == "function" then
+            UI.ModPanelWnd:SaveLiveConfig()
         end
         local settings = {
             name = "MOD Battle",

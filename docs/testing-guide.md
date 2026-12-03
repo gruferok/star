@@ -32,27 +32,31 @@ tools/luajit/luajit  ←  tests/run_all.lua  ←  tests/test_0*.lua  (L1-L4)
 - Стабильные ключи энумов `ai.*` (чтобы ключи `GameplayDef` не схлопывались).
 - CP1251 — файлы читаются как сырые байты; ключевые слова Lua — ASCII.
 
-## Тестовые уровни L1–L4
+## Тестовые уровни L1–L4 (`56` проверок)
 
-| Уровень | Файл | Проверяется |
-|---------|------|-------------|
-| L1 — Syntax & Encoding | `tests/test_01_syntax.lua` | Парсинг всех 924 `.lua`-файлов (`data/`, `sys_data/`, `cloud/`), кодировки UTF-8/CP1251 |
-| L2 — Def Graph & Data Integrity | `tests/test_02_defs_and_inheritance.lua` | Полная загрузка `main.lua → designersdefs.lua` (0 ошибок; `Def > 25000`, `Spell > 7000`, `GameplayDef >= 30`, `AccountAura > 350`); `ai.FixupEntityDefs` (наследование кораблей); ссылочная целостность `default_modules`; процедурная генерация модулей; `def_ids.lua` |
-| L3 — Server & Matchmaking Configs | `tests/test_03_server_and_mm.lua` | Загрузка `cloud/data/default_platform_config.lua`; `InstantiateQueueTemplate`; `ConfigureMatchmaker()`/`ConfigureHub()`/`ConfigureDediServer()`; ключевые `cvars` |
-| L4 — Gameplay Settings & Mod Overrides | `tests/test_04_mods_and_gameplay.lua` | Структура `GameplayDef`; оверрайды `mod_server_cfg.lua` (длительность боя, боты, награды); наличие `.bak` для всех модифицированных файлов |
+| Уровень | Файл | Проверок | Проверяется |
+|---------|------|---------:|-------------|
+| L1 — Syntax & Encoding | `tests/test_01_syntax.lua` | `4` | Парсинг всех `924` `.lua`-файлов (`data/`, `sys_data/`, `cloud/data/`), кодировки UTF-8 (`655`) и CP1251 (`269`) |
+| L2 — Def Graph & Data Integrity | `tests/test_02_defs_and_inheritance.lua` | `10` | Полная загрузка `main.lua → designersdefs.lua`; `ai.FixupEntityDefs` (`inherit` кораблей); ссылочная целостность `default_modules` (`10 951` ссылок, `0` битых); процедурная генерация модулей; `def_ids.lua` |
+| L3 — Server & Matchmaking Configs | `tests/test_03_server_and_mm.lua` | `7` | Загрузка `cloud/data/default_platform_config.lua`; `InstantiateQueueTemplate`; `ConfigureMatchmaker()`/`ConfigureHub()`/`ConfigureDediServer()`; `73` серверных `cvars` |
+| L4 — Gameplay Settings & Mod Overrides | `tests/test_04_mods_and_gameplay.lua` | `35` | Структура `GameplayDef` (`30` режимов); оверрайды `mod_server_cfg.lua`; `19` резервных копий `.bak`; полный набор проверок `GODMODE MOD v7.0–v7.2` (геометрия `860×674`, `72` кнопки, `12` потасовок, `10` боссов, чат `/ship`/`/brawl`, боевой цикл `F9`/`ESC`, `IsBotShipDef`, `hull_regen`, `universeType`, гарды отряда/очереди, `LoadLiveConfig`, бездрейфовый `waveScale`) |
 
-Ожидаемые результаты (эталон Этапа 2):
-- `Def = 26 140`, `Spell = 7 660`, `GameplayDef = 30`, `AccountAura = 397`
-- 0 ошибок загрузки (RUNERR)
+Ожидаемые метрики прогона (`./tools/luajit/luajit tests/run_all.lua`):
+- `Passed: 56   Failed: 0` (`ALL TESTS PASSED`)
+- `L1 info: total=924 parsed=924 failures=0 (utf8=655 cp1251=269)`
+- `L2 info: Def=26140 Spell=7660 GameplayDef=30 AccountAura=397 ships=2574 ref_checked=10951`
+- `L3 info: mm_bots=11 cvars_count=73`
+- `L4 info: GameplayDef modes=30 mod_loaded=true missing_bak=0`
 
 ## Запуск тестов
 
 ```bash
-# Все тесты L1-L4 через LuaJIT
+# Все 56 проверок L1-L4 через LuaJIT
 ./tools/luajit/luajit tests/run_all.lua
 
-# Все тесты через pytest
+# Через pytest (или напрямую python3 tests/test_suite.py, если pytest не установлен)
 python3 -m pytest tests/test_suite.py
+python3 tests/test_suite.py
 
 # Отдельный уровень
 ./tools/luajit/luajit tests/run_all.lua test_01_syntax

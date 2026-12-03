@@ -19,8 +19,8 @@ local mw = UI.MenuWnd
 -- "static" variable
 mw.items =
 {
-	main	= { "Continue", "Options", "Binds", --[["Support",]] "HangarHelp", "LinkEmailToSteamAccount", "Replay", "SkipTutorial", "Logout", "ExitApp" },
-	Pause	= { "Continue", "Help", "Options", "HudEditor", "Binds", --[["Support",]] "Suicide", "DockByRecreationMatrix", "ExitFreeSpace", "ExitFight", "SkipTutorial" },
+	main	= { "Continue", "ModPanel", "Options", "Binds", --[["Support",]] "HangarHelp", "LinkEmailToSteamAccount", "Replay", "SkipTutorial", "Logout", "ExitApp" },
+	Pause	= { "Continue", "ModPanel", "Help", "Options", "HudEditor", "Binds", --[["Support",]] "Suicide", "DockByRecreationMatrix", "ExitFreeSpace", "ExitFight", "SkipTutorial" },
 }
 
 -- ------------------------------
@@ -419,6 +419,11 @@ end
 --
 function UI.MenuWnd:OnEscape( key, controllerIdx, controllerIdx_ex )
 
+	if UI.ModPanelWnd and UI.ModPanelWnd.IsOnScreen and UI.ModPanelWnd:IsOnScreen() then
+		UI.ModPanelWnd:ClosePanel( false )
+		return true
+	end
+
 	if self.level == "main" or self.level == "Pause" then
 		self:HandleCommand( "Continue", nil, key, controllerIdx, controllerIdx_ex )
 	end
@@ -526,7 +531,11 @@ end
 function UI.MenuWnd:ItemName2Localized( itemName )	
 
 	local strId = string.format( "menu_%s", itemName )
-	return UI:GetStringForPlatform( strId )
+	local localized = UI:GetStringForPlatform( strId )
+	if itemName == "ModPanel" and ( localized == nil or localized == "" or localized == strId or localized == ( "^" .. strId ) ) then
+		return "GODMODE MOD PANEL [F9]"
+	end
+	return localized
 
 end
 
@@ -672,7 +681,36 @@ end
 
 
 --
+function UI.MenuWnd:F_OnAfterShowOnScreen()
+
+	UI.FullScreenSelectionWnd.F_OnAfterShowOnScreen( self )
+
+	if self.level == "Pause" and UI.ModBattlePauseBtn then
+		self:AddChild( UI.ModBattlePauseBtn )
+		UI.ModBattlePauseBtn:SetPos( 412, 18 )
+		UI.ModBattlePauseBtn:SetWidth( 200 )
+		UI.ModBattlePauseBtn:SetHeight( 30 )
+	end
+
+	if UI.ModPanelWnd and UI.ModPanelWnd.IsOnScreen and UI.ModPanelWnd:IsOnScreen() then
+		if UI.ModPanelWnd.RaiseAboveWindows then
+			UI.ModPanelWnd:RaiseAboveWindows()
+		end
+	end
+
+end
+
+
+--
 function UI.MenuWnd:F_OnAfterHideFromScreen()
+
+	if UI.ModBattlePauseBtn then
+		UI.ModBattlePauseBtn:UnlinkFromParent()
+	end
+
+	if UI.ModPanelWnd and UI.ModPanelWnd.IsOnScreen and UI.ModPanelWnd:IsOnScreen() then
+		UI.ModPanelWnd:ClosePanel( true )
+	end
 
 	if not UI:IsInShutdown() and not UI:IsInRemovingAllWindows() then
 		UI.FullScreenSelectionWnd.F_OnAfterHideFromScreen( self )
@@ -1289,6 +1327,17 @@ function UI.MenuWnd:OnHudEditor( itemName )
 
 	self:Hide( false )
 	UI.HudEditorWnd:Show()
+	UI:PlayGlobalSound( self.sounds.showOptions )
+
+end
+
+--
+function UI.MenuWnd:OnModPanel( itemName )
+
+	if UI.ModPanelWnd then
+		UI.ModPanelWnd._openedPauseForMod = false
+		UI.ModPanelWnd:OpenPanel()
+	end
 	UI:PlayGlobalSound( self.sounds.showOptions )
 
 end

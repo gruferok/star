@@ -1,32 +1,32 @@
--- настройки крафтов кораблей
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 local SpecialModulesVariants = {}
---обычный блекаут генератор.  Стан Действует дальше, но меньшее время,   Неуязвимость действует дольше на 2 сек стан короче.
+--пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.  пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ,   пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 2 пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ.
 SpecialModulesVariants[ ai.ShipRoles.ECM ]  		= { "Module_BlackoutGenerator_T5_Base", "Module_BlackoutGenerator_T5_Faction1", "Module_BlackoutGenerator_T5_Faction2" }
---обычная сеть.   сеть слабже на 10% но уменьшает весь хил в 2 раза. сеть ввисит дольше на 2 тика
+--пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ.   пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 10% пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅ 2 пїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 2 пїЅпїЅпїЅпїЅ
 SpecialModulesVariants[ ai.ShipRoles.RECON ]  		= { "Module_PlasmaWeb_T5_Base", "Module_PlasmaWeb_T5_Faction1", "Module_PlasmaWeb_T5_Faction2" }
--- обычный отварп. --меньше время подготовки но больше кд. --сбивает всем лок в радиусе, но больше кд
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ. --пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ. --пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ
 SpecialModulesVariants[ ai.ShipRoles.SCOUT ]  		= { "Module_MicroWarp_Basic_T5_Mk1", "Module_MicroWarp_Basic_T5_Mk2", "Module_MicroWarp_Basic_T5_Mk3" } 
 
 
 
--- обычная клока. --12 сек невидимость (-1/3). но перезарядка 35  --нельзя выбить из клоки повреждениями, но перезарядка немного дольше
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ. --12 пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (-1/3). пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 35  --пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 SpecialModulesVariants[ ai.ShipRoles.TACKLER ]  	= { "Module_CloakingDevice_Basic_T5_Mk1", "Module_CloakingDevice_Basic_T5_Mk2", "Module_CloakingDevice_Basic_T5_Mk3" }
---Обычный моуль. на 6 сек больше перезарядка + 30 ресистов всего. +6 сек перезарядки + вывод из любого контроля
+--пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ. пїЅпїЅ 6 пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ + 30 пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ. +6 пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ + пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 SpecialModulesVariants[ ai.ShipRoles.ATTACK ]  		= { "Module_TimeBoost_T5_Base", "Module_TimeBoost_T5_Faction1", "Module_TimeBoost_T5_Faction2" }
---Обычный моуль.  10 (-5)секунд, но урон уменьшается в 10(+2) раз.   10 (-5)секунд, но перезарядка быстрее на 10 секунд.
+--пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ.  10 (-5)пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ 10(+2) пїЅпїЅпїЅ.   10 (-5)пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ 10 пїЅпїЅпїЅпїЅпїЅпїЅ.
 SpecialModulesVariants[ ai.ShipRoles.COMMAND ]  	= { "Module_EnergyShieldCommander_T5_Base", "Module_EnergyShieldCommander_T5_Faction1", "Module_EnergyShieldCommander_T5_Faction2" }
 
--- повышеный хил (х2)  -- 3 дрона вместо 2, немного быстрее восстановление дронов(35 - 25)  --повышенное ХП дронов, позволяет выдержать 1 ракету (206 - 3500) + активация дронов "лечит" сильнее  (4300 - 6500 (х1.5))
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ (пїЅ2)  -- 3 пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ 2, пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ(35 - 25)  --пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ 1 пїЅпїЅпїЅпїЅпїЅпїЅ (206 - 3500) + пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ "пїЅпїЅпїЅпїЅпїЅ" пїЅпїЅпїЅпїЅпїЅпїЅпїЅ  (4300 - 6500 (пїЅ1.5))
 SpecialModulesVariants[ ai.ShipRoles.ENGINEER ]		= { "Module_FrigateDrone_T5_Base", "Module_FrigateDrone_T5_Faction1", "Module_FrigateDrone_T5_Faction2" }
--- обычный фазовый щит,  -20 ресиста +5% повреждений при поглощении повреждений,  -20 ресиста 15% принятого урона идут на восстановление корпуса.
+-- пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ,  -20 пїЅпїЅпїЅпїЅпїЅпїЅпїЅ +5% пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ,  -20 пїЅпїЅпїЅпїЅпїЅпїЅпїЅ 15% пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 SpecialModulesVariants[ ai.ShipRoles.GUARD ]  		= { "Module_PhaseShield_T5_Base", "Module_PhaseShield_T5_Faction1", "Module_PhaseShield_T5_Faction2" }
---обычная диза --обычная торпеда -- диза дамаг х.85 + 4 тика по 200 энергобурна.
+--пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ --пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ -- пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ.85 + 4 пїЅпїЅпїЅпїЅ пїЅпїЅ 200 пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 SpecialModulesVariants[ ai.ShipRoles.SNIPER ]  		= { "Module_Disintegrator_T5_Faction1", "Module_GuidedMissile_T5_Base", "Module_Disintegrator_T5_Faction2" }
 
 SpecialModulesVariants[ ai.ShipRoles.OVERSEER ]  		= { "Module_EnergyReroute", "Module_EnergyReroute_FWeapon", "Module_EnergyReroute_FEngine" }
 
 local slots_cost = {
---  для перехвата надо много шилда и СПУ, чить больше двигателя и капаситора, совсем мало корпуса.
+--  пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
 	[ ai.ShipClass.SMALL ] = {
 		[ ai.SpaceShipModuleSlot.SHIELD_MOD_01 ] 	= { resource = "ship_part_craft_shield", amount = 2 },
 		[ ai.SpaceShipModuleSlot.SHIELD_MOD_02 ] 	= { resource = "ship_part_craft_shield", amount = 3 },
@@ -44,7 +44,7 @@ local slots_cost = {
 		[ ai.SpaceShipModuleSlot.CPU_MOD_02 ]		= { resource = "ship_part_craft_cpu", amount = 3 },
 		[ ai.SpaceShipModuleSlot.CPU_MOD_03 ]		= { resource = "ship_part_craft_cpu", amount = 4 },
 	},
---  для штурма надо много армора и капаситора
+--  пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	[ ai.ShipClass.MEDIUM ] = {
 		[ ai.SpaceShipModuleSlot.SHIELD_MOD_01 ] 	= { resource = "ship_part_craft_shield", amount = 1 },
 		[ ai.SpaceShipModuleSlot.SHIELD_MOD_02 ] 	= { resource = "ship_part_craft_shield", amount = 2 },
@@ -62,7 +62,7 @@ local slots_cost = {
 		[ ai.SpaceShipModuleSlot.CPU_MOD_02 ]		= { resource = "ship_part_craft_cpu", amount = 2 },
 		[ ai.SpaceShipModuleSlot.CPU_MOD_03 ]		= { resource = "ship_part_craft_cpu", amount = 3 },
 	},
---  для фрегата надо много армора и корпуса
+--  пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 	[ ai.ShipClass.LARGE ] = {
 		[ ai.SpaceShipModuleSlot.SHIELD_MOD_01 ] 	= { resource = "ship_part_craft_shield", amount = 1 },
 		[ ai.SpaceShipModuleSlot.SHIELD_MOD_02 ] 	= { resource = "ship_part_craft_shield", amount = 2 },
@@ -88,7 +88,7 @@ for i, s in pairs( test_craft_ships ) do
 	local ship = Def[s]
 	--if ship.class == "SpaceShip" then -- and ship.craftable and ship.ship_class and ship.role then
 	if ship and ship.craftable and ship.ship_class and ship.role then
-		ship.craft_resource 			= "ship_part_craft_base" --основной ресурс и его количество
+		ship.craft_resource 			= "ship_part_craft_base" --пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 		if 		ship.ship_class == ai.ShipClass.LARGE then
 			ship.craft_resource_amount	= 5
 		elseif 	ship.ship_class == ai.ShipClass.MEDIUM then
@@ -97,10 +97,10 @@ for i, s in pairs( test_craft_ships ) do
 			ship.craft_resource_amount	= 2
 		end
 		if slots_cost[ ship.ship_class ] then
-			ship.craftable_slots 		= slots_cost[ ship.ship_class ] -- ссылка на необходимые ресурсы по пассивным слотам
+			ship.craftable_slots 		= slots_cost[ ship.ship_class ] -- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
 		end		
 		if SpecialModulesVariants[ ship.role ] then
-			ship.SpecialModulesVariants 	= SpecialModulesVariants[ ship.role ] --ссылка на варианты спец модулей для данной роли
+			ship.SpecialModulesVariants 	= SpecialModulesVariants[ ship.role ] --пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
 		end
 	end
 end
